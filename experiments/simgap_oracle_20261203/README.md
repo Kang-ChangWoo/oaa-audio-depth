@@ -56,3 +56,17 @@ Pre-registered verdict (criteria written before the numbers): neither the "ampli
 (needs a single measured factor with f >= 0.25; none) nor the "binaural contract alone" branch (needs ear-mean
 f >= 0.5) is met cleanly; the interaural cue is the dominant measured factor and is followed up in
 `../binaural_contract_20261203/`.
+
+## Addendum: source/microphone colouration and the standardization remedy (cycle 4)
+
+| condition | OAA MAE | f | BatVision MAE | f |
+|---|---|---|---|---|
+| eq3dio: measured sim->3Dio magnitude ratio (+-10 dB), same curve on all channels | 0.326 | 0.18 | 0.366 | 0.20 |
+| eqrand6: random smooth EQ, +-6 dB per sample | 0.266 | 0.07 | 0.298 | 0.07 |
+| std: per-sample per-frequency standardization to train statistics (the `--spec-standardize` remedy), on clean | 0.327 | 0.19 | 0.384 | 0.24 |
+| eq3dio_std / eqrand6_std | = std | 0.19 | = std | 0.24 |
+
+A channel-uniform colouration costs the models little (f 0.07-0.20), so colouration is not the bottleneck either.
+Per-frequency standardization removes any channel-uniform EQ exactly (the *_std rows coincide with `std` by
+construction) but itself costs as much as the measured colouration, so it is not a free remedy. Pre-registered
+reading: colouration hypothesis rejected (eqrand6 f < 0.15), standardization not recommended (f_std > 0.1).

@@ -13,6 +13,10 @@ Conditions (applied to each binaural pair's waveform before the training STFT, d
   combo_hp     combo, then the recommended 200 Hz high-pass
   combo2       noise + lp10k + tdr1.4  (realistic 3dio stack; the measured direct-pulse spectrum is broadband to ~20 kHz, so lp3k is a stress test)
   lp<N>k       generic low-pass sweep (lp6k, lp10k)
+  eq3dio       measured sim->3Dio magnitude ratio (cw_realdata/aug_3dio_eq.npy, geo-mean normalised, +-10 dB) applied to every channel
+  eqrand6      per-sample random smooth EQ (5 log-spaced control points, +-6 dB, fixed seed), same curve on all channels
+  <cond>_std / std   per-frequency (mean, std over channels x time) matched to the train-set statistics
+               (cw_realdata/_trainstats_data_0422_r8.npz) after the manipulation -- the --spec-standardize remedy
   hp           200 Hz high-pass on clean sim            (cost of the recommended preprocessing)
   chanshuffle  negative control: the 8 channels permuted (fixed seed) -> should approach the prior
   prior        baseline: train-mean depth map, no model
@@ -40,6 +44,17 @@ torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", "8"))); torch.set_nu
 DIRECT_END = 97; NOISE = 0.0076
 SOS_LP = butter(4, 3000, "lowpass", fs=48000, output="sos"); SOS_HP = butter(4, 200, "highpass", fs=48000, output="sos")
 _orig = D._stft_mag
+_EQ3 = np.load(os.path.join(REPO, "cw_realdata", "aug_3dio_eq.npy")).astype(np.float32); _EQ3 = _EQ3 / np.exp(np.log(_EQ3 + 1e-9).mean())
+_CALLS = [0]
+def rand_eq(sample_id, db=6.0, k=5):
+    g = np.random.default_rng(1000 + sample_id); c = g.uniform(-db, db, k)
+    f = np.linspace(0, 1, 256); xp = np.linspace(0, 1, k); return (10 ** (np.interp(f, xp, c) / 20)).astype(np.float32)
+TS = np.load(os.path.join(REPO, "cw_realdata", "_trainstats_data_0422_r8.npz")); MU_T, SD_T = TS["mu"].astype(np.float32), TS["sd"].astype(np.float32)
+def standardize(x):
+    """x (B,C,256,512): per-sample, per-frequency affine match of (mean, std over channels x time) to the train stats."""
+    mu = x.mean(dim=(1, 3), keepdim=True); sd = x.std(dim=(1, 3), keepdim=True) + 1e-6
+    mt = torch.from_numpy(MU_T).view(1, 1, 256, 1); st = torch.from_numpy(SD_T).view(1, 1, 256, 1)
+    return ((x - mu) / sd * st + mt).clamp_min(0)
 def filt(w, sos):
     return torch.from_numpy(sosfiltfilt(sos, w.numpy(), axis=-1).astype(np.float32).copy())
 def manip(wav2, cond):
@@ -55,9 +70,14 @@ def manip(wav2, cond):
     if cond in ("hp", "combo_hp"): w = filt(w, SOS_HP)
     mag = _orig(w)
     if cond == "earmean": mag = mag.mean(0, keepdim=True).expand_as(mag).clone()
+    base = cond[:-4] if cond.endswith("_std") else cond
+    if base == "eq3dio": mag = mag * torch.from_numpy(_EQ3).view(1, -1, 1)
+    if base == "eqrand6":
+        sid = _CALLS[0] // 4; _CALLS[0] += 1                                  # 4 pose pairs per r8 sample, sequential loader
+        mag = mag * torch.from_numpy(rand_eq(sid)).view(1, -1, 1)
     return mag
-D._stft_mag = (lambda wav2: manip(wav2, A.cond)) if A.cond not in ("clean", "chanshuffle", "prior") else _orig
-assert A.cond in ("clean", "noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp", "chanshuffle", "prior", "combo2") or __import__("re").fullmatch(r"lp\d+k", A.cond), A.cond
+D._stft_mag = (lambda wav2: manip(wav2, A.cond)) if A.cond not in ("clean", "chanshuffle", "prior", "std") else _orig
+assert A.cond in ("clean", "noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp", "chanshuffle", "prior", "combo2", "std", "eq3dio", "eqrand6", "eq3dio_std", "eqrand6_std") or __import__("re").fullmatch(r"lp\d+k", A.cond), A.cond
 DM = get_data_module(); dev = torch.device(A.device)
 ld = DM.loader("test", A.bs, False, 0, "r8"); ds = ld.dataset
 idx = list(range(0, len(ds), A.every)); sub = torch.utils.data.Subset(ds, idx)
@@ -84,6 +104,7 @@ else:
         for b in ld:
             x = b["spec"][:, :nch].to(dev)
             if A.cond == "chanshuffle": x = x[:, perm]
+            if A.cond == "std" or A.cond.endswith("_std"): x = standardize(x)
             P = (model(x, view_poses=poses) if poses is not None else model(x)).float() * md
             acc.update(P, b["depth"].to(dev) * md, b["mask"].to(dev))
 out = acc.result(); out.update(run=A.run, cond=A.cond, n=len(idx), every=A.every, params_m=params, seconds=time.time() - t0)
