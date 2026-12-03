@@ -11,6 +11,8 @@ Conditions (applied to each binaural pair's waveform before the training STFT, d
   earmean      both ear spectrograms := their mean       (binaural contract: real rig has no head shadow / ILD)
   combo        noise + lp3k + tdr1.4                     (the realistic 3dio stack)
   combo_hp     combo, then the recommended 200 Hz high-pass
+  combo2       noise + lp10k + tdr1.4  (realistic 3dio stack; the measured direct-pulse spectrum is broadband to ~20 kHz, so lp3k is a stress test)
+  lp<N>k       generic low-pass sweep (lp6k, lp10k)
   hp           200 Hz high-pass on clean sim            (cost of the recommended preprocessing)
   chanshuffle  negative control: the 8 channels permuted (fixed seed) -> should approach the prior
   prior        baseline: train-mean depth map, no model
@@ -34,6 +36,7 @@ from core.data import get_data_module
 from core.ckpt import build
 from core.metrics import MetricAccumulator
 torch.manual_seed(0); np.random.seed(0)
+torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", "8"))); torch.set_num_interop_threads(1)
 DIRECT_END = 97; NOISE = 0.0076
 SOS_LP = butter(4, 3000, "lowpass", fs=48000, output="sos"); SOS_HP = butter(4, 200, "highpass", fs=48000, output="sos")
 _orig = D._stft_mag
@@ -41,15 +44,20 @@ def filt(w, sos):
     return torch.from_numpy(sosfiltfilt(sos, w.numpy(), axis=-1).astype(np.float32).copy())
 def manip(wav2, cond):
     w = wav2.clone()
-    if cond in ("noise", "combo", "combo_hp"): w = w + NOISE * torch.randn_like(w)
+    if cond in ("noise", "combo", "combo_hp", "combo2"): w = w + NOISE * torch.randn_like(w)
+    if cond == "combo2": w = filt(w, butter(4, 10000, "lowpass", fs=48000, output="sos"))   # realistic stack: noise + lp10k + tdr1.4 (lp3k was a stress test, see README)
     if cond in ("lp3k", "combo", "combo_hp"): w = filt(w, SOS_LP)
-    if cond in ("tdr1.4", "combo", "combo_hp"): w[:, DIRECT_END:] *= float(np.sqrt(1.4))
+    import re
+    m = re.fullmatch(r"lp(\d+)k", cond)                              # generic low-pass sweep: lp6k, lp10k, ...
+    if m and cond != "lp3k": w = filt(w, butter(4, 1000 * int(m.group(1)), "lowpass", fs=48000, output="sos"))
+    if cond in ("tdr1.4", "combo", "combo_hp", "combo2"): w[:, DIRECT_END:] *= float(np.sqrt(1.4))
     if cond == "tdr9": w[:, DIRECT_END:] *= 3.0
     if cond in ("hp", "combo_hp"): w = filt(w, SOS_HP)
     mag = _orig(w)
     if cond == "earmean": mag = mag.mean(0, keepdim=True).expand_as(mag).clone()
     return mag
 D._stft_mag = (lambda wav2: manip(wav2, A.cond)) if A.cond not in ("clean", "chanshuffle", "prior") else _orig
+assert A.cond in ("clean", "noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp", "chanshuffle", "prior", "combo2") or __import__("re").fullmatch(r"lp\d+k", A.cond), A.cond
 DM = get_data_module(); dev = torch.device(A.device)
 ld = DM.loader("test", A.bs, False, 0, "r8"); ds = ld.dataset
 idx = list(range(0, len(ds), A.every)); sub = torch.utils.data.Subset(ds, idx)
