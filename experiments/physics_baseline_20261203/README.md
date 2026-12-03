@@ -31,3 +31,18 @@ models to the **measurement contract**: the training input is an impulse respons
 the real input is the raw response to a 3 ms sweep (no deconvolution, source and microphone colouration
 included). The next oracle (cycle 6) deconvolves each clip by its own direct arrival and re-runs these checks and
 the model oracles.
+
+## Addendum: the same baselines against ground truth in simulation (cycle 10, `sim_calibration.py`)
+
+Per ear direction, Replica test (n = 120 x 8), azimuth convention fitted on train and evaluated on test, shuffled
+null |r| 0.05-0.08: first-reflection distance r 0.17-0.21 (MAE 1.9-2.1 m; predicted 0.3-1.4 m, i.e. floor,
+ceiling and nearby objects, not the wall in that direction); log tail/direct -0.14; energy centroid -0.17;
+1-3 m vs 3-6 m band ratio 0.24; 50 %-energy distance 0.35. **No simple directional feature reads the wall
+distance in simulation either.** The learned model reaches 0.23 m MAE on the same data, so geometry in binaural
+echo sets is a multi-observation inference, not a per-direction peak-picking problem.
+
+Consequences: (1) the real-data failure of these baselines (above) was expected and says nothing about the
+captures by itself -- only the *scene-specificity* comparison (same position vs other position) is a data
+check; (2) acceptance check F cannot be "physics baseline vs measured geometry" (threshold r 0.7 is unreachable
+even in simulation); it becomes "the learned model's horizon vs measured geometry once A-E pass", i.e. the model
+is the instrument and the measured room is its first real test.

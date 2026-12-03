@@ -13,8 +13,10 @@ simulated training IRs meet, whether the recordings can carry resolvable, rotati
                                                                       non-decaying floor costs OAA f 0.19 at -40, 0.40 at -35, 0.87 at -30)
   E. if <scene>_<deg>rotated exists: directional tail/direct vectors must be *more* similar for the same position
      re-recorded than across positions (specificity >= 0.3); the current captures give 0.00 (pure rig signature)
-  F. if a `geometry.json` with wall distances per azimuth exists: first-reflection distance (search >= 4 ms) must
-     correlate with it (r >= 0.7) -- the physics baseline must pass before a learned model is scored.
+  F. if a `geometry.json` with wall distances per azimuth exists, it is reported for the LEARNED model's horizon,
+     not for a physics baseline: in simulation no per-direction feature exceeds r 0.35 against GT (cycle 10), so
+     "first reflection vs wall" is not a usable gate. This script only checks that geometry.json is present and
+     well-formed; score the model with experiments/realdata_rotoracle_20261203 tools plus the geometry.
 
   python3 experiments/capture_acceptance_20261203/capture_check.py --capture <dir> [--mono-subdir mono_audio]
 """
@@ -95,6 +97,7 @@ if os.path.exists(geo):
             az = (h + (90 if ear == "left" else 270)) % 360
             if str(az) in G[s]: xs.append(first_peak_m(x, start_ms=4.0, thr_db=-20)); ys.append(G[s][str(az)])
     if len(xs) >= 6:
-        m = np.isfinite(xs); r = np.corrcoef(np.array(xs)[m], np.array(ys)[m])[0, 1]; print(f"F first-reflection vs measured wall distance r = {r:.2f}  target >= 0.7  {ok(r >= 0.7)}  (n={m.sum()})")
+        m = np.isfinite(xs); r = np.corrcoef(np.array(xs)[m], np.array(ys)[m])[0, 1]
+        print(f"F geometry.json present ({m.sum()} directions). Physics first-reflection vs wall r = {r:.2f} (informational only; sim ceiling ~0.2-0.35). Score the learned model's horizon against these distances.")
 else:
     print("F geometry.json absent -> no ground-truth check possible (add {scene: {azimuth_deg: distance_m}})")

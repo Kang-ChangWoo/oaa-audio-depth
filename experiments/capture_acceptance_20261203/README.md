@@ -14,7 +14,7 @@ a learned model is run on a new capture, the capture itself has to pass the chec
 | D tail decay, 1-2 m band minus 8-10 m band | >= 8 dB | 3.0 dB |
 | D2 floor level at 8-10 m round trip, dB re direct | <= -40 (injected floor: -40 dB costs OAA f 0.19, -30 dB f 0.87) | -23.9 |
 | E rotated re-capture: same-position minus cross-position similarity of directional energy | >= 0.3 | 0.00 |
-| F first reflection vs measured wall distance (needs `geometry.json`) | r >= 0.7 | no geometry |
+| F measured geometry present (`geometry.json`) for scoring the *learned model's* horizon | present | absent |
 
 Cycle 8 (`../simgap_oracle_20261203/`, addendum) showed that either defect alone -- the un-deconvolved 3 ms sweep
 or a non-decaying floor at -25 dB -- drives both models below the train-mean prior in simulation, so A/B and D/D2 are
@@ -24,9 +24,9 @@ Protocol changes implied by the failures: save the excitation waveform and decon
 source) so that A/B hold; move the loudspeaker and mount so that no reflector sits within 0.5 m of the ears (C);
 record the rotated set in the same session with the loudspeaker fixed to the rig (E); reach a floor at or below
 -40 dB re direct (D2: stronger or longer excitation with synchronous averaging, quieter room, deconvolution); tape- or LiDAR-measure at
-least one room and store `{scene: {azimuth_deg: wall_distance_m}}` as `geometry.json` (F). The training-free
-first-reflection baseline must agree with the measured geometry before any learned model is scored; the model
-oracles (`rot_equiv.py`, `retest.py`) then apply unchanged.
+least one room and store `{scene: {azimuth_deg: wall_distance_m}}` as `geometry.json` (F). Cycle 10 (`../physics_baseline_20261203/sim_calibration.py`) showed that no training-free per-direction feature
+reads wall distance even in simulation (r <= 0.35), so F is not a physics gate: once A-E pass, the learned
+model's horizon is scored directly against the measured room, alongside the rotation and retest oracles.
 
 A pseudo-capture assembled from simulated IRs passes A-D (see the run log in the results directory), which is
 what makes the targets meaningful.
