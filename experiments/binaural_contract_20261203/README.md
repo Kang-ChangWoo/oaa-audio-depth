@@ -44,8 +44,8 @@ mismatch is not what breaks scene reading on real data.
 
 Across the three oracles: (1) zero-shot real panoramas do not follow the rig; (2) the measured amplitude
 deviations are individually minor for OAA and do not add up to the failure (see combo2); (3) the interaural
-mismatch is partial and removing the cue does not help; (4) in simulation half of the models' gain survives a
-random channel permutation. The consistent explanation is that the models' transferable cue is the per-channel
-aggregate spectral/energy envelope (also what the earlier shuffle-tail mechanism study found), which on real
-recordings is dominated by the source/microphone colouration rather than by geometry. That is an information /
-representation bottleneck, not a preprocessing one, and it cannot be closed by test-time fixes.
+mismatch is partial and removing the cue does not help; (4) in simulation the models' gain depends entirely on the
+channel-to-pose assignment (a proper per-sample channel derangement sends them to prior level; cycle 7 corrected
+the weaker fixed-permutation control used in cycle 2). So in simulation the models do read directional geometry;
+on the real captures that directional structure is not present in a form any of the tested operations can
+recover -- the later cycles (physics baseline, deconvolution) place the bottleneck in the capture itself.

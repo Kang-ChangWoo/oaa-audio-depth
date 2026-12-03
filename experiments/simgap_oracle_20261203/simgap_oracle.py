@@ -80,8 +80,8 @@ def manip(wav2, cond):
         sid = _CALLS[0] // 4; _CALLS[0] += 1                                  # 4 pose pairs per r8 sample, sequential loader
         mag = mag * torch.from_numpy(rand_eq(sid)).view(1, -1, 1)
     return mag
-D._stft_mag = (lambda wav2: manip(wav2, A.cond)) if A.cond not in ("clean", "chanshuffle", "prior", "std") else _orig
-assert A.cond in ("clean", "noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp", "chanshuffle", "prior", "combo2", "std", "eq3dio", "eqrand6", "eq3dio_std", "eqrand6_std", "selfdeconv", "srcmatch") or __import__("re").fullmatch(r"lp\d+k", A.cond), A.cond
+D._stft_mag = (lambda wav2: manip(wav2, A.cond)) if A.cond not in ("clean", "chanshuffle", "chanshuffle2", "prior", "std") else _orig
+assert A.cond in ("clean", "noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp", "chanshuffle", "prior", "combo2", "std", "eq3dio", "eqrand6", "eq3dio_std", "eqrand6_std", "selfdeconv", "srcmatch", "chanshuffle2") or __import__("re").fullmatch(r"lp\d+k", A.cond), A.cond
 DM = get_data_module(); dev = torch.device(A.device)
 ld = DM.loader("test", A.bs, False, 0, "r8"); ds = ld.dataset
 idx = list(range(0, len(ds), A.every)); sub = torch.utils.data.Subset(ds, idx)
@@ -108,6 +108,17 @@ else:
         for b in ld:
             x = b["spec"][:, :nch].to(dev)
             if A.cond == "chanshuffle": x = x[:, perm]
+            if A.cond == "chanshuffle2":                                  # strong control: per-sample derangement of the 4 yaw pairs + random L/R swap
+                xs = []
+                for bi in range(x.shape[0]):
+                    g = torch.Generator().manual_seed(10_000 + bi + 7919 * len(xs) + int(acc.n))
+                    while True:
+                        d = torch.randperm(4, generator=g)
+                        if bool((d != torch.arange(4)).all()): break
+                    sw = torch.randint(0, 2, (4,), generator=g)
+                    order = torch.cat([torch.tensor([2 * int(d[k]) + int(sw[k]), 2 * int(d[k]) + 1 - int(sw[k])]) for k in range(4)])
+                    xs.append(x[bi, order])
+                x = torch.stack(xs)
             if A.cond == "std" or A.cond.endswith("_std"): x = standardize(x)
             P = (model(x, view_poses=poses) if poses is not None else model(x)).float() * md
             acc.update(P, b["depth"].to(dev) * md, b["mask"].to(dev))

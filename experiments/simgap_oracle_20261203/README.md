@@ -44,10 +44,11 @@ are stress tests.
 3. **hp200 is not free for OAA**: on clean simulation it costs f 0.28 (0.226 -> 0.380), and on the stress combo it
    makes things worse (0.535 -> 0.693). The earlier "hp200 recommendation" came from agreement metrics that
    `../realdata_rotoracle_20261203/` showed are not evidence of geometry. BatVision is insensitive to hp200.
-4. **Channel shuffle only halves the gain** (f 0.51 / 0.67, not ~1): a large part of the simulation performance is
-   channel-order-agnostic (room-size / reverberation statistics), which is consistent with real-data panoramas
-   that look plausible but do not move with the rig.
-
+4. **Channel shuffle (corrected in cycle 7)**: the single fixed permutation used here (f 0.51 / 0.67) was a weak
+   control -- a fixed relabelling still presents the same four binaural pairs. A per-sample derangement of the
+   yaw pairs with random L/R swaps (`chanshuffle2`) sends both models to prior level (OAA 0.784, BatVision 0.792,
+   f ~ 1.0): the simulation gain depends entirely on the channel-to-pose assignment. See
+   `../structure_oracles_20261203/` for the GT-only oracles that put this in context.
 5. **The realistic stack interacts super-additively**: combo2 (noise + lp10k + tdr x1.4) costs OAA f 0.37 although
    the three factors sum to 0.28. So the measured amplitude gap is not negligible for OAA -- roughly a third of the
    way to "no model" -- but it does not reach the pre-registered 0.5 threshold either.
