@@ -71,3 +71,25 @@ A channel-uniform colouration costs the models little (f 0.07-0.20), so colourat
 Per-frequency standardization removes any channel-uniform EQ exactly (the *_std rows coincide with `std` by
 construction) but itself costs as much as the measured colouration, so it is not a free remedy. Pre-registered
 reading: colouration hypothesis rejected (eqrand6 f < 0.15), standardization not recommended (f_std > 0.1).
+
+## Addendum: the two capture defects, injected into simulation (cycle 8)
+
+The real captures differ from the training contract in two ways that cycles 1-4 had not tested: the excitation
+is a ~3 ms sweep whose response was never deconvolved, and the tail does not decay (a flat floor at about
+-20 dB re direct from 1 m on). Each injected alone into clean simulated IRs:
+
+| condition | OAA MAE | f | BatVision MAE | f |
+|---|---|---|---|---|
+| sweep3ms: convolve with a 3 ms linear chirp (0.5-20 kHz), pair peak-normalised | 1.082 | 1.57 | 1.213 | 1.87 |
+| floor25: white noise from sample 97 on, -25 dB re direct | 0.952 | 1.33 | 1.077 | 1.60 |
+| floor20 | 1.027 | 1.47 | 1.174 | 1.79 |
+| floor15 | 1.056 | 1.52 | 1.256 | 1.95 |
+| sweep3ms + floor20 (the measured real stack) | 1.133 | 1.66 | 1.280 | 2.00 |
+| floor30 / floor35 / floor40 | 0.700 / 0.445 / 0.329 | 0.87 / 0.40 / 0.19 | 0.968 / 0.692 / 0.420 | 1.39 / 0.84 / 0.31 |
+
+Either defect alone pushes both models *below the train-mean prior* (f > 1): the models then predict far
+surfaces everywhere (mid-band error ~3 m, far-band ~6 m), which is the pattern seen on the real captures. This
+is sufficient to explain the real-data failure without any appeal to the models, and it gives checks A/B
+(direct width, near band) and D (decay) of `../capture_acceptance_20261203/` their quantitative basis. Note that
+a floor at -25 dB is already fatal, so the acceptance target for the near band / floor has to be at least as
+strict as the simulation's own floor (about -31 dB); the floor30/35/40 rows locate the tolerance: OAA needs the floor at or below -40 dB re direct to stay within f 0.2, BatVision even lower; the real captures sit at about -20 dB, i.e. 20 dB short.

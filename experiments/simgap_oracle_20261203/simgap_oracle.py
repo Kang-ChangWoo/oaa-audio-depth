@@ -15,6 +15,9 @@ Conditions (applied to each binaural pair's waveform before the training STFT, d
   lp<N>k       generic low-pass sweep (lp6k, lp10k)
   eq3dio       measured sim->3Dio magnitude ratio (cw_realdata/aug_3dio_eq.npy, geo-mean normalised, +-10 dB) applied to every channel
   eqrand6      per-sample random smooth EQ (5 log-spaced control points, +-6 dB, fixed seed), same curve on all channels
+  sweep3ms     convolve each channel with a 3 ms linear chirp 0.5-20 kHz (un-deconvolved excitation), pair peak-normalised
+  floor<N>     add white noise from sample 97 on at -N dB envelope re the pair's direct peak (non-decaying floor)
+  sweep3ms_floor20   both (the measured real-capture stack)
   <cond>_std / std   per-frequency (mean, std over channels x time) matched to the train-set statistics
                (cw_realdata/_trainstats_data_0422_r8.npz) after the manipulation -- the --spec-standardize remedy
   hp           200 Hz high-pass on clean sim            (cost of the recommended preprocessing)
@@ -57,8 +60,22 @@ def standardize(x):
     return ((x - mu) / sd * st + mt).clamp_min(0)
 def filt(w, sos):
     return torch.from_numpy(sosfiltfilt(sos, w.numpy(), axis=-1).astype(np.float32).copy())
+from scipy.signal import chirp as _chirp, fftconvolve as _fftconvolve
+_SWEEP = None
+def sweep():
+    global _SWEEP
+    if _SWEEP is None:
+        t = np.arange(int(0.003 * 48000)) / 48000; sw = _chirp(t, 500, t[-1], 20000, method="linear") * np.hanning(len(t)) ** 0.5
+        _SWEEP = (sw / np.abs(sw).max()).astype(np.float32)
+    return _SWEEP
 def manip(wav2, cond):
     w = wav2.clone()
+    import re as _re
+    if cond.startswith("sweep3ms"):
+        y = np.stack([_fftconvolve(c.numpy(), sweep())[:w.shape[1]] for c in w]); w = torch.from_numpy((y / (np.abs(y).max() + 1e-12)).astype(np.float32))
+    mf = _re.search(r"floor(\d+)", cond)
+    if mf:
+        lvl = 10 ** (-int(mf.group(1)) / 20) * float(w.abs().max()); nz = torch.randn_like(w) * lvl; nz[:, :97] = 0; w = w + nz
     if cond in ("noise", "combo", "combo_hp", "combo2"): w = w + NOISE * torch.randn_like(w)
     if cond == "combo2": w = filt(w, butter(4, 10000, "lowpass", fs=48000, output="sos"))   # realistic stack: noise + lp10k + tdr1.4 (lp3k was a stress test, see README)
     if cond in ("lp3k", "combo", "combo_hp"): w = filt(w, SOS_LP)
@@ -81,7 +98,7 @@ def manip(wav2, cond):
         mag = mag * torch.from_numpy(rand_eq(sid)).view(1, -1, 1)
     return mag
 D._stft_mag = (lambda wav2: manip(wav2, A.cond)) if A.cond not in ("clean", "chanshuffle", "chanshuffle2", "prior", "std") else _orig
-assert A.cond in ("clean", "noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp", "chanshuffle", "prior", "combo2", "std", "eq3dio", "eqrand6", "eq3dio_std", "eqrand6_std", "selfdeconv", "srcmatch", "chanshuffle2") or __import__("re").fullmatch(r"lp\d+k", A.cond), A.cond
+assert A.cond in ("clean", "noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp", "chanshuffle", "prior", "combo2", "std", "eq3dio", "eqrand6", "eq3dio_std", "eqrand6_std", "selfdeconv", "srcmatch", "chanshuffle2") or __import__("re").fullmatch(r"(sweep3ms)?(_?floor\d+)?", A.cond) or __import__("re").fullmatch(r"lp\d+k", A.cond), A.cond
 DM = get_data_module(); dev = torch.device(A.device)
 ld = DM.loader("test", A.bs, False, 0, "r8"); ds = ld.dataset
 idx = list(range(0, len(ds), A.every)); sub = torch.utils.data.Subset(ds, idx)

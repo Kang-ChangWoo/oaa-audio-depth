@@ -9,6 +9,8 @@ simulated training IRs meet, whether the recordings can carry resolvable, rotati
   B. near band 0.3-0.6 m round trip, dB re direct target <= -25      (sim -31; un-deconvolved sweep gives -15)
   C. rig reflection: first envelope peak < 0.4 m  target: absent      (current rig: 0.21-0.27 m in every clip)
   D. tail decay 1-2 m -> 8-10 m                   target >= 8 dB      (sim 12 dB; current captures 4 dB)
+  D2. floor level 8-10 m round trip, dB re direct target <= -40      (sim -31 at 8-10 m but the IR keeps decaying; an injected
+                                                                      non-decaying floor costs OAA f 0.19 at -40, 0.40 at -35, 0.87 at -30)
   E. if <scene>_<deg>rotated exists: directional tail/direct vectors must be *more* similar for the same position
      re-recorded than across positions (specificity >= 0.3); the current captures give 0.00 (pure rig signature)
   F. if a `geometry.json` with wall distances per azimuth exists: first-reflection distance (search >= 4 ms) must
@@ -55,6 +57,7 @@ print(f"A direct width      {W:6.2f} ms   target <= 0.10   {ok(W <= 0.10)}")
 print(f"B near band 0.3-0.6 {NB:6.1f} dB   target <= -25    {ok(NB <= -25)}")
 print(f"C first env. peak   {FP:6.2f} m    target >= 0.40   {ok(FP >= 0.40)}   (a peak below 0.4 m is the rig)")
 print(f"D tail decay 1-2 -> 8-10 m {DEC:4.1f} dB target >= 8   {ok(DEC >= 8)}")
+FL = np.median([band(x, 8, 10) for x in allx]); print(f"D2 floor 8-10 m      {FL:6.1f} dB   target <= -40    {ok(FL <= -40)}   (injected floors: -40 dB costs OAA f 0.19, -30 dB f 0.87)")
 pairs = [(s, r) for s in base for r in scenes if r.startswith(s + "_") and r.endswith("rotated")]
 if pairs:
     import re

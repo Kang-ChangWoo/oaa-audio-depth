@@ -12,12 +12,18 @@ a learned model is run on a new capture, the capture itself has to pass the chec
 | B envelope 0.3-0.6 m round trip, dB re direct | <= -25 | -14.9 |
 | C first envelope peak | >= 0.40 m (no rig reflection) | 0.12 m |
 | D tail decay, 1-2 m band minus 8-10 m band | >= 8 dB | 3.0 dB |
+| D2 floor level at 8-10 m round trip, dB re direct | <= -40 (injected floor: -40 dB costs OAA f 0.19, -30 dB f 0.87) | -23.9 |
 | E rotated re-capture: same-position minus cross-position similarity of directional energy | >= 0.3 | 0.00 |
 | F first reflection vs measured wall distance (needs `geometry.json`) | r >= 0.7 | no geometry |
 
+Cycle 8 (`../simgap_oracle_20261203/`, addendum) showed that either defect alone -- the un-deconvolved 3 ms sweep
+or a non-decaying floor at -25 dB -- drives both models below the train-mean prior in simulation, so A/B and D/D2 are
+not cosmetic: they are each sufficient to break the models.
+
 Protocol changes implied by the failures: save the excitation waveform and deconvolve (or use an impulsive
 source) so that A/B hold; move the loudspeaker and mount so that no reflector sits within 0.5 m of the ears (C);
-record the rotated set in the same session with the loudspeaker fixed to the rig (E); tape- or LiDAR-measure at
+record the rotated set in the same session with the loudspeaker fixed to the rig (E); reach a floor at or below
+-40 dB re direct (D2: stronger or longer excitation with synchronous averaging, quieter room, deconvolution); tape- or LiDAR-measure at
 least one room and store `{scene: {azimuth_deg: wall_distance_m}}` as `geometry.json` (F). The training-free
 first-reflection baseline must agree with the measured geometry before any learned model is scored; the model
 oracles (`rot_equiv.py`, `retest.py`) then apply unchanged.
