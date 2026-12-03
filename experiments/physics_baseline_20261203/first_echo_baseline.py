@@ -15,7 +15,7 @@ rotated capture's ring0, plus a summary of test-retest / equivariance / negative
 import os, sys, json, glob, argparse
 import numpy as np, soundfile as sf
 from scipy.signal import hilbert, butter, sosfiltfilt
-ap = argparse.ArgumentParser(); ap.add_argument("--capture", required=True); ap.add_argument("--out", required=True)
+ap = argparse.ArgumentParser(); ap.add_argument("--capture", required=True); ap.add_argument("--out", required=True); ap.add_argument("--mono-subdir", default="mono_audio")
 A = ap.parse_args(); FS = 48000; C = 343.0
 def find_direct(x):
     a = np.abs(x); on = int(np.argmax(a > 0.5 * a.max())); return on + int(np.argmax(a[on:on + 48]))
@@ -33,9 +33,9 @@ def first_echo_m(x, thr_db):
 def tail_direct(x):
     pk = find_direct(x); d1 = pk + 48; return float((x[d1:d1 + 2700] ** 2).sum() / ((x[max(0, pk - 24):d1] ** 2).sum() + 1e-12))
 def load_scene(scene_dir):
-    md = json.load(open(os.path.join(scene_dir, "mono_audio", "manifest.json"))); out = {}
+    md = json.load(open(os.path.join(scene_dir, A.mono_subdir, "manifest.json"))); out = {}
     for e in md:
-        y, sr = sf.read(os.path.join(scene_dir, "mono_audio", e["file"]), dtype="float32"); y = y[:, 0] if y.ndim > 1 else y
+        y, sr = sf.read(os.path.join(scene_dir, A.mono_subdir, e["file"]), dtype="float32"); y = y[:, 0] if y.ndim > 1 else y
         assert sr == FS; out[(e["heading_deg"], e["ear"])] = y
     return out
 def profile(clips, headings, feat, thr):
@@ -50,7 +50,7 @@ def profile(clips, headings, feat, thr):
     d = np.abs((cols[:, None] - az[None, :] + 180) % 360 - 180); return v[d.argmin(1)]
 rr = lambda a, b: float(np.corrcoef(a, b)[0, 1])
 def near(a, b, k, tol=8): return max(rr(a, np.roll(b, k + d)) for d in range(-tol, tol + 1))
-scenes = sorted(os.path.basename(d) for d in glob.glob(os.path.join(A.capture, "*")) if os.path.isdir(d) and not d.endswith("rotated") and os.path.exists(os.path.join(d, "mono_audio", "manifest.json")))
+scenes = sorted(os.path.basename(d) for d in glob.glob(os.path.join(A.capture, "*")) if os.path.isdir(d) and not d.endswith("rotated") and os.path.exists(os.path.join(d, A.mono_subdir, "manifest.json")))
 SH = [0, 64, -64, 128, -128, 192, -192, 256]; res = []
 for feat in ("echo", "tdr"):
     for thr in ((-12, -18) if feat == "echo" else (0,)):

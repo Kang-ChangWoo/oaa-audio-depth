@@ -68,6 +68,10 @@ def manip(wav2, cond):
     if cond in ("tdr1.4", "combo", "combo_hp", "combo2"): w[:, DIRECT_END:] *= float(np.sqrt(1.4))
     if cond == "tdr9": w[:, DIRECT_END:] *= 3.0
     if cond in ("hp", "combo_hp"): w = filt(w, SOS_HP)
+    if cond in ("selfdeconv", "srcmatch"):
+        sys.path.insert(0, os.path.join(REPO, "experiments", "deconv_oracle_20261203")); from deconv import deconv_pair
+        yl, yr = deconv_pair(w[0].numpy(), w[1].numpy(), 3.5, float(os.environ.get("DECONV_LAM", "1e-2")), srcmatch=(cond == "srcmatch"))
+        w = torch.from_numpy(np.stack([yl, yr]))
     mag = _orig(w)
     if cond == "earmean": mag = mag.mean(0, keepdim=True).expand_as(mag).clone()
     base = cond[:-4] if cond.endswith("_std") else cond
@@ -77,7 +81,7 @@ def manip(wav2, cond):
         mag = mag * torch.from_numpy(rand_eq(sid)).view(1, -1, 1)
     return mag
 D._stft_mag = (lambda wav2: manip(wav2, A.cond)) if A.cond not in ("clean", "chanshuffle", "prior", "std") else _orig
-assert A.cond in ("clean", "noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp", "chanshuffle", "prior", "combo2", "std", "eq3dio", "eqrand6", "eq3dio_std", "eqrand6_std") or __import__("re").fullmatch(r"lp\d+k", A.cond), A.cond
+assert A.cond in ("clean", "noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp", "chanshuffle", "prior", "combo2", "std", "eq3dio", "eqrand6", "eq3dio_std", "eqrand6_std", "selfdeconv", "srcmatch") or __import__("re").fullmatch(r"lp\d+k", A.cond), A.cond
 DM = get_data_module(); dev = torch.device(A.device)
 ld = DM.loader("test", A.bs, False, 0, "r8"); ds = ld.dataset
 idx = list(range(0, len(ds), A.every)); sub = torch.utils.data.Subset(ds, idx)
