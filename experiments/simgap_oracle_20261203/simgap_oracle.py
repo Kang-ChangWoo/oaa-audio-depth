@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Sim-to-real gap oracle at TEST TIME (no training, CPU-capable): inject the MEASURED real-recording
+deviations into simulated test IRs and bound how much each one can cost the paper checkpoints.
+
+Conditions (applied to each binaural pair's waveform before the training STFT, data_0422._stft_mag):
+  clean        sanity, must reproduce comparison/compare.json within subset noise
+  noise        + white noise, rms 0.0076 x peak      (3dio 2026-10-23 clips: median pre-direct noise; sim 0.0011)
+  lp3k         4th-order zero-phase Butterworth low-pass 3 kHz (real direct pulse 0.20 ms vs sim 0.07 ms)
+  tdr1.4       tail (after direct, >= sample 97) x sqrt(1.4)  (3dio tail/direct energy ratio 0.89 vs sim 0.62)
+  tdr9         tail x 3                                      (September 8-mono-ring rig: ratio ~10 vs 1.1)
+  earmean      both ear spectrograms := their mean       (binaural contract: real rig has no head shadow / ILD)
+  combo        noise + lp3k + tdr1.4                     (the realistic 3dio stack)
+  combo_hp     combo, then the recommended 200 Hz high-pass
+  hp           200 Hz high-pass on clean sim            (cost of the recommended preprocessing)
+  chanshuffle  negative control: the 8 channels permuted (fixed seed) -> should approach the prior
+  prior        baseline: train-mean depth map, no model
+
+  OMP_NUM_THREADS=10 DATA_MODULE=data_0422 python3 experiments/simgap_oracle_20261203/simgap_oracle.py \
+      --run comparison/oaa_r8_fin --cond noise --every 10 --out <dir>
+Writes <out>/<run_basename>__<cond>.json with the per-image cos-weighted metrics (core.metrics) over the subset.
+"""
+import os, sys, json, argparse, time
+ap = argparse.ArgumentParser()
+ap.add_argument("--run", required=True); ap.add_argument("--cond", required=True); ap.add_argument("--every", type=int, default=10)
+ap.add_argument("--out", required=True); ap.add_argument("--bs", type=int, default=4); ap.add_argument("--device", default="cpu")
+A = ap.parse_args()
+os.environ.pop("REPLICA_SPEC_CACHE", None)                       # on-the-fly STFT so the manipulation applies
+os.environ.setdefault("DATA_MODULE", "data_0422"); os.environ.setdefault("R0422_SPLIT", "off3")
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, REPO); os.chdir(REPO)
+import numpy as np, torch
+from scipy.signal import butter, sosfiltfilt
+import data_0422 as D
+from core.data import get_data_module
+from core.ckpt import build
+from core.metrics import MetricAccumulator
+torch.manual_seed(0); np.random.seed(0)
+DIRECT_END = 97; NOISE = 0.0076
+SOS_LP = butter(4, 3000, "lowpass", fs=48000, output="sos"); SOS_HP = butter(4, 200, "highpass", fs=48000, output="sos")
+_orig = D._stft_mag
+def filt(w, sos):
+    return torch.from_numpy(sosfiltfilt(sos, w.numpy(), axis=-1).astype(np.float32).copy())
+def manip(wav2, cond):
+    w = wav2.clone()
+    if cond in ("noise", "combo", "combo_hp"): w = w + NOISE * torch.randn_like(w)
+    if cond in ("lp3k", "combo", "combo_hp"): w = filt(w, SOS_LP)
+    if cond in ("tdr1.4", "combo", "combo_hp"): w[:, DIRECT_END:] *= float(np.sqrt(1.4))
+    if cond == "tdr9": w[:, DIRECT_END:] *= 3.0
+    if cond in ("hp", "combo_hp"): w = filt(w, SOS_HP)
+    mag = _orig(w)
+    if cond == "earmean": mag = mag.mean(0, keepdim=True).expand_as(mag).clone()
+    return mag
+D._stft_mag = (lambda wav2: manip(wav2, A.cond)) if A.cond not in ("clean", "chanshuffle", "prior") else _orig
+DM = get_data_module(); dev = torch.device(A.device)
+ld = DM.loader("test", A.bs, False, 0, "r8"); ds = ld.dataset
+idx = list(range(0, len(ds), A.every)); sub = torch.utils.data.Subset(ds, idx)
+ld = torch.utils.data.DataLoader(sub, batch_size=A.bs, shuffle=False, num_workers=0)
+acc = MetricAccumulator(dev); t0 = time.time()
+if A.cond == "prior":
+    tr = DM.loader("train", 1, False, 0, "r8").dataset
+    ids = list(range(0, len(tr), max(1, len(tr) // 300)))
+    dep = []; 
+    for i in ids:
+        s = tr.samples[i]; scene, front = s[0], s[1]
+        d, m = D._load_depth(f"{D.ROOT}/{scene}/erp_depth/erp_depth_{front:03d}.npy"); dep.append(d)
+    prior = torch.stack(dep).mean(0) * D.MAX_DEPTH
+    with torch.no_grad():
+        for b in ld: acc.update(prior.unsqueeze(0).expand(b["depth"].shape[0], -1, -1, -1), b["depth"] * D.MAX_DEPTH, b["mask"])
+    params = 0.0
+else:
+    ck = torch.load(os.path.join(REPO, A.run, "best.pth"), map_location="cpu", weights_only=False)
+    model, dmode, nch, kind, poses = build(ck["args"], DM); model.load_state_dict(ck["state_dict"]); model.to(dev).eval()
+    assert kind == "spec" and nch == 8, (kind, nch)
+    md = ck["args"].get("max_depth", 10.0); params = sum(p.numel() for p in model.parameters()) / 1e6
+    perm = torch.randperm(8, generator=torch.Generator().manual_seed(1))
+    with torch.no_grad():
+        for b in ld:
+            x = b["spec"][:, :nch].to(dev)
+            if A.cond == "chanshuffle": x = x[:, perm]
+            P = (model(x, view_poses=poses) if poses is not None else model(x)).float() * md
+            acc.update(P, b["depth"].to(dev) * md, b["mask"].to(dev))
+out = acc.result(); out.update(run=A.run, cond=A.cond, n=len(idx), every=A.every, params_m=params, seconds=time.time() - t0)
+os.makedirs(A.out, exist_ok=True); fp = os.path.join(A.out, f"{os.path.basename(A.run)}__{A.cond}.json")
+json.dump(out, open(fp, "w"), indent=1); print(f"{A.run} {A.cond:12s} n={len(idx)} MAE={out['MAE']:.4f} AbsRel={out['AbsRel']:.4f} near={out['near<3']:.3f} mid={out['mid3-6']:.3f} far={out['far>6']:.3f}  ({out['seconds']/60:.1f} min)")
