@@ -14,10 +14,15 @@ arrival (`deconv.py`, `deconv_pair`), optionally re-shaped to the simulated dire
 | per-ear self-deconvolution (first version) | 0.83-0.89 | 1.1-1.2 |
 | pair-wise, shared source estimate (L+R direct), common scale | 0.325 | 0.12 |
 | pair-wise + source-spectrum match | 0.324 | 0.12 |
+| pair-wise, OAA-CNN (clean 0.226) | 0.422 | 0.36 |
+| pair-wise + source match, OAA-CNN | 0.461 | 0.43 |
 
 Deconvolving each ear by its own direct equalises the two ears' arrivals and destroys the interaural cue; on
 simulation that alone drives BatVision to prior level. The shared-source pair-wise form is close to an identity
-(f 0.12, i.e. the operation's own cost), which is the control every real-data number below must be read against.
+for BatVision (f 0.12) but **not for OAA (f 0.36-0.43)**: the Wiener filter changes the fine spectral structure
+of the pair enough to cost OAA a third of its simulation performance. Every real-data model number below has to
+be read against that: for OAA the operation itself is a confound, so step (3) is interpretable only for BatVision;
+the physics-baseline step (2) does not involve a model and stands on its own.
 
 ## Real captures (2026-11-04, 6 scene pairs)
 
