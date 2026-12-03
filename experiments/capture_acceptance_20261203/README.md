@@ -1,0 +1,26 @@
+# Capture acceptance checks (what the next real recording must satisfy)
+
+Outcome of the 2026-12-03 research cycles on the real-recording line (`../realdata_rotoracle_20261203`,
+`../simgap_oracle_20261203`, `../binaural_contract_20261203`, `../physics_baseline_20261203`,
+`../deconv_oracle_20261203`): the current captures cannot support any verdict about the models, because no
+test-time operation makes their reflections resolvable as scene-specific, rotation-consistent structure. Before
+a learned model is run on a new capture, the capture itself has to pass the checks in `capture_check.py`:
+
+| check | target (met by the simulated training IRs) | 2026-11-04 capture |
+|---|---|---|
+| A direct-pulse width (20 % of peak) | <= 0.10 ms | 0.17 ms |
+| B envelope 0.3-0.6 m round trip, dB re direct | <= -25 | -14.9 |
+| C first envelope peak | >= 0.40 m (no rig reflection) | 0.12 m |
+| D tail decay, 1-2 m band minus 8-10 m band | >= 8 dB | 3.0 dB |
+| E rotated re-capture: same-position minus cross-position similarity of directional energy | >= 0.3 | 0.00 |
+| F first reflection vs measured wall distance (needs `geometry.json`) | r >= 0.7 | no geometry |
+
+Protocol changes implied by the failures: save the excitation waveform and deconvolve (or use an impulsive
+source) so that A/B hold; move the loudspeaker and mount so that no reflector sits within 0.5 m of the ears (C);
+record the rotated set in the same session with the loudspeaker fixed to the rig (E); tape- or LiDAR-measure at
+least one room and store `{scene: {azimuth_deg: wall_distance_m}}` as `geometry.json` (F). The training-free
+first-reflection baseline must agree with the measured geometry before any learned model is scored; the model
+oracles (`rot_equiv.py`, `retest.py`) then apply unchanged.
+
+A pseudo-capture assembled from simulated IRs passes A-D (see the run log in the results directory), which is
+what makes the targets meaningful.
