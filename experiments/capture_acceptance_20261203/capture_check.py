@@ -78,9 +78,11 @@ if pairs:
                 if s2 != s and s2.split("_", 1)[1] == s.split("_", 1)[1]:
                     a2 = dv(clips[s2], sorted({h for h, _ in clips[s2]})); k2 = [k for k in ks if (k + deg) % 360 in a2]
                     if len(k2) >= 3: xpos.append(np.corrcoef([np.mean(a2[(k + deg) % 360]) for k in k2], [np.mean(b[k]) for k in k2])[0, 1])
-    if same:
-        spec = np.mean(same) - (np.mean(xpos) if xpos else 0)
-        print(f"E rotated-pair specificity (retest r {np.mean(same):.2f} - cross-position r {np.mean(xpos) if xpos else float('nan'):.2f}) = {spec:.2f}  target >= 0.3  {ok(spec >= 0.3)}")
+    if same and xpos:
+        spec = np.mean(same) - np.mean(xpos)
+        print(f"E rotated-pair specificity (retest r {np.mean(same):.2f} - cross-position r {np.mean(xpos):.2f}) = {spec:.2f}  target >= 0.3  {ok(spec >= 0.3)}")
+    elif same:
+        print(f"E rotated-pair retest r {np.mean(same):.2f}, but no second position in the same room -> specificity n/a (record >= 2 positions per room)")
 geo = os.path.join(A.capture, "geometry.json")
 if os.path.exists(geo):
     G = json.load(open(geo)); xs, ys = [], []

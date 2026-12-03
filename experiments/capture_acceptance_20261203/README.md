@@ -24,3 +24,8 @@ oracles (`rot_equiv.py`, `retest.py`) then apply unchanged.
 
 A pseudo-capture assembled from simulated IRs passes A-D (see the run log in the results directory), which is
 what makes the targets meaningful.
+
+All three captures so far (2026-11-01 v2, 2026-11-03 v3, 2026-11-04 v4) fail A-D in the same way (direct width
+0.12-0.20 ms, near band -14.8 to -14.9 dB, first peak 0.12-0.13 m, decay 3-6 dB); check E needs at least two
+positions per room, which only the v4 capture has (specificity 0.00). The pseudo-capture from simulated IRs
+passes A-D (0.07 ms, -34 dB, 0.96 m, 13 dB).
