@@ -158,6 +158,7 @@ def _load_wave(scene, front, mode):
 
 
 _SPEC_CACHE = os.environ.get("REPLICA_SPEC_CACHE", "") if (HOP, WIN, N_FFT, WINDOW) == (160, 400, 512, 2799) else ""   # output of tools/build_spec_cache_replica.py (fp32, bit-identical to on-the-fly)
+assert not (_SPEC_CACHE and os.environ.get("AUG_CAPTURE", "0") == "1"), "AUG_CAPTURE with REPLICA_SPEC_CACHE: cached specs bypass _stft_mag, augmentation would silently vanish"
 
 
 def _spec1(scene, step):
