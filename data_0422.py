@@ -296,6 +296,7 @@ class WaveSet(_Base):
     """Multi-view raw waveform (2*len(views), WINDOW) + depth/mask, for EchoScan / EchoDiffusion."""
 
     def __getitem__(self, i):
+        import augcapture; augcapture._ACTIVE = (getattr(self, "split", "train") == "train")   # augment train items only
         sc, front = self.samples[i]
         depth, mask = self._depth(sc, front)
         return {"wave": _load_wave(sc, front, self.mode), "depth": depth, "mask": mask}
@@ -305,6 +306,7 @@ class SpecWaveSet(_Base):
     """Both spec AND raw waveform + depth/mask, for EchoDiffusion (needs spec + wave)."""
 
     def __getitem__(self, i):
+        import augcapture; augcapture._ACTIVE = (getattr(self, "split", "train") == "train")   # augment train items only
         sc, front = self.samples[i]
         wave = _load_wave(sc, front, self.mode)
         depth, mask = self._depth(sc, front)

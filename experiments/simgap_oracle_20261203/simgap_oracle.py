@@ -32,6 +32,7 @@ import os, sys, json, argparse, time
 ap = argparse.ArgumentParser()
 ap.add_argument("--run", required=True); ap.add_argument("--cond", required=True); ap.add_argument("--every", type=int, default=10)
 ap.add_argument("--out", required=True); ap.add_argument("--bs", type=int, default=4); ap.add_argument("--device", default="cpu")
+ap.add_argument("--ckpt", default="best", help="best | last (file <run>/<ckpt>.pth; 'last' = end of schedule, immune to val-selection contamination)")
 ap.add_argument("--save-per-image", action="store_true", help="also write <out>/<run>__<cond>_perimage.json with the subset indices and per-image cos-weighted MAE")
 A = ap.parse_args()
 os.environ.pop("REPLICA_SPEC_CACHE", None)                       # on-the-fly STFT so the manipulation applies
@@ -126,7 +127,7 @@ if A.cond == "prior":
         for b in ld: acc.update(prior.unsqueeze(0).expand(b["depth"].shape[0], -1, -1, -1), b["depth"] * D.MAX_DEPTH, b["mask"])
     params = 0.0
 else:
-    ck = torch.load(os.path.join(REPO, A.run, "best.pth"), map_location="cpu", weights_only=False)
+    ck = torch.load(os.path.join(REPO, A.run, f"{A.ckpt}.pth"), map_location="cpu", weights_only=False)
     model, dmode, nch, kind, poses = build(ck["args"], DM); model.load_state_dict(ck["state_dict"]); model.to(dev).eval()
     assert kind == "spec" and nch == 8, (kind, nch)
     md = ck["args"].get("max_depth", 10.0); params = sum(p.numel() for p in model.parameters()) / 1e6
@@ -155,6 +156,6 @@ else:
                 wl = cos_lat(P.shape[-2], dev).view(1, 1, -1, 1) * b["mask"].to(dev); err = (P - b["depth"].to(dev) * md).abs()
                 PER += ((err * wl).flatten(1).sum(1) / wl.flatten(1).sum(1).clamp_min(1e-6)).tolist()
 out = acc.result(); out.update(run=A.run, cond=A.cond, n=len(idx), every=A.every, params_m=params, seconds=time.time() - t0)
-os.makedirs(A.out, exist_ok=True); fp = os.path.join(A.out, f"{os.path.basename(A.run)}__{A.cond}.json")
+os.makedirs(A.out, exist_ok=True); fp = os.path.join(A.out, f"{os.path.basename(A.run)}__{A.cond}" + ("" if A.ckpt == "best" else f"__{A.ckpt}") + ".json")
 if A.save_per_image and A.cond != "prior": json.dump(dict(idx=idx, mae=PER), open(fp.replace(".json", "_perimage.json"), "w"))
 json.dump(out, open(fp, "w"), indent=1); print(f"{A.run} {A.cond:12s} n={len(idx)} MAE={out['MAE']:.4f} AbsRel={out['AbsRel']:.4f} near={out['near<3']:.3f} mid={out['mid3-6']:.3f} far={out['far>6']:.3f}  ({out['seconds']/60:.1f} min)")

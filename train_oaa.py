@@ -453,6 +453,8 @@ def main():
         if os.path.exists(_td) and os.path.dirname(a.resume) == rd:
             _j = json.load(open(_td)); best = _j.get("best_val_mae_m", 1e9); hist = _j.get("hist", [])
             best_mse = _j.get("best_val_mse_m2", 1e9)
+        if "best_val_mae_m" in ck:                   # interrupted run (no train_done.json): restore the selection state from last.pth
+            best = ck["best_val_mae_m"]; best_mse = ck.get("best_val_mse_m2", best_mse); hist = ck.get("hist", hist)
 
     def _save_best(fname):
         """EMA weights + args -> <rd>/<fname>; the same dict the reference wrote to best.pth."""
@@ -576,7 +578,7 @@ def main():
             _tmp = os.path.join(rd, "last.pth.tmp")
             torch.save({"state_dict": ema.state_dict(), "raw_state": raw_model.state_dict(),
                         "opt": opt.state_dict(), "sched_last_epoch": sched.last_epoch,
-                        "next_epoch": ep + 1, "args": vars(a)}, _tmp)
+                        "next_epoch": ep + 1, "args": vars(a), "best_val_mae_m": best, "best_val_mse_m2": best_mse, "hist": hist}, _tmp)
             os.replace(_tmp, os.path.join(rd, "last.pth"))
         if ddp:
             dist.barrier()
@@ -584,7 +586,7 @@ def main():
         # last.pth = resumable bundle: EMA (state_dict, eval-compatible) + raw model + optimizer/scheduler/epoch
         torch.save({"state_dict": ema.state_dict(), "raw_state": raw_model.state_dict(),
                     "opt": opt.state_dict(), "sched_last_epoch": sched.last_epoch,
-                    "next_epoch": a.epochs, "args": vars(a)}, os.path.join(rd, "last.pth"))
+                    "next_epoch": a.epochs, "args": vars(a), "best_val_mae_m": best, "best_val_mse_m2": best_mse, "hist": hist}, os.path.join(rd, "last.pth"))
         json.dump({"best_val_mae_m": best, "hist": hist, "args": vars(a),
                    "best_val_mse_m2": best_mse, "select": a.select,
                    "best_pth_is": f"best_{a.select}.pth"},

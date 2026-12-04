@@ -151,6 +151,8 @@ def main():
         _td = os.path.join(os.path.dirname(a.resume), "train_done.json")
         if os.path.exists(_td) and os.path.dirname(a.resume) == rd:
             _j = json.load(open(_td)); best = _j.get("best_val_mae_m", 1e9); hist = _j.get("hist", [])
+        if "best_val_mae_m" in ck:                      # interrupted runs have no train_done.json: restore from last.pth
+            best = ck["best_val_mae_m"]; hist = ck.get("hist", hist)   # (2026-12-05: otherwise best.pth selection restarted at resume)
     nbatch = len(tr)
     for ep in range(start_ep, a.epochs):
         model.train(); t0 = time.time(); run = 0.0; nb = 0
@@ -191,7 +193,7 @@ def main():
             _atomic_save({"state_dict": ema.state_dict(), "args": vars(a)}, os.path.join(rd, "best.pth"))
         _atomic_save({"state_dict": ema.state_dict(), "raw_state": model.state_dict(),
                       "opt": opt.state_dict(), "sched_last_epoch": sched.last_epoch,
-                      "next_epoch": ep + 1, "args": vars(a)}, os.path.join(rd, "last.pth"))
+                      "next_epoch": ep + 1, "args": vars(a), "best_val_mae_m": best, "hist": hist}, os.path.join(rd, "last.pth"))
     json.dump({"best_val_mae_m": best, "hist": hist, "args": vars(a)},
               open(os.path.join(rd, "train_done.json"), "w"), indent=2)
     print(f"[done] best val MAE={best:.4f}m -> {rd}", flush=True)
