@@ -64,3 +64,17 @@ collapse on the real rooms (60 ms level -21 to -29 dB, RT60 0.9-2.1 s) is theref
 10-18 dB outside the training range, not a monotone penalty on reverberation -- which argues for training with
 renders that extend the reverberation range (the model should be able to use it) and, until then, for recording
 in rooms inside the range.
+
+## Tolerance curve: how far above the training reverberation level the models survive (cycle 15)
+
+Tail after the direct arrival raised by +N dB on clean simulated test IRs (decay shape kept, pair re-normalised):
+
+| tail gain | +1.5 dB (tdr x1.4) | +3 | +6 | +9.5 (tdr x9) | +12 | +15 |
+|---|---|---|---|---|---|---|
+| OAA f | 0.04 | 0.11 | 0.33 | 0.63 | 0.81 | 0.94 |
+| BatVision f | 0.04 | 0.16 | 0.51 | 0.91 | 0.98 | 1.05 |
+
+OAA crosses f 0.3 at about +5.5 dB and reaches prior level at about +16 dB; BatVision at +4 and +12 dB. With the
+training median 60 ms level at -39 dB re direct, the room acceptance line for the current models is a 60 ms level
+of about **-33 dB** (check D3). The recorded rooms sit at -21 to -29 dB, i.e. 4-12 dB over the line, which by this
+curve alone costs OAA f 0.3-0.8 before the sweep excitation and the noise floor are counted.

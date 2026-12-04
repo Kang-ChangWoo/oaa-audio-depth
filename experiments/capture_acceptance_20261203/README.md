@@ -12,6 +12,7 @@ a learned model is run on a new capture, the capture itself has to pass the chec
 | B envelope 0.3-0.6 m round trip, dB re direct | <= -25 | -14.9 |
 | C first envelope peak | >= 0.40 m (no rig reflection) | 0.12 m |
 | D tail decay, 1-2 m band minus 8-10 m band | >= 8 dB | 3.0 dB |
+| D3 reverberant level at 60 ms, dB re direct (room inside the training reverberation range) | <= -33 (training median -39; OAA f 0.3 at +5.5 dB, prior level at +16 dB) | -24 to -28 |
 | D2 floor level at 8-10 m round trip, dB re direct | <= -40 (injected floor: -40 dB costs OAA f 0.19, -30 dB f 0.87) | -23.9 |
 | E rotated re-capture: same-position minus cross-position similarity of directional energy | >= 0.3 | 0.00 |
 | F measured geometry present (`geometry.json`) for scoring the *learned model's* horizon | present | absent |
