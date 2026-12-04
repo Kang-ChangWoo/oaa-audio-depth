@@ -20,8 +20,9 @@ Cycle 8 (`../simgap_oracle_20261203/`, addendum) showed that either defect alone
 or a non-decaying floor at -25 dB -- drives both models below the train-mean prior in simulation, so A/B and D/D2 are
 not cosmetic: they are each sufficient to break the models.
 
-Protocol changes implied by the failures: save the excitation waveform and deconvolve (or use an impulsive
-source) so that A/B hold; move the loudspeaker and mount so that no reflector sits within 0.5 m of the ears (C);
+Protocol changes implied by the failures: save the excitation waveform and deconvolve -- cycle 11 showed that even
+a 0.5 ms raw chirp response costs the models f 0.9-1.3, so no impulsive source short enough exists in practice; A/B
+have to be met by deconvolution; move the loudspeaker and mount so that no reflector sits within 0.5 m of the ears (C);
 record the rotated set in the same session with the loudspeaker fixed to the rig (E); reach a floor at or below
 -40 dB re direct (D2: stronger or longer excitation with synchronous averaging, quieter room, deconvolution); tape- or LiDAR-measure at
 least one room and store `{scene: {azimuth_deg: wall_distance_m}}` as `geometry.json` (F). Cycle 10 (`../physics_baseline_20261203/sim_calibration.py`) showed that no training-free per-direction feature

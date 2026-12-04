@@ -71,8 +71,11 @@ def sweep():
 def manip(wav2, cond):
     w = wav2.clone()
     import re as _re
-    if cond.startswith("sweep3ms"):
-        y = np.stack([_fftconvolve(c.numpy(), sweep())[:w.shape[1]] for c in w]); w = torch.from_numpy((y / (np.abs(y).max() + 1e-12)).astype(np.float32))
+    ms_ = _re.match(r"sweep(\d+(?:\.\d+)?)ms", cond)
+    if ms_:
+        L = float(ms_.group(1)); t = np.arange(max(2, int(L / 1000 * 48000))) / 48000
+        sw = _chirp(t, 500, t[-1], 20000, method="linear") * np.hanning(len(t)) ** 0.5; sw = (sw / np.abs(sw).max()).astype(np.float32)
+        y = np.stack([_fftconvolve(c.numpy(), sw)[:w.shape[1]] for c in w]); w = torch.from_numpy((y / (np.abs(y).max() + 1e-12)).astype(np.float32))
     mf = _re.search(r"floor(\d+)", cond)
     if mf:
         lvl = 10 ** (-int(mf.group(1)) / 20) * float(w.abs().max()); nz = torch.randn_like(w) * lvl; nz[:, :97] = 0; w = w + nz
@@ -98,7 +101,7 @@ def manip(wav2, cond):
         mag = mag * torch.from_numpy(rand_eq(sid)).view(1, -1, 1)
     return mag
 D._stft_mag = (lambda wav2: manip(wav2, A.cond)) if A.cond not in ("clean", "chanshuffle", "chanshuffle2", "prior", "std") else _orig
-assert A.cond in ("clean", "noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp", "chanshuffle", "prior", "combo2", "std", "eq3dio", "eqrand6", "eq3dio_std", "eqrand6_std", "selfdeconv", "srcmatch", "chanshuffle2") or __import__("re").fullmatch(r"(sweep3ms)?(_?floor\d+)?", A.cond) or __import__("re").fullmatch(r"lp\d+k", A.cond), A.cond
+assert A.cond in ("clean", "noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp", "chanshuffle", "prior", "combo2", "std", "eq3dio", "eqrand6", "eq3dio_std", "eqrand6_std", "selfdeconv", "srcmatch", "chanshuffle2") or __import__("re").fullmatch(r"(sweep\d+(?:\.\d+)?ms)?(_?floor\d+)?", A.cond) or __import__("re").fullmatch(r"lp\d+k", A.cond), A.cond
 DM = get_data_module(); dev = torch.device(A.device)
 ld = DM.loader("test", A.bs, False, 0, "r8"); ds = ld.dataset
 idx = list(range(0, len(ds), A.every)); sub = torch.utils.data.Subset(ds, idx)

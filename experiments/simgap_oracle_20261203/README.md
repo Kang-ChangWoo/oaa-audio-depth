@@ -93,3 +93,18 @@ is sufficient to explain the real-data failure without any appeal to the models,
 (direct width, near band) and D (decay) of `../capture_acceptance_20261203/` their quantitative basis. Note that
 a floor at -25 dB is already fatal, so the acceptance target for the near band / floor has to be at least as
 strict as the simulation's own floor (about -31 dB); the floor30/35/40 rows locate the tolerance: OAA needs the floor at or below -40 dB re direct to stay within f 0.2, BatVision even lower; the real captures sit at about -20 dB, i.e. 20 dB short.
+
+## Addendum: excitation-length tolerance (cycle 11)
+
+| un-deconvolved excitation (linear chirp 0.5-20 kHz) | OAA MAE | f | BatVision MAE | f |
+|---|---|---|---|---|
+| 0.5 ms | 0.934 | 1.30 | 0.709 | 0.88 |
+| 1 ms | 1.040 | 1.49 | 0.937 | 1.33 |
+| 2 ms | 1.087 | 1.58 | 1.122 | 1.69 |
+| 3 ms (cycle 8) | 1.082 | 1.57 | 1.213 | 1.87 |
+
+Even a 0.5 ms chirp response, i.e. a direct pulse seven times wider than the renderer's 0.07 ms spike, drives
+both models to or below prior level. No practical loudspeaker excitation can be used raw: **the capture pipeline
+must deconvolve with the recorded source waveform** (or the models must be trained on an excitation-normalised
+input -- a pair-wise direct-arrival deconvolution applied in training as well as at test, which cycle 6 showed
+costs f 0.36 when applied at test only).
