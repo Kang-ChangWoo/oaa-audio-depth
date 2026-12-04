@@ -10,6 +10,8 @@ fine-tuned model can be tested for robustness to them. Applied to each binaural 
   AUG_FLOOR_DB=-45,-22     uniform range of the floor rms, dB re the pair direct peak (real captures ~ -26 rms, -24 envelope)
   AUG_SWEEP_MS=0,3         uniform range of the excitation length in ms (0 = impulse, real ~ 3)
   AUG_SWEEP_P=0.5          probability of applying the sweep convolution
+  AUG_TAIL_DB=<lo>,<hi>    uniform pair-shared gain in dB from sample 97 onward, before floor noise
+                         unset leaves the waveform and random draws unchanged
 """
 import os
 import numpy as np
@@ -20,6 +22,7 @@ _P = float(os.environ.get("AUG_CAPTURE_P", "0.7"))
 _FLOOR = tuple(float(v) for v in os.environ.get("AUG_FLOOR_DB", "-45,-22").split(","))
 _SWEEP = tuple(float(v) for v in os.environ.get("AUG_SWEEP_MS", "0,3").split(","))
 _SWEEP_P = float(os.environ.get("AUG_SWEEP_P", "0.5"))
+_TAIL = tuple(map(float, os.environ["AUG_TAIL_DB"].split(","))) if "AUG_TAIL_DB" in os.environ else None
 _FS = 48000; _DIRECT_END = 97
 
 
@@ -47,6 +50,9 @@ def aug_wave(wav2):
             y = np.stack([fftconvolve(c, sw)[: w.shape[1]] for c in w.numpy()])
             w = torch.from_numpy(y.astype(np.float32))
     pk = w.abs().max().clamp_min(1e-8)
+    if _TAIL is not None:
+        tail_db = _TAIL[0] + (_TAIL[1] - _TAIL[0]) * torch.rand(1).item()
+        w[:, _DIRECT_END:] *= 10 ** (tail_db / 20)
     lvl_db = _FLOOR[0] + (_FLOOR[1] - _FLOOR[0]) * torch.rand(1).item()
     nz = torch.randn_like(w) * (10 ** (lvl_db / 20)) * pk; nz[:, :_DIRECT_END] = 0
     w = w + nz
