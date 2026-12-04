@@ -50,3 +50,14 @@ Pre-registered reading: step (1) only partially met (width yes, near band no), s
 (OAA Replica moves in the right direction but by less than the +0.2 criterion; the others get worse). The
 self-deconvolution cannot recover the contract: the reflections in these captures are not resolvable as
 scene-specific structure by any test-time operation tried here, with or without the models.
+
+## 2026-12-05 fix: template alignment (Codex audit item 3)
+
+The direct-arrival template used to start 4 samples before the *peak* of the direct arrival, which for a 3 ms
+tapered sweep lies well inside the sweep: roughly half of the excitation energy was left out of the template and
+the deconvolved spike landed about 50 samples late (peak 102 instead of 49 on a synthetic 3 ms chirp). The template
+now starts 0.1 ms before the half-height crossing of the smoothed envelope, and the output is re-aligned to the
+first detectable onset. `python3 deconv.py --selfcheck` verifies: supplied and estimated impulse -> peak 49; 3 ms
+chirps (Hann^0.5 and Hann^1 taper) -> peak 50-51, template energy 98 %. The cycle-6 and cycle-12 numbers quoted
+above were produced with the old template; the pair-wise `selfdeconv` and `sweep3ms_selfdeconv` conditions of
+`../simgap_oracle_20261203/` are the re-measurement.
