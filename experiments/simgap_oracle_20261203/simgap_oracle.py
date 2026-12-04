@@ -32,6 +32,7 @@ import os, sys, json, argparse, time
 ap = argparse.ArgumentParser()
 ap.add_argument("--run", required=True); ap.add_argument("--cond", required=True); ap.add_argument("--every", type=int, default=10)
 ap.add_argument("--out", required=True); ap.add_argument("--bs", type=int, default=4); ap.add_argument("--device", default="cpu")
+ap.add_argument("--save-per-image", action="store_true", help="also write <out>/<run>__<cond>_perimage.json with the subset indices and per-image cos-weighted MAE")
 A = ap.parse_args()
 os.environ.pop("REPLICA_SPEC_CACHE", None)                       # on-the-fly STFT so the manipulation applies
 os.environ.setdefault("DATA_MODULE", "data_0422"); os.environ.setdefault("R0422_SPLIT", "off3")
@@ -75,7 +76,13 @@ def manip(wav2, cond):
     if ms_:
         L = float(ms_.group(1)); t = np.arange(max(2, int(L / 1000 * 48000))) / 48000
         sw = _chirp(t, 500, t[-1], 20000, method="linear") * np.hanning(len(t)) ** 0.5; sw = (sw / np.abs(sw).max()).astype(np.float32)
-        y = np.stack([_fftconvolve(c.numpy(), sw)[:w.shape[1]] for c in w]); w = torch.from_numpy((y / (np.abs(y).max() + 1e-12)).astype(np.float32))
+        y = np.stack([_fftconvolve(c.numpy(), sw)[:w.shape[1]] for c in w])
+        if cond.endswith("_truedeconv"):                                 # oracle: the recorded source IS known -> Wiener-deconvolve with it
+            n = int(2 ** np.ceil(np.log2(y.shape[1] + len(sw)))); S = np.fft.rfft(sw, n); H = np.conj(S) / (np.abs(S) ** 2 + 1e-3 * np.max(np.abs(S) ** 2))
+            y = np.stack([np.fft.irfft(np.fft.rfft(c, n) * H, n)[:w.shape[1]] for c in y])
+        w = torch.from_numpy((y / (np.abs(y).max() + 1e-12)).astype(np.float32))
+    mt = _re.fullmatch(r"tail(\d+)db", cond)                                     # tail (after the direct) raised by +N dB, decay shape kept
+    if mt: w[:, DIRECT_END:] *= 10 ** (int(mt.group(1)) / 20); w = w / w.abs().max().clamp_min(1e-8)
     mf = _re.search(r"floor(\d+)", cond)
     if mf:
         lvl = 10 ** (-int(mf.group(1)) / 20) * float(w.abs().max()); nz = torch.randn_like(w) * lvl; nz[:, :97] = 0; w = w + nz
@@ -101,7 +108,7 @@ def manip(wav2, cond):
         mag = mag * torch.from_numpy(rand_eq(sid)).view(1, -1, 1)
     return mag
 D._stft_mag = (lambda wav2: manip(wav2, A.cond)) if A.cond not in ("clean", "chanshuffle", "chanshuffle2", "prior", "std") else _orig
-assert A.cond in ("clean", "noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp", "chanshuffle", "prior", "combo2", "std", "eq3dio", "eqrand6", "eq3dio_std", "eqrand6_std", "selfdeconv", "srcmatch", "chanshuffle2") or __import__("re").fullmatch(r"(sweep\d+(?:\.\d+)?ms)?(_?floor\d+)?", A.cond) or __import__("re").fullmatch(r"lp\d+k", A.cond), A.cond
+assert A.cond in ("clean", "noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp", "chanshuffle", "prior", "combo2", "std", "eq3dio", "eqrand6", "eq3dio_std", "eqrand6_std", "selfdeconv", "srcmatch", "chanshuffle2") or __import__("re").fullmatch(r"(sweep\d+(?:\.\d+)?ms)?(_truedeconv)?(_?floor\d+)?", A.cond) or __import__("re").fullmatch(r"tail\d+db", A.cond) or __import__("re").fullmatch(r"lp\d+k", A.cond), A.cond
 DM = get_data_module(); dev = torch.device(A.device)
 ld = DM.loader("test", A.bs, False, 0, "r8"); ds = ld.dataset
 idx = list(range(0, len(ds), A.every)); sub = torch.utils.data.Subset(ds, idx)
@@ -124,6 +131,7 @@ else:
     assert kind == "spec" and nch == 8, (kind, nch)
     md = ck["args"].get("max_depth", 10.0); params = sum(p.numel() for p in model.parameters()) / 1e6
     perm = torch.randperm(8, generator=torch.Generator().manual_seed(1))
+    PER = []
     with torch.no_grad():
         for b in ld:
             x = b["spec"][:, :nch].to(dev)
@@ -142,6 +150,11 @@ else:
             if A.cond == "std" or A.cond.endswith("_std"): x = standardize(x)
             P = (model(x, view_poses=poses) if poses is not None else model(x)).float() * md
             acc.update(P, b["depth"].to(dev) * md, b["mask"].to(dev))
+            if A.save_per_image:
+                from core.metrics import cos_lat
+                wl = cos_lat(P.shape[-2], dev).view(1, 1, -1, 1) * b["mask"].to(dev); err = (P - b["depth"].to(dev) * md).abs()
+                PER += ((err * wl).flatten(1).sum(1) / wl.flatten(1).sum(1).clamp_min(1e-6)).tolist()
 out = acc.result(); out.update(run=A.run, cond=A.cond, n=len(idx), every=A.every, params_m=params, seconds=time.time() - t0)
 os.makedirs(A.out, exist_ok=True); fp = os.path.join(A.out, f"{os.path.basename(A.run)}__{A.cond}.json")
+if A.save_per_image and A.cond != "prior": json.dump(dict(idx=idx, mae=PER), open(fp.replace(".json", "_perimage.json"), "w"))
 json.dump(out, open(fp, "w"), indent=1); print(f"{A.run} {A.cond:12s} n={len(idx)} MAE={out['MAE']:.4f} AbsRel={out['AbsRel']:.4f} near={out['near<3']:.3f} mid={out['mid3-6']:.3f} far={out['far>6']:.3f}  ({out['seconds']/60:.1f} min)")

@@ -1,0 +1,1 @@
+--nviews 8 --data-mode r8 --batch-size 3 --accum 11 --lr 1e-4 --warmup-ep 1 --epochs 8 --dim 256 --seed 0 --subset-aug --vdrop-kmax 4 --init comparison/oaa_r8_fin/best.pth --out-dir /root/local1/changwoo/excnorm_ft_20261204/runs/rep
