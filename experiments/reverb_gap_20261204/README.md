@@ -44,3 +44,23 @@ reverberation (absorption randomisation); the sweep excitation (cycle 11) remain
 Every recorded room lies above the 90th percentile of the training reverberation (the closest, the corner room
 at 0.94 s, is still 1.4x the p90), and every room's 60 ms level is 10-18 dB above the training median. No capture
 to date has been inside the acoustic range the models were trained on.
+
+## Inside the training range, more reverberation means *lower* error (cycle 14)
+
+Per-image OAA error on the 120-sample test subset (clean input) against the acoustics of each sample's own IR
+(Spearman; partial = rank correlation after controlling the GT mean depth):
+
+| statistic | Spearman rho with MAE | partial |
+|---|---|---|
+| RT60 | -0.39 | -0.37 |
+| level at 60 ms re direct | **-0.47** | **-0.51** |
+| level at 10 ms | -0.19 | -0.16 |
+| log tail/direct | -0.22 | -0.18 |
+| GT mean depth | +0.13 | |
+
+Tertiles by 60 ms level: -48 dB -> MAE 0.234, -42 dB -> 0.191, -38 dB -> 0.168. Within the distribution the
+model *benefits* from reverberant energy (it is a cue, consistent with the September tail-ablation study). The
+collapse on the real rooms (60 ms level -21 to -29 dB, RT60 0.9-2.1 s) is therefore an extrapolation failure
+10-18 dB outside the training range, not a monotone penalty on reverberation -- which argues for training with
+renders that extend the reverberation range (the model should be able to use it) and, until then, for recording
+in rooms inside the range.
