@@ -1,5 +1,11 @@
 # OAA — audio-only panoramic depth from multiple posed binaural observations
 
+## Status (2026-12-05)
+
+Can multiple posed binaural echoes recover panoramic depth? The real-data verdict is a capture bottleneck. The recordings contain undeconvolved sweeps and reverberation outside the training range, so real-world geometry recovery awaits a controlled re-recording. Set `DATA_MODULE` and the dataset root, train with `train_oaa.py` using the recipe in `configs/`, and score the checkpoint with `eval.py`. Benchmark JSONs are in the repository, and research outputs live on the machines that ran them. See the [experiment index](experiments/README.md) and [results index](RESULTS_INDEX.md).
+
+See `experiments/README.md` (experiment index with verdicts) and `RESULTS_INDEX.md` (where citable numbers live).
+
 Reference implementation of **OAA** (orientation-aligned alternating attention): a model that predicts
 a listener-centred equirectangular (ERP) depth map (256×512, up to 10 m) from the magnitude
 spectrograms of several *posed* ear-specific echo observations (receiver yaw + ear identity known),
