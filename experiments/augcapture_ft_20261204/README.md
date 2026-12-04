@@ -5,9 +5,15 @@ non-decaying noise floor)? `augcapture.py` (`AUG_CAPTURE=1`, P 0.7, floor rms U[
 U[0, 3] ms with probability 0.5) was applied during an 8-epoch fine-tune of `comparison/oaa_r8_fin` (lr 1e-4,
 warm-up 1, paper r8 recipe otherwise); B is the matched control without augmentation. One 3090 each, 1.5 h.
 
-Note on validation: the data-module hook also augments the validation inputs while `AUG_CAPTURE=1` is set, so the
-in-training val curve of A (0.616 -> 0.358 m) measures *augmented* inputs; the clean test numbers below are the
-ones to read.
+Note on validation: in the s0 runs the data-module hook also augmented the validation inputs while `AUG_CAPTURE=1`
+was set, so the in-training val curve of A_s0 (0.616 -> 0.358 m) measures *augmented* inputs; the clean test numbers
+below are the ones to read. Fixed on 2026-12-05 (`augcapture._ACTIVE` is set per item from the dataset split, commit
+6598e9b); fine-tunes are compared on `last.pth`, which for these 8-epoch runs equals `best.pth`.
+
+Subset note (2026-12-05 audit): the every-10th-sample subset used below covers only two of the four yaw phases of
+the Replica test set; the seed study (cycle 16) re-scores every run on the yaw-stratified 120-sample manifest
+`../simgap_oracle_20261203/subset120_yawstrat.txt` (30 per phase), with the paper checkpoint and the prior re-measured
+on the same manifest. The table below is the original every-10 measurement of s0.
 
 Test subset (n = 120), both checkpoints evaluated with the augmentation off; f relative to the prior (0.7715):
 
