@@ -10,6 +10,8 @@ fine-tuned model can be tested for robustness to them. Applied to each binaural 
   AUG_FLOOR_DB=-45,-22     uniform range of the floor rms, dB re the pair direct peak (real captures ~ -26 rms, -24 envelope)
   AUG_SWEEP_MS=0,3         uniform range of the excitation length in ms (0 = impulse, real ~ 3)
   AUG_SWEEP_P=0.5          probability of applying the sweep convolution
+  The data module sets augcapture._ACTIVE=False while serving val/test items, so validation and checkpoint
+  selection see clean inputs (bug found 2026-12-05: cycle-9/16 val curves were measured on augmented inputs).
   AUG_TAIL_DB=<lo>,<hi>    uniform pair-shared gain in dB from sample 97 onward, before floor noise
                          unset leaves the waveform and random draws unchanged
 """
@@ -26,8 +28,11 @@ _TAIL = tuple(map(float, os.environ["AUG_TAIL_DB"].split(","))) if "AUG_TAIL_DB"
 _FS = 48000; _DIRECT_END = 97
 
 
+_ACTIVE = True   # set False by the data module for val/test datasets (augmentation is train-time only)
+
+
 def enabled():
-    return _ON
+    return _ON and _ACTIVE
 
 
 def _sweep(ms):

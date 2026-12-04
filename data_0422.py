@@ -265,6 +265,7 @@ def _load_depth(dpath):
 
 class _Base(Dataset):
     def __init__(self, split, mode="r2"):
+        self.split = split
         assert mode in _CH, f"unknown mode {mode}; have {tuple(_CH)}"
         self.mode = mode
         self.samples = _index(split)
@@ -280,6 +281,7 @@ class RotSet(_Base):
     """Multi-view magnitude-STFT spec (2*len(views) ch) + depth/mask."""
 
     def __getitem__(self, i):
+        import augcapture; augcapture._ACTIVE = (getattr(self, "split", "train") == "train")   # augment train items only
         sc, front = self.samples[i]
         depth, mask = self._depth(sc, front)
         d = {"spec": _spec(sc, front, self.mode), "depth": depth, "mask": mask, "idx": i}
