@@ -11,7 +11,11 @@ real-data panoramas do not follow the rig).
   on that manifest: clean 0.2211, sweep0.5ms 0.9717, sweep3ms 1.1272, floor30 0.7582, floor20 1.0818, tail6db 0.4040,
   tail12db 0.6879, eq3dio 0.3252, earmean 0.4538; prior 0.7873 (every-10: 0.2259 / 0.9343 / 1.0820 / 0.7000 / 1.0269 /
   0.4046 / 0.6673 / 0.3262 / 0.4619; prior 0.7715). All tables below are the every-10 measurement unless stated; the
-  refactor reproduces the every-10 sweep0.5ms value bitwise (0.9343143).
+  refactor reproduces the every-10 sweep0.5ms value bitwise (0.9343143). The random conditions (floor*, noise, eqrand6,
+  chanshuffle2) now draw their randomness from the dataset index, so their every-10 numbers in this README are not
+  bit-comparable with re-runs of the refactored script (same distribution, different draws); sweep/tail/lp/eq3dio/
+  earmean/selfdeconv are deterministic and unchanged. Output file names do not encode the manifest, so score different
+  manifests into different directories (the subset name is stored inside each json and checked by aggregate_seeds.py).
   (BatVision) vs full-test 0.2368 / 0.2732 -- within 5 %, so the subset is representative.
 - Baselines: `prior` = train-mean depth map (0.7715 m); `chanshuffle` = the 8 channels permuted (negative control).
 - Degradation fraction f = (MAE_cond - MAE_clean) / (MAE_prior - MAE_clean); f = 1 means "as bad as no model".

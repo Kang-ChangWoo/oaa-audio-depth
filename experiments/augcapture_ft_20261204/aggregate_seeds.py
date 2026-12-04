@@ -20,6 +20,10 @@ def load(path):
 prior = load(os.path.join(A.baseline, "oaa_r8_fin__prior.json"))["MAE"]
 paper = {c: load(os.path.join(A.baseline, f"oaa_r8_fin__{c}.json")) for c in A.conds}
 subset = paper["clean"].get("subset"); clean_paper = paper["clean"]["MAE"]
+# every baseline file must come from the same manifest as the clean file (guards against a stray every-10 json in the dir)
+for c, j in paper.items(): assert j["n"] == paper["clean"]["n"] and j.get("subset") == subset, ("baseline", c, j["n"], j.get("subset"), subset)
+_pr = load(os.path.join(A.baseline, "oaa_r8_fin__prior.json")); assert _pr["n"] == paper["clean"]["n"] and _pr.get("subset") == subset, ("baseline prior", _pr["n"], _pr.get("subset"))
+assert subset is not None, "baseline jsons were produced with --every, not --subset"
 def table(runs):
     out = {}
     for r in runs:
