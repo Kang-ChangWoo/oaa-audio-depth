@@ -27,3 +27,20 @@ rooms), with a capture noise floor on top in one room. The cycle-8 `floor` injec
 "rooms outside the training reverberation range", and the remedies split: (a) record in rooms whose RT60 is
 inside the training range (furnished rooms, RT60 < 0.7 s) or (b) train with renders that cover long
 reverberation (absorption randomisation); the sweep excitation (cycle 11) remains a pure capture defect.
+
+## All rooms recorded so far
+
+| capture | room | RT60 (s) | level at 60 ms (dB re direct) |
+|---|---|---|---|
+| 2026-11-01 v2 | hall | 2.08 | -29 |
+| 2026-11-01 v2 | croom | 0.94 | -26 |
+| 2026-11-01 v2 | sroom | 2.08 | -28 |
+| 2026-11-03 v3 | croom | 0.95 | -25 |
+| 2026-11-03 v3 | bhall | 1.04 | -21 |
+| 2026-11-04 v4 | stroom | 2.12 | -28 |
+| 2026-11-04 v4 | uroom | 1.60 | -24 |
+| Replica training renders | p10 / median / p90 | 0.14 / 0.55 / 0.66 | -48 / -39 / -28 |
+
+Every recorded room lies above the 90th percentile of the training reverberation (the closest, the corner room
+at 0.94 s, is still 1.4x the p90), and every room's 60 ms level is 10-18 dB above the training median. No capture
+to date has been inside the acoustic range the models were trained on.
