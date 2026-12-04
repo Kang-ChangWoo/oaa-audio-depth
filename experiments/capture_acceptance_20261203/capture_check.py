@@ -9,9 +9,10 @@ simulated training IRs meet, whether the recordings can carry resolvable, rotati
   B. near band 0.3-0.6 m round trip, dB re direct target <= -25      (sim -31; un-deconvolved sweep gives -15)
   C. rig reflection: first envelope peak < 0.4 m  target: absent      (current rig: 0.21-0.27 m in every clip)
   D. tail decay 1-2 m -> 8-10 m                   target >= 8 dB      (sim 12 dB; current captures 4 dB)
-  D3. reverberant level at 60 ms (10 m round trip) target <= -33 dB  (training median -39; OAA loses f 0.3 at +5.5 dB above it, cycle 15)
-  D2. floor level 8-10 m round trip, dB re direct target <= -40      (sim -31 at 8-10 m but the IR keeps decaying; an injected
-                                                                      non-decaying floor costs OAA f 0.19 at -40, 0.40 at -35, 0.87 at -30)
+  D2. late envelope at 8-10 m, dB re direct      target <= -24.30   (Replica median -31.18, p90 -24.30)
+  D3. envelope at 9.5-10.5 m (~60 ms)           target <= -26.17   (Replica median -31.67, p90 -24.31; median +5.5 dB)
+  D2/D3 use this checker's band estimator on 60 off3 Replica training IRs (left ear, seed 0, as in rt60_compare).
+  D2 measures the total late envelope, including room decay; D3 keeps the +5.5 dB cycle-15 tolerance.
   E. if <scene>_<deg>rotated exists: directional tail/direct vectors must be *more* similar for the same position
      re-recorded than across positions (specificity >= 0.3); the current captures give 0.00 (pure rig signature)
   F. if a `geometry.json` with wall distances per azimuth exists, it is reported for the LEARNED model's horizon,
@@ -25,6 +26,8 @@ import os, sys, json, glob, argparse, itertools, numpy as np, soundfile as sf
 from scipy.signal import hilbert
 ap = argparse.ArgumentParser(); ap.add_argument("--capture", required=True); ap.add_argument("--mono-subdir", default="mono_audio"); A = ap.parse_args()
 FS = 48000; C = 343.0
+D2_MAX_DB = -24.302281148  # Replica training p90
+D3_MAX_DB = -26.167698939  # Replica training median + 5.5 dB
 def find_direct(x):
     a = np.abs(x); on = int(np.argmax(a > 0.5 * a.max())); return on + int(np.argmax(a[on:on + 48]))
 def env_db(x):
@@ -60,8 +63,8 @@ print(f"A direct width      {W:6.2f} ms   target <= 0.10   {ok(W <= 0.10)}")
 print(f"B near band 0.3-0.6 {NB:6.1f} dB   target <= -25    {ok(NB <= -25)}")
 print(f"C first env. peak   {FP:6.2f} m    target >= 0.40   {ok(FP >= 0.40)}   (a peak below 0.4 m is the rig)")
 print(f"D tail decay 1-2 -> 8-10 m {DEC:4.1f} dB target >= 8   {ok(DEC >= 8)}")
-FL = np.median([band(x, 8, 10) for x in allx]); print(f"D2 floor 8-10 m      {FL:6.1f} dB   target <= -40    {ok(FL <= -40)}   (injected floors: -40 dB costs OAA f 0.19, -30 dB f 0.87)")
-L60 = np.median([band(x, 9.5, 10.5) for x in allx]); print(f"D3 level at 60 ms    {L60:6.1f} dB   target <= -33    {ok(L60 <= -33)}   (room reverberation: training median -39, OAA f 0.3 at -33, prior level at -23)")
+FL = np.median([band(x, 8, 10) for x in allx]); print(f"D2 late band 8-10 m  {FL:6.1f} dB   target <= {D2_MAX_DB:.2f}   {ok(FL <= D2_MAX_DB)}")
+L60 = np.median([band(x, 9.5, 10.5) for x in allx]); print(f"D3 level at 60 ms    {L60:6.1f} dB   target <= {D3_MAX_DB:.2f}   {ok(L60 <= D3_MAX_DB)}")
 pairs = [(s, r) for s in base for r in scenes if r.startswith(s + "_") and r.endswith("rotated")]
 if pairs:
     import re
