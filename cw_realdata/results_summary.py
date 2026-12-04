@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Combined view of all real-data predictions in results/: per scene, models x datasets.
-OAA = campaign AFM models (replica: sslam_llrd_r8vd / mp3d: eatllrd_r8novd);
-bat = BatVision (bat_r8_fin); eco = EchoDiffusion (eco_r8_fin / eco_r8)."""
-import numpy as np, os
+room/corner/hall: oaa = campaign AFM models (replica: sslam_llrd_r8vd / mp3d: eatllrd_r8novd) -> label OAA-AFM.
+corner_new/*:     oaa = paper checkpoints (comparison{,_mp3d}/oaa_r8_fin)                     -> label OAA-CNN.
+bat = BatVision (bat_r8_fin); eco = EchoDiffusion (eco_r8_fin / eco_r8).
+  python3 cw_realdata/results_summary.py [--oaa-label "OAA-CNN"] [scene ...]"""
+import numpy as np, os, sys, argparse
+ap = argparse.ArgumentParser(); ap.add_argument("--oaa-label", default=None); ap.add_argument("scenes", nargs="*")
+A = ap.parse_args()
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 HERE=os.path.dirname(os.path.abspath(__file__)); R=os.path.join(HERE,"results")
-MODELS=[("oaa","OAA-AFM"),("bat","BatVision"),("eco","EchoDiffusion")]
+MODELS=[("oaa",None),("bat","BatVision"),("eco","EchoDiffusion")]
 DS=[("replica","Replica-trained"),("mp3d","MP3D-trained")]
-for scene in ("room","corner","hall"):
+for scene in (A.scenes or ("room","corner","hall")):
+    MODELS[0]=("oaa", A.oaa_label or ("OAA-CNN (oaa_r8_fin)" if scene.startswith("corner_new") else "OAA-AFM"))
     fig,axes=plt.subplots(len(MODELS),2,figsize=(13,3.1*len(MODELS)))
     prof={}
     for i,(mk,mn) in enumerate(MODELS):

@@ -52,7 +52,8 @@ def quick_val(model, va, device, max_depth, wlat, nv, vp=None, pf=None):
     for b in va:
         sp = b["spec"][:, :nv].to(device)
         if pf is not None and pf[0] != "none":      # --pair-feat planes (pf=None / "none": untouched)
-            sp = pairfeat.build(sp, pf[1], pf[0], ipd=(b["ipd"][:, :nv].to(device) if "ipd" in b else None))
+            sp = pairfeat.build(sp, pf[1], pf[0], ipd=(b["ipd"][:, :nv].to(device) if "ipd" in b else None),
+                                spec2=(b["spec2"][:, :nv].to(device) if "spec2" in b else None))
         with torch.autocast("cuda", dtype=torch.bfloat16):
             D = model(sp, view_poses=vp).float() * max_depth
         gt = b["depth"].to(device) * max_depth
@@ -201,6 +202,9 @@ def make_parser():
     # ild / partner build the model with in_ch=2 (stem conv 1->2 planes, +288 parameters);
     # earmean keeps in_ch=1 and replaces both ears of a pair by their mean (input ablation).
     p.add_argument("--pair-feat", default="none", choices=list(pairfeat.KINDS))
+    p.add_argument("--range-bins", type=int, default=0)      # K log-spaced range bins, depth = expectation (0 = sigmoid head)
+    p.add_argument("--drop-path", type=float, default=0.0)   # stochastic depth on fusion rounds / ERP blocks
+    p.add_argument("--fine-geo-fuse", action="store_true")   # geometry/content-weighted fusion of the fine skip (zero-init = mean)
     p.add_argument("--select", default="mae", choices=["mae", "mse"])
     p.add_argument("--warmup-ep", type=float, default=4.0)
     p.add_argument("--epochs", type=int, default=40)
@@ -232,6 +236,10 @@ def main():
         assert hasattr(_DM, "EMIT_IPD"), f"--pair-feat {a.pair_feat}: {_DM.__name__} has no EMIT_IPD (ipd loader)"
         _DM.EMIT_IPD = True
         a.ipd_scale = float(_DM.IPD_SCALE)        # stamped into the manifest args; absent for every other run
+    if pairfeat.needs_dual(a.pair_feat):         # dualres (2026-11-19): second-resolution planes from the loader
+        assert hasattr(_DM, "EMIT_DUAL"), f"--pair-feat {a.pair_feat}: {_DM.__name__} has no EMIT_DUAL"
+        _DM.EMIT_DUAL = True
+        a.dual_stft = "/".join(str(x) for x in _DM.DUAL_STFT)   # stamped into the manifest args
     loader = _DM.loader
     # ckpt-args compatibility flags (eval.build reads them): this trainer always uses the full-resolution
     # multi-scale model with AdaLN conditioning and passes rounds/lift to the model.
@@ -315,8 +323,27 @@ def main():
                        cross_reread=a.cross_reread,
                        geo_key_coupling=a.geo_key_coupling,
                        enc_time_stride1=a.enc_time_stride1,
-                       unshared_enc=a.unshared_enc,
+                       unshared_enc=a.unshared_enc, fine_geo_fuse=a.fine_geo_fuse, range_bins=a.range_bins, drop_path=a.drop_path,
                        in_ch=pairfeat.in_ch(a.pair_feat, a.nviews)).to(device)
+    # env-gated encoder chunking (ENC_CHUNK=<n>, default off). On the A6000s the shared encoder's
+    # batched conv overflows (finite inputs -> ~1e37) once its effective batch B*nviews exceeds ~16
+    # (traced 2026-11-07, experiments/rebuttal_C5WK_1_efficiency); training at batch 3 x nv 8 = 24 sits
+    # in that regime and drops ~40% of micro-batches to non-finite forwards. Chunking is split+cat,
+    # differentiable and bit-equivalent, so gradients are the reference ones. Applied per-instance
+    # (the closure captures that instance's own bound forward), so it must be applied AFTER the EMA
+    # deepcopy to both copies -- see the call sites below.
+    _enc_chunk = int(os.environ.get("ENC_CHUNK", "0"))
+
+    def _apply_enc_chunk(m):
+        if _enc_chunk <= 0:
+            return
+        _f = m.enc.forward
+
+        def _chunked_enc(x, _CH=_enc_chunk, _f=_f):
+            outs = [_f(x[i:i + _CH]) for i in range(0, x.shape[0], _CH)]
+            return (tuple(torch.cat([o[j] for o in outs], 0) for j in range(len(outs[0])))
+                    if isinstance(outs[0], tuple) else torch.cat(outs, 0))
+        m.enc.forward = _chunked_enc
     if is_main:
         print(f"[cfg] {vars(a)} params={sum(x.numel() for x in model.parameters())/1e6:.2f}M ddp_world={world}", flush=True)
         # readback of the determinism state actually in force (both modes print it, so an OFF run
@@ -398,6 +425,9 @@ def main():
     ema = copy.deepcopy(raw_model)
     for q in ema.parameters():
         q.requires_grad_(False)
+    _apply_enc_chunk(raw_model); _apply_enc_chunk(ema)       # per-instance closures (see ENC_CHUNK above)
+    if _enc_chunk > 0 and is_main:
+        print(f"[enc-chunk] encoder forward chunked to <= {_enc_chunk} views/call (raw + ema)", flush=True)
 
     if a.init:                                       # fine-tune: load weights only (EMA state_dict), fresh opt/schedule
         ck = torch.load(a.init, map_location="cpu", weights_only=False)
@@ -471,7 +501,9 @@ def main():
                 # plane) is zeroed inside build(), so --subset-aug keeps its meaning
                 spec_in = pairfeat.build(spec, pf_chans, a.pair_feat, dropped=_dropped,
                                          ipd=(b["ipd"][:, :a.nviews].to(device, non_blocking=True)
-                                              if "ipd" in b else None))
+                                              if "ipd" in b else None),
+                                         spec2=(b["spec2"][:, :a.nviews].to(device, non_blocking=True)
+                                                if "spec2" in b else None))
             if a.yaw_roll_aug:
                 # same recording, receiver declared k columns further round, target rolled to match.
                 # k is a whole number of fine-grid columns (2*lw of them across 512), so the fine-lift

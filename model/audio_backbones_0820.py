@@ -595,15 +595,16 @@ class OAAv2DepthAFM(OAAv2Depth):
             t = t + self.pose_emb(pose_feat).view(1, self.nv, 1, self.C)
         return t, poses, pose_feat, fine
 
-    def _decode(self, x_tok, fine_tok, poses):
-        """Parent decoder, with the B3 global context applied as a zero-init FiLM on the decoder input."""
+    def _decode(self, x_tok, fine_tok, poses, obs_valid=None):
+        """Parent decoder, with the B3 global context applied as a zero-init FiLM on the decoder input.
+        obs_valid is forwarded to the parent / fine-lift (parent signature gained it on 2026-10; None = reference path)."""
         if getattr(self, "ctx", None) is None:
-            return super()._decode(x_tok, fine_tok, poses)
+            return super()._decode(x_tok, fine_tok, poses, obs_valid)
         B = x_tok.size(0); dev = x_tok.device
         x = x_tok.transpose(1, 2).reshape(B, self.C, self.lh, self.lw)
         gamma, beta = self.ctx_film(self.ctx).chunk(2, -1)
         x = x * (1.0 + gamma[:, :, None, None]) + beta[:, :, None, None]
-        fine_erp = self._fine_lift(fine_tok, poses, dev)
+        fine_erp = self._fine_lift(fine_tok, poses, dev, obs_valid)
         x = self.up_stages[0](x) + self.fine_to_dec(fine_erp)
         for st in self.up_stages[1:]:
             x = st(x)

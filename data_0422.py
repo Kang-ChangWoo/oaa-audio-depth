@@ -113,9 +113,27 @@ _HANN = torch.hann_window(WIN)
 
 def _stft_mag(wav2):
     """wav2 (2, WINDOW) float32 -> magnitude STFT (2, 256, 512)."""
+    import aug3dio                                          # 3DIO domain aug, env-gated (AUGMENT_3DIO=1); off -> no-op
+    if aug3dio.enabled(): wav2 = aug3dio.aug_wave(wav2)
+    import augcapture                                       # capture-defect aug (sweep excitation + noise floor), env-gated (AUG_CAPTURE=1); off -> no-op
+    if augcapture.enabled(): wav2 = augcapture.aug_wave(wav2)
+    import excnorm                                          # excitation-normalised input (pair-wise direct deconvolution), env-gated (EXC_NORM=1); off -> no-op
+    if excnorm.enabled() and wav2.shape[0] == 2: wav2 = excnorm.norm_pair(wav2)
     s = torch.stft(wav2, n_fft=N_FFT, hop_length=HOP, win_length=WIN, window=_HANN,
                    center=True, return_complex=True).abs()          # (2, 257, T)
-    return F.interpolate(s.unsqueeze(0), size=(H, W), mode="nearest")[0]   # nearest = MP3D cache recipe
+    mag = F.interpolate(s.unsqueeze(0), size=(H, W), mode="nearest")[0]   # nearest = MP3D cache recipe
+    return aug3dio.aug_mag(mag) if aug3dio.enabled() else mag
+
+
+# env-gated direct-sound removal (experiment: force the model onto echo/reverberant cues). The
+# simulated direct arrival is a clean spike at sample 49 (verified across Replica wavs), so zeroing
+# [45 : 45+DROP_DIRECT] removes the direct and keeps only the tail. DROP_DIRECT=0 (default) -> no-op,
+# the reference pipeline is byte-identical. Applied in training AND eval for a consistent comparison.
+_DROP_DIRECT = int(os.environ.get("DROP_DIRECT", "0"))
+_DIRECT_LO = 45
+# DIRECT_GAIN_DB (unset = no-op): scale the same 15-sample direct window [45:60] by this gain in dB
+# instead of zeroing it (e.g. -6 -> half amplitude). Used for the eval-only partial-suppression sweep.
+_DIRECT_GAIN_DB = float(os.environ["DIRECT_GAIN_DB"]) if os.environ.get("DIRECT_GAIN_DB") else None
 
 
 def _load_wave1(wpath):
@@ -123,6 +141,10 @@ def _load_wave1(wpath):
     y, _ = sf.read(wpath, frames=WINDOW, dtype="float32", always_2d=True)   # (<=WINDOW, 2)
     if y.shape[0] < WINDOW:
         y = np.pad(y, ((0, WINDOW - y.shape[0]), (0, 0)))
+    if _DROP_DIRECT > 0:
+        y[_DIRECT_LO:_DIRECT_LO + _DROP_DIRECT] = 0.0
+    if _DIRECT_GAIN_DB is not None:                                          # partial suppression (eval-time sweep)
+        y[_DIRECT_LO:_DIRECT_LO + 15] *= 10.0 ** (_DIRECT_GAIN_DB / 20.0)
     return torch.from_numpy(y.T.copy())                                     # (2, WINDOW)
 
 
@@ -147,13 +169,26 @@ def _spec1(scene, step):
     return _stft_mag(_load_wave1(f"{ROOT}/{scene}/audio_wav/audio_{step:03d}.wav"))
 
 
+_LOG1P = float(os.environ.get("SPEC_LOG1P", "0") or 0)
+
+
 def _spec(scene, front, mode):
     """Assemble step caches in the mode's channel order (identical to _stft_mag(_load_wave(...)))."""
     chans = _CH[mode]
     offs = sorted({o for o, _ in chans})
     step = dict(zip(offs, _group_steps(front, offs)))
     sp = {o: _spec1(scene, step[o]) for o in offs}
-    return torch.cat([sp[o][e:e + 1] for o, e in chans], 0)
+    if _EAR_MEAN:                                   # interaural-cue ablation: both ears := (L+R)/2 per pose
+        sp = {o: s.mean(0, keepdim=True).expand(2, -1, -1) for o, s in sp.items()}
+    out = torch.cat([sp[o][e:e + 1] for o, e in chans], 0)
+    # SPEC_LOG1P=<gain> (unset -> off, byte-identical): amplitude compression log1p(gain * |STFT|) applied in training
+    # AND evaluation. The raw magnitude is heavy-tailed (the direct arrival is ~20-200x the late echoes), 2026-11-19.
+    return torch.log1p(_LOG1P * out) if _LOG1P > 0 else out
+
+
+# EAR_MEAN=1 (default off -> byte-identical): replace both ear spectrograms of every pose by their mean, in training
+# AND evaluation, i.e. a model trained without any interaural level/spectral difference (rebuttal C5WK, interaural cues).
+_EAR_MEAN = os.environ.get("EAR_MEAN", "") == "1"
 
 
 # ---- --pair-feat ipd / ildipd (2026-11-02, ported from data_gibson.py 2026-11-01): interaural PHASE
@@ -194,6 +229,31 @@ def _ipd(scene, front, mode):
     return torch.stack([ip[o] * _IPD_SIGN[e] for o, e in chans], 0)
 
 
+# ---- --pair-feat dualres (2026-11-19): a second magnitude STFT of the SAME waveform at a short window
+# (DUAL_STFT = n_fft/win/hop, default 512/64/16), resized to the same (H, W) grid so the two planes are
+# aligned in time and frequency. The long window resolves frequency, the short one resolves arrival
+# time. Scaled by WIN / win2 so both planes share one amplitude scale (Hann window sum ratio).
+# EMIT_DUAL defaults to False -> the batch dict is unchanged.
+DUAL_STFT = tuple(int(x) for x in os.environ.get("DUAL_STFT", "512/64/16").split("/"))
+EMIT_DUAL = False
+_HANN2 = torch.hann_window(DUAL_STFT[1])
+
+
+def _stft_mag2(wav2):
+    s = torch.stft(wav2, n_fft=DUAL_STFT[0], hop_length=DUAL_STFT[2], win_length=DUAL_STFT[1], window=_HANN2,
+                   center=True, return_complex=True).abs() * (WIN / DUAL_STFT[1])
+    return F.interpolate(s.unsqueeze(0), size=(H, W), mode="nearest")[0]
+
+
+def _spec2(scene, front, mode):
+    chans = _CH[mode]
+    offs = sorted({o for o, _ in chans})
+    step = dict(zip(offs, _group_steps(front, offs)))
+    sp = {o: _stft_mag2(_load_wave1(f"{ROOT}/{scene}/audio_wav/audio_{step[o]:03d}.wav")) for o in offs}
+    out = torch.cat([sp[o][e:e + 1] for o, e in chans], 0)
+    return torch.log1p(_LOG1P * out) if _LOG1P > 0 else out
+
+
 def _load_depth(dpath):
     d = np.load(dpath).astype(np.float32)                                   # (512, 1024)
     t = torch.from_numpy(d)[None, None]
@@ -225,6 +285,8 @@ class RotSet(_Base):
         d = {"spec": _spec(sc, front, self.mode), "depth": depth, "mask": mask, "idx": i}
         if EMIT_IPD:                      # --pair-feat ipd / ildipd only; default False -> the dict above, unchanged
             d["ipd"] = _ipd(sc, front, self.mode)
+        if EMIT_DUAL:
+            d["spec2"] = _spec2(sc, front, self.mode)
         return d
 
 

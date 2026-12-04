@@ -1100,7 +1100,8 @@ class OAAv2Depth(nn.Module):
                  geo_value_film=False, film_lse=False, ffn_swiglu="off",
                  pose_reinject=False, geo_ray_gain=False, value_moments=False,
                  tof_value_code=False, tof_tau_inject=False, cross_reread=False,
-                 geo_key_coupling=False, enc_time_stride1=False, unshared_enc=False):
+                 geo_key_coupling=False, enc_time_stride1=False, unshared_enc=False,
+                 fine_geo_fuse=False, range_bins=0, drop_path=0.0):
         super().__init__()
         assert ffn_swiglu in SWIGLU_MODES, f"ffn_swiglu {ffn_swiglu} not in {SWIGLU_MODES}"
         if value_moments and pose_reinject:
@@ -1221,7 +1222,27 @@ class OAAv2Depth(nn.Module):
         if self.fine_layerscale > 0:                   # torch.full draws no RNG: later inits unchanged
             self.fine_ls = nn.Parameter(torch.full((up_ch[0],), self.fine_layerscale))
         self.register_buffer("fine_dir6_buf", _dir_pe(2 * lh, 2 * lw, torch.device("cpu")), persistent=False)
-        self.head = _CircConv2d(up_ch[-1], 1, 3) if erp_circular else nn.Conv2d(up_ch[-1], 1, 3, padding=1)
+        # ---- fine_geo_fuse (2026-11-19). The reference fuses the per-observation fine lifts by a
+        # plain MEAN: every observation contributes equally to every ray, whatever its heading or
+        # ear, although the coarse path selects observations per ray through the geometric bias.
+        # This gives the fine path the same operator: per ray, a softmax over observations of
+        # [MLP(ray-observation geometry) + Linear(content)]. Both last layers are zero-initialised,
+        # so the weights start uniform and the output equals the reference mean.
+        self.fine_geo_fuse = bool(fine_geo_fuse)
+        if self.fine_geo_fuse:
+            self.fine_fuse_geo = nn.Sequential(nn.Linear(5, 64), nn.GELU(), nn.Linear(64, 1))
+            self.fine_fuse_c = nn.Linear(C, 1)
+            for m in (self.fine_fuse_geo[-1], self.fine_fuse_c):
+                nn.init.zeros_(m.weight); nn.init.zeros_(m.bias)
+        # ---- range_bins (2026-11-20). 0 = the reference one-channel sigmoid head. K > 0: the head
+        # predicts, per ray, a distribution over K log-spaced range bins (0.2 m .. max depth, i.e.
+        # equal relative width, the same quantity an echo delay measures) and the depth is its
+        # expectation. drop_path: stochastic depth on the fusion rounds and ERP blocks (training only).
+        self.range_bins = int(range_bins); self.drop_path = float(drop_path)
+        n_out = self.range_bins if self.range_bins > 0 else 1
+        if self.range_bins > 0:
+            self.register_buffer("range_centers", torch.logspace(math.log10(0.02), 0.0, self.range_bins), persistent=False)
+        self.head = _CircConv2d(up_ch[-1], n_out, 3) if erp_circular else nn.Conv2d(up_ch[-1], n_out, 3, padding=1)
         # fusion
         self.intra = nn.ModuleList([CondSelfAttn(C) for _ in range(rounds)])
         self.inter = nn.ModuleList([InterMicAttn(C) for _ in range(rounds)])
@@ -1334,6 +1355,14 @@ class OAAv2Depth(nn.Module):
             si = s[:, i].transpose(1, 2).reshape(B, self.C, 2 * self.lh, 2 * self.lw)
             outs.append(torch.roll(si, shifts=sh, dims=-1))
         st = torch.stack(outs, 1)
+        if self.fine_geo_fuse:                                            # (B,nv,C,2lh,2lw), global frame
+            g = self.ray_mic._geo_feats(d6[:, :3], poses).to(st.dtype)    # (R2,nv,5)
+            lg = self.fine_fuse_geo(g).squeeze(-1).t().reshape(1, nv, 1, 2 * self.lh, 2 * self.lw)
+            lc = self.fine_fuse_c(st.permute(0, 1, 3, 4, 2)).permute(0, 1, 4, 2, 3)   # (B,nv,1,2lh,2lw)
+            logit = (lg + lc).float()
+            if _mask_engaged(obs_valid):
+                logit = logit.masked_fill(~obs_valid[:, :, None, None, None], float("-inf"))
+            return (st * torch.softmax(logit, 1).to(st.dtype)).sum(1)
         if not _mask_engaged(obs_valid):
             return st.mean(1)
         w = obs_valid[:, :, None, None, None].to(st.dtype)
@@ -1349,7 +1378,18 @@ class OAAv2Depth(nn.Module):
         x = self.up_stages[0](x) + skip
         for st in self.up_stages[1:]:
             x = st(x)
+        if self.range_bins > 0:
+            pr = self.head(x).float().softmax(1)                          # (B,K,H,W) range distribution
+            return (pr * self.range_centers.view(1, -1, 1, 1)).sum(1, keepdim=True)
         return torch.sigmoid(self.head(x))                                # depth / max_depth in [0,1]
+
+    def _dp(self, old, new):
+        """Stochastic depth: per-sample, keep the block's update with prob 1-p (rescaled)."""
+        p_ = self.drop_path
+        if not self.training or p_ <= 0:
+            return new
+        keep = (torch.rand(old.size(0), device=old.device) >= p_).to(old.dtype) / (1 - p_)
+        return old + keep.view(-1, *([1] * (old.dim() - 1))) * (new - old)
 
     # ------------------------------------------------------------------ forward
     def forward(self, spec, view_poses=None, obs_valid=None):
@@ -1373,11 +1413,11 @@ class OAAv2Depth(nn.Module):
         pose_code = self.pose_emb(pose_feat) if self.pose_reinject else None
         for r, (intra, inter) in enumerate(zip(self.intra, self.inter)):  # alternating attention
             B_, N, M, C = F4.shape
-            F4 = intra(F4.reshape(B_ * N, M, C), cond).reshape(B_, N, M, C)
+            F4 = self._dp(F4, intra(F4.reshape(B_ * N, M, C), cond).reshape(B_, N, M, C))
             if pose_code is not None:
                 # gamma = 0 at init -> the added term is exactly 0.0 -> bitwise no-op
                 F4 = F4 + (self.pose_rein[r] * pose_code).view(1, N, 1, C)
-            F4 = inter(F4, obs_valid)
+            F4 = self._dp(F4, inter(F4, obs_valid))
         if self.no_cross:                                                 # ablation (a): mean over observations
             if not _mask_engaged(obs_valid):
                 h = F4.mean(1)                                            # (B, M, C)
@@ -1390,7 +1430,7 @@ class OAAv2Depth(nn.Module):
         if not self.no_ray_emb:
             h = h + self.glob_dir(dir6).unsqueeze(0)
         for blk in self.erp:
-            h = blk(h)
+            h = self._dp(h, blk(h))
         if self.cross_reread:
             # gamma = 0 at init -> `h + 0.0 * (h2 - h)` adds exactly 0.0 -> bitwise no-op
             h2 = self.ray_mic(h, F4.reshape(B, self.nv * self.M, self.C), dir3, poses,

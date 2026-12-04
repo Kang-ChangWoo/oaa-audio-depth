@@ -46,7 +46,7 @@ in through its partner's contrast. The planes are always built from the CLEAN sp
 import torch
 
 KINDS = ("none", "ild", "partner", "earmean", "stereo", "stereoild", "ipd", "ildipd", "ildmin",
-         "itd", "stackall", "stackroll")
+         "itd", "stackall", "stackroll", "dualres", "dualipd")
 EPS = 1e-6
 ITD_MAX = 16.0          # samples; lag half-width of the `itd` GCC-PHAT search
 
@@ -60,11 +60,11 @@ def in_ch(kind, nviews=None):
     if kind in ("stackall", "stackroll"):
         assert nviews, f"pair_feat {kind} needs nviews to size the stacked planes"
         return int(nviews)
-    if kind in ("ild", "partner", "stereo", "ildmin", "itd"):
+    if kind in ("ild", "partner", "stereo", "ildmin", "itd", "dualres"):
         return 2
     if kind in ("stereoild", "ipd"):
         return 3
-    if kind == "ildipd":
+    if kind in ("ildipd", "dualipd"):
         return 4
     return 1
 
@@ -93,7 +93,12 @@ def fold_to(kind, nviews):
 
 def needs_ipd(kind):
     """True when build() needs the loader's phase planes (data module EMIT_IPD must be switched on)."""
-    return kind in ("ipd", "ildipd", "itd")
+    return kind in ("ipd", "ildipd", "itd", "dualipd")
+
+
+def needs_dual(kind):
+    """True when build() needs the loader's second-resolution planes (data module EMIT_DUAL)."""
+    return kind in ("dualres", "dualipd")
 
 
 def partner_index(chans):
@@ -104,7 +109,7 @@ def partner_index(chans):
     return [slots[int(s)].get(1 - int(e), -1) for s, e in chans]
 
 
-def build(spec, chans, kind, dropped=None, ipd=None):
+def build(spec, chans, kind, dropped=None, ipd=None, spec2=None):
     """spec (B, N, H, W) magnitude spectrograms in `chans` order -> model input.
     none -> spec itself; earmean -> (B, N, H, W); ild / partner / ildmin -> (B, 2N, H, W);
     ipd -> (B, 3N, H, W) from the loader's `ipd` planes (B, N, 2, H, W);
@@ -118,6 +123,18 @@ def build(spec, chans, kind, dropped=None, ipd=None):
     has = torch.tensor([j >= 0 for j in pidx], device=spec.device).view(1, N, 1, 1)
     gather = torch.tensor([j if j >= 0 else i for i, j in enumerate(pidx)], device=spec.device)
     part = spec.index_select(1, gather)                                   # (B, N, H, W) partner (or self)
+    if kind == "dualres":
+        # dual-resolution input (2026-11-19): per observation [long-window magnitude, short-window
+        # magnitude of the SAME waveform]. No partner is involved, so a dropped observation loses
+        # exactly its own two planes.
+        assert spec2 is not None, "pair_feat dualres needs the loader's `spec2` planes (data module EMIT_DUAL)"
+        assert tuple(spec2.shape) == (B, N, H, W), f"spec2 planes {tuple(spec2.shape)} vs spec {tuple(spec.shape)}"
+        out = torch.stack([spec, spec2], 2).reshape(B, 2 * N, H, W)
+        if dropped:
+            out = out.clone()
+            for i in dropped:
+                out[:, 2 * i: 2 * i + 2] = 0
+        return out
     if kind == "earmean":
         out = torch.where(has, 0.5 * (spec + part), spec)
         if dropped:
@@ -219,6 +236,26 @@ def build(spec, chans, kind, dropped=None, ipd=None):
                 j = pidx[i]
                 if j >= 0:
                     out[:, 2 * j + 1] = 0
+        return out
+    if kind == "dualipd":
+        # dual-resolution magnitudes + interaural phase (2026-11-24): per observation
+        # [long-window magnitude, short-window magnitude, cos IPD, sgn*sin IPD]. The first two planes
+        # are the `dualres` branch verbatim and the phase planes are the `ipd` branch verbatim, so the
+        # drop rule is the union of the two: a dropped observation loses all four planes and its
+        # partner loses its two phase planes.
+        assert spec2 is not None, "pair_feat dualipd needs the loader's `spec2` planes (data module EMIT_DUAL)"
+        assert ipd is not None, "pair_feat dualipd needs the loader's `ipd` planes (data module EMIT_IPD)"
+        assert tuple(spec2.shape) == (B, N, H, W), f"spec2 planes {tuple(spec2.shape)} vs spec {tuple(spec.shape)}"
+        assert tuple(ipd.shape) == (B, N, 2, H, W), f"ipd planes {tuple(ipd.shape)} vs spec {tuple(spec.shape)}"
+        ph = torch.where(has.unsqueeze(2), ipd, torch.zeros_like(ipd))
+        out = torch.cat([spec.unsqueeze(2), spec2.unsqueeze(2), ph], 2).reshape(B, 4 * N, H, W)
+        if dropped:
+            out = out.clone()
+            for i in dropped:
+                out[:, 4 * i: 4 * i + 4] = 0
+                j = pidx[i]
+                if j >= 0:
+                    out[:, 4 * j + 2: 4 * j + 4] = 0
         return out
     if kind == "ipd":
         # A channel without a partner gets zero planes, exactly like ild; a dropped observation

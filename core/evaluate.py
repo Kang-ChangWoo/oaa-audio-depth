@@ -22,13 +22,20 @@ def evaluate(run_dir, DM, ckpt="best", device="cuda", max_depth=10.0, batch_size
         assert hasattr(DM, "EMIT_IPD"), f"pair_feat {pf}: {DM.__name__} has no EMIT_IPD (ipd loader)"
     if hasattr(DM, "EMIT_IPD"):
         DM.EMIT_IPD = pairfeat.needs_ipd(pf)
+    if pairfeat.needs_dual(pf):
+        assert hasattr(DM, "EMIT_DUAL"), f"pair_feat {pf}: {DM.__name__} has no EMIT_DUAL"
+        want = ck["args"].get("dual_stft"); have = "/".join(str(x) for x in DM.DUAL_STFT)
+        assert want in (None, have), f"checkpoint dual_stft {want} != data module {have} (set DUAL_STFT)"
+    if hasattr(DM, "EMIT_DUAL"):
+        DM.EMIT_DUAL = pairfeat.needs_dual(pf)
     bs = batch_size or int(os.environ.get("EVAL_BS", "32"))   # lower (EVAL_BS=4) to fit a shared/contended GPU
     ld = DM.wave_loader("test", bs, False, 5, dmode) if kind == "wave" else DM.loader("test", bs, False, 5, dmode)
     acc = MetricAccumulator(device)
     for b in ld:
         x = b["wave"][:, :nch].to(device) if kind == "wave" else b["spec"][:, :nch].to(device)
         if pf != "none":
-            x = pairfeat.build(x, pf_chans, pf, ipd=(b["ipd"][:, :nch].to(device) if "ipd" in b else None))
+            x = pairfeat.build(x, pf_chans, pf, ipd=(b["ipd"][:, :nch].to(device) if "ipd" in b else None),
+                               spec2=(b["spec2"][:, :nch].to(device) if "spec2" in b else None))
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(torch.device(device).type == "cuda")):
             D = (model(x, view_poses=poses) if poses is not None else model(x)).float() * max_depth
         acc.update(D, b["depth"].to(device) * max_depth, b["mask"].to(device))

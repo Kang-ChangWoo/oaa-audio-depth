@@ -49,6 +49,9 @@ ap.add_argument("--audio-dir", default="", help="dir (under cw_realdata) with mo
 ap.add_argument("--scene", default="room", help="scene under data/ (room|corner|hall): sets audio-dir=data/<scene>/clipped_audio, out-dir=results/<scene>")
 ap.add_argument("--out-dir", default="", help="output dir (under cw_realdata; default cw_realdata itself)")
 ap.add_argument("--highpass", type=float, default=0.0, help="if >0, 4th-order Butterworth high-pass at this Hz (removes real-recording LF wobble absent in sim)")
+ap.add_argument("--save-wav48", action="store_true", help="also dump the aligned 48k (8,4000) waveforms (pre pair-norm) to <out-dir>/extra/_wav48.npy for infer_realdata_eco.py")
+ap.add_argument("--tta-rot", action="store_true", help="test-time ensemble over the 8 physical rig rotations (mic assignment shifted by k*45 deg, prediction rolled back by k*64 px, averaged); also prints inter-rotation horizon agreement")
+ap.add_argument("--erp-circular", action="store_true", help="rebuild the decoder with circular azimuth padding (same weights; diagnoses the 0/360 seam of checkpoints trained with zero padding)")
 ap.add_argument("--match-tdr", type=float, default=0.0, help="if >0, rescale the tail (after direct) so tail/direct energy ratio equals this target (sim mean ~1.1) — sim-to-real amplitude correction experiment")
 ARGS = ap.parse_args()
 if not ARGS.audio_dir:
@@ -79,7 +82,10 @@ CH2MIC = {  # (yaw_slot, ear) -> real mic file azimuth ("360" = 0 deg)
     (3, "L"): 45,  (3, "R"): 225,
 }
 
+ROT = 0                 # current rig rotation (deg, multiple of 45) for --tta-rot
+
 def load_mono(deg):
+    deg = (deg + ROT - 1) % 360 + 1                                    # rotate assignment; keeps 360 for 0 deg
     fp = os.path.join(HERE, ARGS.audio_dir, f"mono_{deg}deg_clip_1s.wav")
     if not os.path.exists(fp) and deg == 225:                       # hall scene names this mic 215deg
         fp = os.path.join(HERE, ARGS.audio_dir, "mono_215deg_clip_1s.wav")
@@ -111,27 +117,41 @@ def to_training_window(x44, WINDOW):
         seg = np.pad(seg, (0, WINDOW - len(seg)))
     return seg
 
-def main():
-    DM = get_data_module()
-    WINDOW, stft = DM.WINDOW, DM._stft_mag   # 2799 (Replica) or 2823 (MP3D legacy cut)
-    # ---- assemble 8 channels in r8 order, per-pair peak normalisation (training contract)
-    order = [(o, e) for o in (0, 1, 2, 3) for e in ("L", "R")]
-    chans = {ch: to_training_window(load_mono(CH2MIC[ch]), WINDOW) for ch in order}
-    for o in (0, 1, 2, 3):                                          # per yaw-pair norm to peak 1.0
-        pk = max(np.abs(chans[(o, "L")]).max(), np.abs(chans[(o, "R")]).max())
-        chans[(o, "L")] /= pk; chans[(o, "R")] /= pk
+def apply_tdr(chans, order):
     if ARGS.match_tdr > 0:                                          # tame the real recordings' ~9x tail/direct energy excess
         for ch in order:
             x = chans[ch]; d1 = DIRECT_AT + 48
             ed = float((x[:d1] ** 2).sum()); et = float((x[d1:] ** 2).sum())
             if ed > 0 and et > 0:
                 x[d1:] *= np.sqrt(ARGS.match_tdr / (et / ed))
+    return chans
+
+def build_inputs(WINDOW, stft):
+    """8 channels in r8 order, per-pair peak normalisation (training contract) -> (wav8, spec)."""
+    order = [(o, e) for o in (0, 1, 2, 3) for e in ("L", "R")]
+    chans = {ch: to_training_window(load_mono(CH2MIC[ch]), WINDOW) for ch in order}
+    for o in (0, 1, 2, 3):                                          # per yaw-pair norm to peak 1.0
+        pk = max(np.abs(chans[(o, "L")]).max(), np.abs(chans[(o, "R")]).max())
+        chans[(o, "L")] /= pk; chans[(o, "R")] /= pk
+    chans = apply_tdr(chans, order)
     wav8 = torch.from_numpy(np.stack([chans[ch] for ch in order]))  # (8, WINDOW)
-    spec = stft(wav8).unsqueeze(0)                                  # (1, 8, 256, 512)
+    return order, wav8, stft(wav8).unsqueeze(0)                     # spec (1, 8, 256, 512)
+
+def main():
+    global ROT
+    DM = get_data_module()
+    WINDOW, stft = DM.WINDOW, DM._stft_mag   # 2799 (Replica) or 2823 (MP3D legacy cut)
+    order, wav8, spec = build_inputs(WINDOW, stft)
+    if ARGS.save_wav48:                                             # aligned waveforms for the eco env: extra/_wav48{,_hp,_tdr}.npy (pre pair-norm)
+        ex = os.path.join(HERE, ARGS.out_dir, "extra"); os.makedirs(ex, exist_ok=True)
+        c4k = apply_tdr({ch: to_training_window(load_mono(CH2MIC[ch]), 4000) for ch in order}, order)
+        nm = "_wav48%s.npy" % ("_tdr" if ARGS.match_tdr > 0 else "_hp" if ARGS.highpass > 0 else "")
+        np.save(os.path.join(ex, nm), np.stack([c4k[ch] for ch in order]).astype(np.float32)); print("saved", os.path.join(ex, nm))
 
     # ---- model
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     ck = torch.load(os.path.join(RUN, "best.pth"), map_location="cpu", weights_only=False)
+    if ARGS.erp_circular: ck["args"]["erp_circular"] = True
     model, dmode, nch, kind, poses = build(ck["args"], DM)
     assert dmode == "r8" and nch == 8
     model.load_state_dict(ck["state_dict"]); model.to(dev).eval()
@@ -139,11 +159,32 @@ def main():
 
     x = spec if kind == "spec" else wav8.unsqueeze(0)          # echoscan consumes raw waveform
     fwd = (lambda z: model(z, view_poses=poses)) if poses is not None else model
+    idx = [1, 0, 3, 2, 5, 4, 7, 6]                                 # mirrored variant: swap L/R within each pair (handedness unknown)
     with torch.no_grad():
         pred = (fwd(x.to(dev)).float() * max_depth).squeeze().cpu().numpy()
-        # mirrored variant: swap L/R mic assignment within each pair (handedness unknown)
-        idx = [1, 0, 3, 2, 5, 4, 7, 6]
         pred_m = (fwd(x[:, idx].to(dev)).float() * max_depth).squeeze().cpu().numpy()
+        if ARGS.tta_rot:
+            # rotate the physical rig by k*45 deg: the scene appears rotated in the model frame, so the
+            # prediction comes back rolled by +-k*64 px (512 px = 360 deg). The sign of the roll depends on
+            # the (unknown) rig handedness; it is picked as the one that agrees best with the k=0 pass.
+            preds, preds_m = [pred], [pred_m]
+            for k in range(1, 8):
+                ROT = 45 * k
+                _, w8k, spk = build_inputs(WINDOW, stft)
+                xk = spk if kind == "spec" else w8k.unsqueeze(0)
+                preds.append((fwd(xk.to(dev)).float() * max_depth).squeeze().cpu().numpy())
+                preds_m.append((fwd(xk[:, idx].to(dev)).float() * max_depth).squeeze().cpu().numpy())
+            ROT = 0
+            def unroll(ps, sign):
+                return [np.roll(p, sign * k * (p.shape[1] // 8), axis=1) for k, p in enumerate(ps)]
+            def agree(ps):
+                h = np.stack([p[p.shape[0]//2-8:p.shape[0]//2+8].mean(0) for p in ps])
+                return np.mean([np.corrcoef(h[0], h[k])[0, 1] for k in range(1, len(ps))])
+            sign = max((+1, -1), key=lambda sg: agree(unroll(preds, sg)))
+            al, al_m = unroll(preds, sign), unroll(preds_m, sign)
+            print("tta-rot: roll sign %+d, mean horizon agreement with k=0: canonical r=%.3f mirrored r=%.3f, per-rot std of horizon median %.2f m"
+                  % (sign, agree(al), agree(al_m), np.std([np.median(p[p.shape[0]//2-8:p.shape[0]//2+8].mean(0)) for p in al])))
+            pred, pred_m = np.mean(al, 0), np.mean(al_m, 0)
 
     OUT = os.path.join(HERE, ARGS.out_dir) if ARGS.out_dir else HERE
     os.makedirs(OUT, exist_ok=True)

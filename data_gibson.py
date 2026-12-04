@@ -141,13 +141,19 @@ def _spec1(scene, step):
     return _stft_mag(_load_wave1(f"{ROOT}/{scene}/audio_wav/audio_{_stem(step)}.wav"))
 
 
+_LOG1P = float(os.environ.get("SPEC_LOG1P", "0") or 0)
+
+
 def _spec(scene, front, mode):
     """Assemble step caches in the mode's channel order (identical to _stft_mag(_load_wave(...)))."""
     chans = _CH[mode]
     offs = sorted({o for o, _ in chans})
     step = dict(zip(offs, _group_steps(front, offs)))
     sp = {o: _spec1(scene, step[o]) for o in offs}
-    return torch.cat([sp[o][e:e + 1] for o, e in chans], 0)
+    out = torch.cat([sp[o][e:e + 1] for o, e in chans], 0)
+    # SPEC_LOG1P=<gain> (unset -> off, byte-identical): amplitude compression log1p(gain * |STFT|) applied in training
+    # AND evaluation. The raw magnitude is heavy-tailed (the direct arrival is ~20-200x the late echoes), 2026-11-19.
+    return torch.log1p(_LOG1P * out) if _LOG1P > 0 else out
 
 
 # ---- --pair-feat ipd (2026-11-01): interaural PHASE planes. The magnitude spec above discards phase,
@@ -185,6 +191,29 @@ def _ipd(scene, front, mode):
     step = dict(zip(offs, _group_steps(front, offs)))
     ip = {o: _ipd1(scene, step[o]) for o in offs}
     return torch.stack([ip[o] * _IPD_SIGN[e] for o, e in chans], 0)
+
+
+# ---- --pair-feat dualres (2026-11-19, same definition as data_0422.py / data_mp3d.py): a second magnitude STFT
+# of the SAME waveform at a short window (DUAL_STFT = n_fft/win/hop, default 512/64/16), resized to (H, W) and
+# scaled by WIN / win2. EMIT_DUAL defaults to False -> the batch dict is unchanged.
+DUAL_STFT = tuple(int(x) for x in os.environ.get("DUAL_STFT", "512/64/16").split("/"))
+EMIT_DUAL = False
+_HANN2 = torch.hann_window(DUAL_STFT[1])
+
+
+def _stft_mag2(wav2):
+    s = torch.stft(wav2, n_fft=DUAL_STFT[0], hop_length=DUAL_STFT[2], win_length=DUAL_STFT[1], window=_HANN2,
+                   center=True, return_complex=True).abs() * (WIN / DUAL_STFT[1])
+    return F.interpolate(s.unsqueeze(0), size=(H, W), mode="nearest")[0]
+
+
+def _spec2(scene, front, mode):
+    chans = _CH[mode]
+    offs = sorted({o for o, _ in chans})
+    step = dict(zip(offs, _group_steps(front, offs)))
+    sp = {o: _stft_mag2(_load_wave1(f"{ROOT}/{scene}/audio_wav/audio_{_stem(step[o])}.wav")) for o in offs}
+    out = torch.cat([sp[o][e:e + 1] for o, e in chans], 0)
+    return torch.log1p(_LOG1P * out) if _LOG1P > 0 else out
 
 
 def _load_depth(scene, front):
@@ -237,6 +266,8 @@ class RotSet(_Base):
         d = {"spec": _spec(sc, f, self.mode), "depth": depth, "mask": mask, "idx": i}
         if EMIT_IPD:                      # --pair-feat ipd only; default False -> the dict above, unchanged
             d["ipd"] = _ipd(sc, f, self.mode)
+        if EMIT_DUAL:
+            d["spec2"] = _spec2(sc, f, self.mode)
         if EMIT_RGB_PATH:                 # reference only (path string, never decoded); default False
             d["rgb_path"] = _rgb_path(sc, f)
         return d

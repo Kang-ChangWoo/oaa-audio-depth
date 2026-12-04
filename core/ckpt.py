@@ -46,7 +46,6 @@ def build(args, DM):
     # after the slice in core/evaluate.py -- so `nv` (returned as nch) stays full and only the model
     # and the pose list halve. Without this a stereo cell fails strict load and eval drops the row.
     _mviews = pairfeat.fold_to(args.get("pair_feat") or "none", nv)   # stackall -> 1, stereo -> nv//2
-    _fold = pairfeat.folds_pairs(args.get("pair_feat") or "none")     # (L,R) pair fold -> one pose per pair
     if args.get("data_module") and args["data_module"] != DM.__name__:        # checkpoints that recorded their dataset
         raise RuntimeError(f"checkpoint was trained with DATA_MODULE={args['data_module']} but {DM.__name__} is loaded")
     for key, env, dflt in (("stft_hop", "HOP", 160), ("stft_win", "WIN", 400), ("stft_nfft", "N_FFT", 512),
@@ -139,12 +138,17 @@ def build(args, DM):
                    # checkpoint -> "none" -> in_ch=1, the reference. Without this line an ild /
                    # partner cell (stem conv with 2 input planes) fails strict load and eval.py
                    # drops the row with a bare `[skip <run>]`. core/evaluate.py builds the planes.
+                   fine_geo_fuse=args.get("fine_geo_fuse", False) or False,
+                   range_bins=args.get("range_bins", 0) or 0, drop_path=args.get("drop_path", 0.0) or 0.0,
                    in_ch=pairfeat.in_ch(args.get("pair_feat") or "none", nv))
     poses = poses_for(dmode)
     if args.get("yaw_flip") and poses:
         poses = [(-y, e) for (y, e) in poses]
-    if _fold and poses:
-        poses = list(poses)[::2][:_mviews]      # train_oaa.py: both ears share a heading, the pair keeps it
+    if _mviews != nv and poses:
+        # train_oaa.py 298-300 does exactly this for both folds: stereo keeps one pose per (L,R)
+        # pair, stackall keeps the first pose only. Testing folds_pairs here made every stackall
+        # checkpoint fail with "view_pose len must be 1".
+        poses = list(poses)[::2][:_mviews]
     if args.get("pose_blind"):
         poses = [(0.0, 1.0)] * _mviews
     elif args.get("ear_blind") and poses:

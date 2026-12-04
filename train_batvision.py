@@ -7,6 +7,15 @@ import os, json, math, time, argparse
 import numpy as np
 import torch
 
+# --stft-override NFFT/WIN/HOP (2026-10-30): the data module reads STFT_NFFT/STFT_WIN/STFT_HOP at
+# IMPORT time, so the value must land in os.environ before `get_data_module()` below. Mirrors
+# train_oaa.py's flag. With the flag absent this block is a no-op: nothing is written to the
+# environment and no import order changes, so the reference path is untouched.
+import sys as _sys
+_sa = [v for i, v in enumerate(_sys.argv) if i and _sys.argv[i - 1] == "--stft-override"]
+if _sa:
+    _n, _w, _h = (int(x) for x in _sa[0].split("/"))
+    os.environ["STFT_NFFT"], os.environ["STFT_WIN"], os.environ["STFT_HOP"] = str(_n), str(_w), str(_h)
 from core.data import get_data_module
 from core.metrics import cos_lat
 _DM = get_data_module()          # DATA_MODULE=data_mp3d (default) | data_0422
@@ -30,6 +39,8 @@ def quick_val(model, va, device, max_depth, wlat, nch):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--run-name", required=True)
+    p.add_argument("--stft-override", default=None, metavar="NFFT/WIN/HOP",
+                   help="e.g. 512/400/160 (released recipe); overrides the STFT_* env (see top of file)")
     p.add_argument("--mode", default="r2")   # data.py: r2/cB/r6/r8 ; data_0422: r2/fb
     p.add_argument("--ngf", type=int, default=64)
     p.add_argument("--feat-c", type=int, default=32)
@@ -41,6 +52,7 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--max-depth", type=float, default=10.0)
     p.add_argument("--out-dir", default="out")
+    p.add_argument("--init", default="")   # best.pth: load weights only, fresh optimizer/schedule (fine-tune)
     a = p.parse_args()
     torch.manual_seed(a.seed); np.random.seed(a.seed)
     device = torch.device("cuda")
@@ -49,6 +61,9 @@ def main():
     tr = loader("train", a.batch_size, True, a.num_workers, a.mode)
     va = loader("val", 32, False, a.num_workers, a.mode)
     model = RotDepth(in_ch=IN_CH[a.mode], feat_c=a.feat_c, ngf=a.ngf).to(device)
+    if a.init:
+        model.load_state_dict(torch.load(a.init, map_location="cpu", weights_only=False)["state_dict"], strict=True)
+        print(f"[init] weights from {a.init}", flush=True)
     print(f"[cfg] {vars(a)} in_ch={IN_CH[a.mode]} params={sum(x.numel() for x in model.parameters())/1e6:.2f}M", flush=True)
 
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)

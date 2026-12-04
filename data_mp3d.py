@@ -83,6 +83,16 @@ def _index(split):
         i = int(idx)
         if 4 * (i // 4) + 3 < _scene_n(sc):
             out.append((sc, i))
+    # TRAIN_SCENE_FRAC (2026-11-26, data-scaling analysis): train on a fixed subset of the training
+    # SCENES and repeat its samples round(1/frac) times, so the number of optimizer steps -- and the
+    # LR schedule -- match the full-data recipe. Subset = first k scenes of a seed-0 shuffle of the
+    # sorted scene list, so 0.25 is contained in 0.5. Unset (default) -> the list above, unchanged.
+    frac = float(os.environ.get("TRAIN_SCENE_FRAC", "1"))
+    if split == "train" and frac < 1:
+        import random as _r
+        allsc = sorted({sc for sc, _ in out}); _r.Random(0).shuffle(allsc)
+        keep = set(allsc[:max(1, round(frac * len(allsc)))])
+        out = [x for x in out if x[0] in keep] * max(1, round(1 / frac))
     return out
 
 
@@ -95,9 +105,12 @@ _HANN = torch.hann_window(WIN)
 
 
 def _stft_mag(wav2):
+    import aug3dio                                          # 3DIO domain aug, env-gated (AUGMENT_3DIO=1); off -> no-op
+    if aug3dio.enabled(): wav2 = aug3dio.aug_wave(wav2)
     s = torch.stft(wav2, n_fft=N_FFT, hop_length=HOP, win_length=WIN, window=_HANN,
                    center=True, return_complex=True).abs()
-    return F.interpolate(s.unsqueeze(0), size=(H, W), mode="nearest")[0]   # nearest = MP3D cache recipe
+    mag = F.interpolate(s.unsqueeze(0), size=(H, W), mode="nearest")[0]   # nearest = MP3D cache recipe
+    return aug3dio.aug_mag(mag) if aug3dio.enabled() else mag
 
 
 def _load_wave1(wpath, frames=WINDOW):
@@ -128,13 +141,19 @@ def _spec1(scene, step):
     return _stft_mag(_load_wave1(f"{ROOT}/{scene}/audio_wav/audio_{step:03d}.wav"))
 
 
+_LOG1P = float(os.environ.get("SPEC_LOG1P", "0") or 0)
+
+
 def _spec(scene, front, mode):
     """Assemble step caches in the mode's channel order (identical to _stft_mag(_load_wave(...)))."""
     chans = _CH[mode]
     offs = sorted({o for o, _ in chans})
     step = dict(zip(offs, _group_steps(front, offs)))
     sp = {o: _spec1(scene, step[o]) for o in offs}
-    return torch.cat([sp[o][e:e + 1] for o, e in chans], 0)
+    out = torch.cat([sp[o][e:e + 1] for o, e in chans], 0)
+    # SPEC_LOG1P=<gain> (unset -> off, byte-identical): amplitude compression log1p(gain * |STFT|) applied in training
+    # AND evaluation. The raw magnitude is heavy-tailed (the direct arrival is ~20-200x the late echoes), 2026-11-19.
+    return torch.log1p(_LOG1P * out) if _LOG1P > 0 else out
 
 
 # ---- --pair-feat ipd / ildipd (2026-11-04, ported from data_0422.py 2026-11-02 / data_gibson.py 2026-11-01):
@@ -174,6 +193,31 @@ def _ipd(scene, front, mode):
     return torch.stack([ip[o] * _IPD_SIGN[e] for o, e in chans], 0)
 
 
+# ---- --pair-feat dualres (2026-11-19): a second magnitude STFT of the SAME waveform at a short window
+# (DUAL_STFT = n_fft/win/hop, default 512/64/16), resized to the same (H, W) grid so the two planes are
+# aligned in time and frequency. The long window resolves frequency, the short one resolves arrival
+# time. Scaled by WIN / win2 so both planes share one amplitude scale (Hann window sum ratio).
+# EMIT_DUAL defaults to False -> the batch dict is unchanged.
+DUAL_STFT = tuple(int(x) for x in os.environ.get("DUAL_STFT", "512/64/16").split("/"))
+EMIT_DUAL = False
+_HANN2 = torch.hann_window(DUAL_STFT[1])
+
+
+def _stft_mag2(wav2):
+    s = torch.stft(wav2, n_fft=DUAL_STFT[0], hop_length=DUAL_STFT[2], win_length=DUAL_STFT[1], window=_HANN2,
+                   center=True, return_complex=True).abs() * (WIN / DUAL_STFT[1])
+    return F.interpolate(s.unsqueeze(0), size=(H, W), mode="nearest")[0]
+
+
+def _spec2(scene, front, mode):
+    chans = _CH[mode]
+    offs = sorted({o for o, _ in chans})
+    step = dict(zip(offs, _group_steps(front, offs)))
+    sp = {o: _stft_mag2(_load_wave1(f"{ROOT}/{scene}/audio_wav/audio_{step[o]:03d}.wav")) for o in offs}
+    out = torch.cat([sp[o][e:e + 1] for o, e in chans], 0)
+    return torch.log1p(_LOG1P * out) if _LOG1P > 0 else out
+
+
 def _load_depth(scene, front):
     # radial ERP depth (matches OAA's radial output; erp_depth/ is not populated for all scenes)
     d = np.load(f"{ROOT}/{scene}/erp_depth_radial/erp_depth_{front:03d}.npy").astype(np.float32)
@@ -202,6 +246,8 @@ class RotSet(_Base):
         d = {"spec": _spec(sc, f, self.mode), "depth": depth, "mask": mask, "idx": i}
         if EMIT_IPD:                      # --pair-feat ipd / ildipd only; default False -> the dict above, unchanged
             d["ipd"] = _ipd(sc, f, self.mode)
+        if EMIT_DUAL:
+            d["spec2"] = _spec2(sc, f, self.mode)
         return d
 
 

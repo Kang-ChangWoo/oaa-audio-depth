@@ -15,6 +15,15 @@ import torch
 
 from model.echodiffusion import EchoDiffusionDepth
 
+# --stft-override NFFT/WIN/HOP (2026-10-30): the data module reads STFT_NFFT/STFT_WIN/STFT_HOP at
+# IMPORT time, so the value must land in os.environ before `get_data_module()` below. Mirrors
+# train_oaa.py's flag. With the flag absent this block is a no-op: nothing is written to the
+# environment and no import order changes, so the reference path is untouched.
+import sys as _sys
+_sa = [v for i, v in enumerate(_sys.argv) if i and _sys.argv[i - 1] == "--stft-override"]
+if _sa:
+    _n, _w, _h = (int(x) for x in _sa[0].split("/"))
+    os.environ["STFT_NFFT"], os.environ["STFT_WIN"], os.environ["STFT_HOP"] = str(_n), str(_w), str(_h)
 from core.data import get_data_module
 _DM = get_data_module("data_0422")
 
@@ -48,6 +57,8 @@ def quick_val(model, va, device, max_depth, wlat, wch=2, cide=None):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--run-name", required=True)
+    p.add_argument("--stft-override", default=None, metavar="NFFT/WIN/HOP",
+                   help="e.g. 512/400/160 (released recipe); overrides the STFT_* env (see top of file)")
     p.add_argument("--mode", default="r2")   # data mode: r2/fb/r6/r8 -> spec in_ch 2/4/6/8
     # waveform-branch ablation (2026-07-23): std = original CIDE on the front 2ch (fixed even as
     # spec channels grow); all = CIDE gets ALL of the mode's wave channels (2/4/6/8 — the channel-

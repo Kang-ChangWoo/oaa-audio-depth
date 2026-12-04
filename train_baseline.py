@@ -20,6 +20,15 @@ import os, json, math, time, argparse
 import numpy as np
 import torch
 
+# --stft-override NFFT/WIN/HOP (2026-10-30): the data module reads STFT_NFFT/STFT_WIN/STFT_HOP at
+# IMPORT time, so the value must land in os.environ before `get_data_module()` below. Mirrors
+# train_oaa.py's flag. With the flag absent this block is a no-op: nothing is written to the
+# environment and no import order changes, so the reference path is untouched.
+import sys as _sys
+_sa = [v for i, v in enumerate(_sys.argv) if i and _sys.argv[i - 1] == "--stft-override"]
+if _sa:
+    _n, _w, _h = (int(x) for x in _sa[0].split("/"))
+    os.environ["STFT_NFFT"], os.environ["STFT_WIN"], os.environ["STFT_HOP"] = str(_n), str(_w), str(_h)
 from core.data import get_data_module
 from core.metrics import cos_lat
 _DM = get_data_module()          # DATA_MODULE=data_mp3d (default) | data_0422
@@ -76,6 +85,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--model", required=True, choices=list(SPEC_MODELS) + list(WAVE_MODELS))
     p.add_argument("--run-name", required=True)
+    p.add_argument("--stft-override", default=None, metavar="NFFT/WIN/HOP",
+                   help="e.g. 512/400/160 (released recipe); overrides the STFT_* env (see top of file)")
     p.add_argument("--mode", default="r2")   # loader mode (data.py: r2/cB/r6/r8; data_0422: r2/fb)
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--warmup-ep", type=float, default=2.0)
