@@ -26,6 +26,5 @@ window cannot undo a 3 ms excitation (the window then contains the smeared direc
 and training on it does not change that. The eq rows do not test the normalisation (they are applied after it).
 
 The decisive comparison is the known-source oracle in `../simgap_oracle_20261203/` (`sweep3ms_truedeconv`):
-deconvolving the 3 ms response with the *recorded* source waveform restores BatVision to 0.268 m (f 0.01) --
-see the cycle-12 report for OAA -- so saving the excitation waveform at capture time is both necessary and
+deconvolving the 3 ms response with the *recorded* source waveform restores BatVision to 0.268 m (f 0.01) and OAA to 0.260 m (f 0.06) -- so saving the excitation waveform at capture time is both necessary and
 sufficient on this axis; no model-side normalisation substitutes for it.

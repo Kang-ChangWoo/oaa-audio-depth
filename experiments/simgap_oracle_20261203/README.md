@@ -108,3 +108,10 @@ both models to or below prior level. No practical loudspeaker excitation can be 
 must deconvolve with the recorded source waveform** (or the models must be trained on an excitation-normalised
 input -- a pair-wise direct-arrival deconvolution applied in training as well as at test, which cycle 6 showed
 costs f 0.36 when applied at test only).
+
+## Addendum: known-source deconvolution oracle (cycle 12)
+
+`sweep3ms_truedeconv`: the 3 ms chirp response Wiener-deconvolved with the *same* chirp (what saving the excitation
+waveform at capture time allows). OAA 0.260 m (f 0.06), BatVision 0.268 m (f 0.01) -- the un-deconvolved
+excitation defect is fully reversible when the source is known, and not reversible by self-deconvolution
+(`selfdeconv`, `srcmatch`) or by training on self-deconvolved input (`../excnorm_ft_20261204/`).
