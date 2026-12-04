@@ -6,6 +6,12 @@ real-data panoramas do not follow the rig).
 
 - `simgap_oracle.py`: one (checkpoint, condition) per call, CPU-capable; `aggregate.py`: table + figure.
 - Subset: Replica off3 test, every 10th sample (n = 120). Sanity: clean subset MAE 0.2259 (OAA) / 0.2641
+- Subset, 2026-12-05 audit: the every-10th manifest covers only two of the four yaw phases of the test set, so the
+  seed study (cycle 16) uses `--subset subset120_yawstrat.txt` (120 indices, 30 per yaw phase). The paper checkpoint
+  on that manifest: clean 0.2211, sweep0.5ms 0.9717, sweep3ms 1.1272, floor30 0.7582, floor20 1.0818, tail6db 0.4040,
+  tail12db 0.6879, eq3dio 0.3252, earmean 0.4538; prior 0.7873 (every-10: 0.2259 / 0.9343 / 1.0820 / 0.7000 / 1.0269 /
+  0.4046 / 0.6673 / 0.3262 / 0.4619; prior 0.7715). All tables below are the every-10 measurement unless stated; the
+  refactor reproduces the every-10 sweep0.5ms value bitwise (0.9343143).
   (BatVision) vs full-test 0.2368 / 0.2732 -- within 5 %, so the subset is representative.
 - Baselines: `prior` = train-mean depth map (0.7715 m); `chanshuffle` = the 8 channels permuted (negative control).
 - Degradation fraction f = (MAE_cond - MAE_clean) / (MAE_prior - MAE_clean); f = 1 means "as bad as no model".
