@@ -96,3 +96,24 @@ One 8-epoch seed (P 0.7, same recipe as A): clean 0.2285, sweep 0.5 ms 0.416, sw
 floor -20 0.849, tail +12 0.527 -- identical to the V1 seeds (0.2274 / 0.406 / 0.929 / 0.435 / 0.869 / 0.531) within
 the seed sd on every probe. The ordering does not matter for these probes; V1 stays the default and the two further
 V2 seeds were dropped from the queue in favour of the E2 runs (recorded as a deviation in the pre-registration).
+
+## Architecture generality: BatVision A vs B, 3 seeds each (cycle 17a, 2026-12-05)
+
+`comparison/bat_r8_fin` fine-tuned for 8 epochs (lr 4e-4 = paper 2e-3 / 5, warm-up 1, batch 48) with the same
+AUG_CAPTURE V1 settings (A) or without (B); scored on the yaw-stratified subset with BatVision's own baselines
+(clean 0.2512, prior 0.7873); f relative to those.
+
+| | clean | sweep 0.5 ms | sweep 3 ms | floor -30 | floor -20 | tail +6 | tail +12 | eq3dio | ear-mean |
+|---|---|---|---|---|---|---|---|---|---|
+| paper BatVision | 0.2512 | 0.740 (0.91) | 1.271 (1.90) | 1.010 (1.41) | 1.222 (1.81) | 0.527 (0.51) | 0.788 (1.00) | 0.345 (0.17) | 0.640 (0.72) |
+| B = control fine-tune, 3 seeds | 0.2509 +- 0.0004 | 0.755 +- 0.002 (0.94) | 1.268 +- 0.001 (1.90) | 1.015 +- 0.004 (1.43) | 1.209 +- 0.004 (1.79) | 0.525 +- 0.003 (0.51) | 0.778 +- 0.001 (0.98) | 0.355 +- 0.001 (0.19) | 0.658 +- 0.001 (0.76) |
+| A = AUG_CAPTURE fine-tune, 3 seeds | 0.2817 +- 0.0027 | 0.302 +- 0.002 (0.09) | 0.400 +- 0.005 (0.28) | 0.449 +- 0.002 (0.37) | 0.724 +- 0.015 (0.88) | 0.353 +- 0.004 (0.19) | 0.527 +- 0.005 (0.51) | 0.368 +- 0.004 (0.22) | 0.664 +- 0.006 (0.77) |
+| B - A (pooled seed sd) | -0.031 (0.003) | +0.453 (0.002) | +0.868 (0.005) | +0.567 (0.005) | +0.485 (0.016) | +0.173 (0.005) | +0.252 (0.005) | -0.013 (0.004) | -0.006 (0.006) |
+
+Held-out 1080 clean: paper 0.2754, B 0.2772 / 0.2771 / (s2 pending), A 0.2962 / 0.2970 / (s2 pending): A - B = +0.020.
+
+Pre-registered reading (cycle 17a): the robustness half of the gate is met by a wide margin -- the augmentation lifts
+BatVision on every capture-defect probe, including the extremes that the 8-epoch OAA fine-tune could not reach
+(sweep 3 ms f 1.90 -> 0.28, floor -20 dB 1.81 -> 0.88) -- but the clean half fails (+0.031 on the subset, +0.020 on the
+held-out set, against a 0.005 bar). So the robustness gain is architecture-general and the clean cost is model-specific
+(OAA 3 %, BatVision 12 % for the same 8-epoch recipe); "the augmentation is free" holds for neither model.
