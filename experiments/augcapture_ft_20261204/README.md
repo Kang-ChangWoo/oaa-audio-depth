@@ -64,3 +64,23 @@ from-scratch run (gate C, clean judged on the held-out set), not by these fine-t
 Two defects found and fixed on the way (both would have corrupted the comparison): the post-job scorer used
 `best.pth`, which after the validation-leak fix is the epoch-0 checkpoint for augmented runs (clean validation rises
 under augmentation training) -- scoring is now on `last.pth`; and the every-10 subset covered only two yaw phases.
+
+## Schedule / strength (A', gate B) and reverberation-gain randomisation (D), single seeds, 2026-12-05
+
+Same manifest and scoring as the seed study (f relative to paper clean 0.2211 / prior 0.7873):
+
+| | clean | sweep 0.5 ms | sweep 3 ms | floor -30 | floor -20 | tail +6 | tail +12 | eq3dio | ear-mean |
+|---|---|---|---|---|---|---|---|---|---|
+| A, 8 ep, P 0.7 (mean of 3) | 0.2274 | 0.406 (0.33) | 0.929 (1.25) | 0.435 (0.38) | 0.869 (1.14) | 0.333 (0.20) | 0.531 (0.55) | 0.301 (0.14) | 0.434 (0.38) |
+| A' = 16 ep, P 0.9 (s0) | 0.2362 | 0.273 (0.07) | 0.517 (0.51) | 0.348 (0.20) | 0.617 (0.69) | 0.313 (0.14) | 0.466 (0.42) | 0.303 (0.12) | 0.421 (0.34) |
+| D = A + `AUG_TAIL_DB=0,12` (s0) | 0.2280 | 0.375 (0.26) | 0.872 (1.15) | 0.445 (0.39) | 0.902 (1.21) | 0.264 (0.06) | 0.330 (0.18) | 0.295 (0.12) | 0.441 (0.38) |
+
+- Gate B (A' lowers f on sweep 3 ms and floor -20 dB by >= 0.2 vs A): passed (0.74 and 0.45). The "extreme defects stay
+  fatal" sentence above holds for the 8-epoch / P 0.7 setting only; a longer, stronger schedule lifts both extremes from
+  below prior to f 0.5-0.7 at a clean cost of +0.015 (7 %). Epochs and probability were changed together; a
+  disentangling run (8 ep, P 0.9) is queued. Validation (clean) rises monotonically through all 16 epochs, which is
+  why fine-tunes are scored on `last.pth`.
+- Gate D (tail +12 dB f at least 0.3 below the paper checkpoint's 0.81-0.82, clean cost <= 0.01): passed on seed 0
+  (0.18, +0.007); confirmation seeds s1/s2 are running. Adding a random 0-12 dB tail gain to the capture-defect
+  randomisation pushes the reverberation tolerance line of `../reverb_gap_20261204/` (f 0.3 at +5.5 dB for the paper
+  model) to beyond +12 dB without hurting the other probes.
