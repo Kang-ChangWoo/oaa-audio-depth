@@ -2,6 +2,8 @@
 
 Recipe: masked L1, AdamW lr 2e-3 wd 1e-4, warmup 1 epoch + cosine, batch 32, 30 epochs, no EMA.
 Run:  python train_batvision.py --run-name bat_r8_s0 --mode r8
+With AUG_CAPTURE=1 AUG_PAIRED=1, add --paired-clean for clean-view GT loss and/or
+--consist-w W for masked L1 against the detached clean prediction (both off by default).
 """
 import os, json, math, time, argparse
 import numpy as np
@@ -42,6 +44,8 @@ def main():
     p.add_argument("--stft-override", default=None, metavar="NFFT/WIN/HOP",
                    help="e.g. 512/400/160 (released recipe); overrides the STFT_* env (see top of file)")
     p.add_argument("--mode", default="r2")   # data.py: r2/cB/r6/r8 ; data_0422: r2/fb
+    p.add_argument("--paired-clean", action="store_true", help="also supervise the paired clean view")
+    p.add_argument("--consist-w", type=float, default=0.0, help="weight for masked L1 consistency with the clean view")
     p.add_argument("--ngf", type=int, default=64)
     p.add_argument("--feat-c", type=int, default=32)
     p.add_argument("--lr", type=float, default=2e-3)
@@ -81,6 +85,18 @@ def main():
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 D = model(spec)
             loss = ((D.float() - gt).abs() * mask).sum() / mask.sum().clamp(min=1e-6)
+            if (a.paired_clean or a.consist_w > 0) and "spec_clean" in b:
+                spec_c = b["spec_clean"].to(device, non_blocking=True)
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    Dc = model(spec_c)
+                if torch.isfinite(Dc).all():
+                    if a.paired_clean:
+                        clean_loss = ((Dc.float() - gt).abs() * mask).sum() / mask.sum().clamp(min=1e-6)
+                        loss = loss + clean_loss
+                    if a.consist_w > 0:
+                        delta = (D.float() - Dc.detach().float()).abs()
+                        m = mask.float()
+                        loss = loss + a.consist_w * (delta * m).sum() / m.sum().clamp_min(1.0)
             opt.zero_grad(); loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step(); sched.step()

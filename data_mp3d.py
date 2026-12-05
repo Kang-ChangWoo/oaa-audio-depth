@@ -14,6 +14,9 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import Dataset, DataLoader
 
+import augcapture
+import excnorm
+
 ROOT = os.environ.get("MP3D_ROOT", "data/matterport3d_0303renew")     # set MP3D_ROOT to the dataset root
 KEYS = os.environ.get("MP3D_KEYS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "splits", "mp3d"))  # {split}_keys.json
 SR = 48000
@@ -104,13 +107,29 @@ def _group_steps(front, offs):
 _HANN = torch.hann_window(WIN)
 
 
-def _stft_mag(wav2):
+def _capture_wave(wav2):
+    if augcapture.enabled():
+        wav2 = augcapture.aug_wave(wav2)
+    if excnorm.enabled() and wav2.shape[0] == 2:
+        wav2 = excnorm.norm_pair(wav2)
+    return wav2
+
+
+def _stft_mag(wav2, dual=False):
     import aug3dio                                          # 3DIO domain aug, env-gated (AUGMENT_3DIO=1); off -> no-op
+    raw = wav2
     if aug3dio.enabled(): wav2 = aug3dio.aug_wave(wav2)
+    wav2 = _capture_wave(wav2)
     s = torch.stft(wav2, n_fft=N_FFT, hop_length=HOP, win_length=WIN, window=_HANN,
                    center=True, return_complex=True).abs()
     mag = F.interpolate(s.unsqueeze(0), size=(H, W), mode="nearest")[0]   # nearest = MP3D cache recipe
-    return aug3dio.aug_mag(mag) if aug3dio.enabled() else mag
+    if aug3dio.enabled():
+        mag = aug3dio.aug_mag(mag)
+    if dual:
+        # Share the capture draw across resolutions. Legacy 3DIO alone affects only the primary STFT.
+        short_wave = wav2 if augcapture.enabled() or excnorm.enabled() else raw
+        return mag, _stft_mag2(short_wave, prepared=True)
+    return mag
 
 
 def _load_wave1(wpath, frames=WINDOW):
@@ -129,31 +148,44 @@ def _load_wave(scene, front, mode, frames=WINDOW):
     return torch.cat([wav[o][e:e + 1] for o, e in chans], 0)
 
 
+_AUG_PAIRED = os.environ.get("AUG_PAIRED", "0") == "1"
 _SPEC_CACHE = os.environ.get("MP3D_SPEC_CACHE", "") if (HOP, WIN, N_FFT, WINDOW) == (160, 400, 512, 2823) else ""   # output of tools/build_spec_cache_mp3d.py (fp32, bit-identical to on-the-fly)
+assert not (_SPEC_CACHE and (os.environ.get("AUG_CAPTURE") == "1" or os.environ.get("EXC_NORM") == "1")), (
+    "AUG_CAPTURE/EXC_NORM with MP3D_SPEC_CACHE: cached specs bypass the waveform transform"
+)
 
 
-def _spec1(scene, step):
+def _spec1(scene, step, dual=False):
     """Binaural spec (2,256,512) for one step: load from cache if present, else compute on the fly."""
+    wav_path = f"{ROOT}/{scene}/audio_wav/audio_{step:03d}.wav"
     if _SPEC_CACHE:
         p = f"{_SPEC_CACHE}/{scene}/spec_{step:03d}.npy"
         if os.path.exists(p):
-            return torch.from_numpy(np.load(p))
-    return _stft_mag(_load_wave1(f"{ROOT}/{scene}/audio_wav/audio_{step:03d}.wav"))
+            mag = torch.from_numpy(np.load(p))
+            return (mag, _stft_mag2(_load_wave1(wav_path))) if dual else mag
+    return _stft_mag(_load_wave1(wav_path), dual=dual)
 
 
 _LOG1P = float(os.environ.get("SPEC_LOG1P", "0") or 0)
 
 
-def _spec(scene, front, mode):
+def _stack_spec(sp, chans):
+    out = torch.cat([sp[o][e:e + 1] for o, e in chans], 0)
+    return torch.log1p(_LOG1P * out) if _LOG1P > 0 else out
+
+
+def _spec(scene, front, mode, dual=False):
     """Assemble step caches in the mode's channel order (identical to _stft_mag(_load_wave(...)))."""
     chans = _CH[mode]
     offs = sorted({o for o, _ in chans})
     step = dict(zip(offs, _group_steps(front, offs)))
-    sp = {o: _spec1(scene, step[o]) for o in offs}
-    out = torch.cat([sp[o][e:e + 1] for o, e in chans], 0)
-    # SPEC_LOG1P=<gain> (unset -> off, byte-identical): amplitude compression log1p(gain * |STFT|) applied in training
-    # AND evaluation. The raw magnitude is heavy-tailed (the direct arrival is ~20-200x the late echoes), 2026-11-19.
-    return torch.log1p(_LOG1P * out) if _LOG1P > 0 else out
+    sp = {o: _spec1(scene, step[o], dual=dual) for o in offs}
+    if dual:
+        primary = _stack_spec({o: pair[0] for o, pair in sp.items()}, chans)
+        secondary = _stack_spec({o: pair[1] for o, pair in sp.items()}, chans)
+        return primary, secondary
+    return _stack_spec(sp, chans)
+
 
 
 # ---- --pair-feat ipd / ildipd (2026-11-04, ported from data_0422.py 2026-11-02 / data_gibson.py 2026-11-01):
@@ -203,19 +235,12 @@ EMIT_DUAL = False
 _HANN2 = torch.hann_window(DUAL_STFT[1])
 
 
-def _stft_mag2(wav2):
+def _stft_mag2(wav2, *, prepared=False):
+    if not prepared:
+        wav2 = _capture_wave(wav2)
     s = torch.stft(wav2, n_fft=DUAL_STFT[0], hop_length=DUAL_STFT[2], win_length=DUAL_STFT[1], window=_HANN2,
                    center=True, return_complex=True).abs() * (WIN / DUAL_STFT[1])
     return F.interpolate(s.unsqueeze(0), size=(H, W), mode="nearest")[0]
-
-
-def _spec2(scene, front, mode):
-    chans = _CH[mode]
-    offs = sorted({o for o, _ in chans})
-    step = dict(zip(offs, _group_steps(front, offs)))
-    sp = {o: _stft_mag2(_load_wave1(f"{ROOT}/{scene}/audio_wav/audio_{step[o]:03d}.wav")) for o in offs}
-    out = torch.cat([sp[o][e:e + 1] for o, e in chans], 0)
-    return torch.log1p(_LOG1P * out) if _LOG1P > 0 else out
 
 
 def _load_depth(scene, front):
@@ -233,6 +258,7 @@ def _load_depth(scene, front):
 class _Base(Dataset):
     def __init__(self, split, mode="r2"):
         assert mode in _CH, mode
+        self.split = split
         self.mode, self.samples = mode, _index(split)
 
     def __len__(self):
@@ -241,18 +267,27 @@ class _Base(Dataset):
 
 class RotSet(_Base):
     def __getitem__(self, i):
+        augcapture._ACTIVE = (self.split == "train")
         sc, f = self.samples[i]
         depth, mask = _load_depth(sc, f)
-        d = {"spec": _spec(sc, f, self.mode), "depth": depth, "mask": mask, "idx": i}
+        spec = _spec(sc, f, self.mode, dual=EMIT_DUAL)
+        d = {"spec": spec[0] if EMIT_DUAL else spec, "depth": depth, "mask": mask, "idx": i}
+        if _AUG_PAIRED and augcapture.enabled():
+            augcapture._ACTIVE = False
+            try:
+                d["spec_clean"] = _spec(sc, f, self.mode)
+            finally:
+                augcapture._ACTIVE = True
         if EMIT_IPD:                      # --pair-feat ipd / ildipd only; default False -> the dict above, unchanged
             d["ipd"] = _ipd(sc, f, self.mode)
         if EMIT_DUAL:
-            d["spec2"] = _spec2(sc, f, self.mode)
+            d["spec2"] = spec[1]
         return d
 
 
 class WaveSet(_Base):
     def __getitem__(self, i):
+        augcapture._ACTIVE = (self.split == "train")
         sc, f = self.samples[i]
         depth, mask = _load_depth(sc, f)
         return {"wave": _load_wave(sc, f, self.mode), "depth": depth, "mask": mask}
@@ -267,6 +302,7 @@ class SpecWaveSet(_Base):
         self.wave_window = wave_window or WINDOW
 
     def __getitem__(self, i):
+        augcapture._ACTIVE = (self.split == "train")
         sc, f = self.samples[i]
         wave_std = _load_wave(sc, f, self.mode)
         wave = wave_std if self.wave_window == WINDOW else _load_wave(sc, f, self.mode, self.wave_window)
