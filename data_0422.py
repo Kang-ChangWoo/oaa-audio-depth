@@ -157,6 +157,7 @@ def _load_wave(scene, front, mode):
     return torch.cat([wav[o][e:e + 1] for o, e in chans], 0)
 
 
+_AUG_PAIRED = os.environ.get("AUG_PAIRED", "0") == "1"   # cycle 19: emit spec_clean next to the augmented spec (train items)
 _SPEC_CACHE = os.environ.get("REPLICA_SPEC_CACHE", "") if (HOP, WIN, N_FFT, WINDOW) == (160, 400, 512, 2799) else ""   # output of tools/build_spec_cache_replica.py (fp32, bit-identical to on-the-fly)
 assert not (_SPEC_CACHE and (os.environ.get("AUG_CAPTURE", "0") == "1" or os.environ.get("EXC_NORM", "0") == "1")), "AUG_CAPTURE/EXC_NORM with REPLICA_SPEC_CACHE: cached specs bypass _stft_mag, the waveform transform would silently vanish"
 
@@ -286,6 +287,13 @@ class RotSet(_Base):
         sc, front = self.samples[i]
         depth, mask = self._depth(sc, front)
         d = {"spec": _spec(sc, front, self.mode), "depth": depth, "mask": mask, "idx": i}
+        if _AUG_PAIRED and augcapture._ACTIVE and augcapture.enabled():
+            # cycle 19 (clean-anchored training): the same item once more with the augmentation off, so the trainer can
+            # put a GT loss on the clean view and a consistency term between the two views. Train items only; env off
+            # (default) leaves the dict and the RNG stream unchanged.
+            augcapture._ACTIVE = False
+            try: d["spec_clean"] = _spec(sc, front, self.mode)
+            finally: augcapture._ACTIVE = True
         if EMIT_IPD:                      # --pair-feat ipd / ildipd only; default False -> the dict above, unchanged
             d["ipd"] = _ipd(sc, front, self.mode)
         if EMIT_DUAL:

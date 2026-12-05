@@ -82,6 +82,8 @@ def make_parser():
     p.add_argument("--unshared-enc", action="store_true")  # per-observation encoders: same architecture, NO weight sharing
     p.add_argument("--data-mode", default="")   # loader channel mode override (default derived from nviews)
     p.add_argument("--accum", type=int, default=1)   # grad-accumulation steps: effective batch = batch-size*accum
+    p.add_argument("--paired-clean", action="store_true")   # cycle 19: GT loss on the clean view too (needs AUG_PAIRED=1 in the data module)
+    p.add_argument("--consist-w", type=float, default=0.0)  # cycle 19: w * masked L1(pred(aug), pred(clean).detach()); 0 = off
     p.add_argument("--lr", type=float, default=5e-4)
     p.add_argument("--wd", type=float, default=1e-4)
     # observation-token masking (used for nviews > 4)
@@ -524,6 +526,23 @@ def main():
                 loss = depth_loss(D, gt, mask, a.depth_loss, wlat, a.aux_l2)
                 if loss is None:                                       # no weighted-valid pixel anywhere
                     print(f"[skip] ep{ep} batch{i}: empty depth mask, micro-batch dropped", flush=True)
+                elif (a.paired_clean or a.consist_w > 0) and "spec_clean" in b:
+                    # cycle 19, clean-anchored training. The clean view of the SAME item gets the same observation
+                    # dropout; its GT loss keeps the clean operating point, the consistency term pulls the augmented
+                    # prediction toward the model's own clean prediction (detached). Default recipe path untouched.
+                    assert a.pair_feat == "none" and not a.yaw_roll_aug, "paired-clean supports the default input path only"
+                    spec_c = b["spec_clean"][:, :a.nviews].to(device, non_blocking=True)
+                    if _dropped is not None:
+                        spec_c = spec_c.clone(); spec_c[:, _dropped] = 0
+                    with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(os.environ.get("TRAIN_FP32", "") == "")):
+                        Dc = model(spec_c, view_poses=vp_in, obs_valid=ov_in)
+                    if torch.isfinite(Dc).all():
+                        if a.paired_clean:
+                            lc = depth_loss(Dc, gt, mask, a.depth_loss, wlat, a.aux_l2)
+                            if lc is not None: loss = loss + lc
+                        if a.consist_w > 0:
+                            m = mask.float()
+                            loss = loss + a.consist_w * ((D.float() - Dc.float().detach()).abs() * m).sum() / m.sum().clamp_min(1.0)
             if loss is not None:
                 # keep the step cadence either way, so --accum defines the effective batch and the
                 # LR schedule stays on its pre-registered horizon
