@@ -110,7 +110,7 @@ AUG_CAPTURE V1 settings (A) or without (B); scored on the yaw-stratified subset 
 | A = AUG_CAPTURE fine-tune, 3 seeds | 0.2817 +- 0.0027 | 0.302 +- 0.002 (0.09) | 0.400 +- 0.005 (0.28) | 0.449 +- 0.002 (0.37) | 0.724 +- 0.015 (0.88) | 0.353 +- 0.004 (0.19) | 0.527 +- 0.005 (0.51) | 0.368 +- 0.004 (0.22) | 0.664 +- 0.006 (0.77) |
 | B - A (pooled seed sd) | -0.031 (0.003) | +0.453 (0.002) | +0.868 (0.005) | +0.567 (0.005) | +0.485 (0.016) | +0.173 (0.005) | +0.252 (0.005) | -0.013 (0.004) | -0.006 (0.006) |
 
-Held-out 1080 clean: paper 0.2754, B 0.2772 / 0.2771 / (s2 pending), A 0.2962 / 0.2970 / (s2 pending): A - B = +0.020.
+Held-out 1080 clean: paper 0.2754, B 0.2772 / 0.2771 / 0.2766 (mean 0.2770), A 0.2962 / 0.2970 / 0.2969 (mean 0.2967): A - B = +0.0197.
 
 Pre-registered reading (cycle 17a): the robustness half of the gate is met by a wide margin -- the augmentation lifts
 BatVision on every capture-defect probe, including the extremes that the 8-epoch OAA fine-tune could not reach
