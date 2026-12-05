@@ -2,7 +2,7 @@
 """Sim-to-real gap oracle at TEST TIME (no training, CPU-capable): inject the MEASURED real-recording
 deviations into simulated test IRs and bound how much each one can cost the paper checkpoints.
 
-Conditions (applied to each binaural pair's waveform before the training STFT, data_0422._stft_mag):
+Conditions (applied to each binaural pair's waveform before the active data module's training STFT):
   clean        sanity, must reproduce comparison/compare.json within subset noise
   noise        + white noise, rms 0.0076 x peak      (3dio 2026-10-23 clips: median pre-direct noise; sim 0.0011)
   lp3k         4th-order zero-phase Butterworth low-pass 3 kHz (real direct pulse 0.20 ms vs sim 0.07 ms)
@@ -21,7 +21,7 @@ Conditions (applied to each binaural pair's waveform before the training STFT, d
   sweep3ms_floor20   both (the measured real-capture stack)
   yawshuffle / earswap  audit #10 controls: derange the 4 yaw pairs only (L/R kept) / swap L and R in every pair (yaws kept)
   <cond>_std / std   per-frequency (mean, std over channels x time) matched to the train-set statistics
-               (cw_realdata/_trainstats_data_0422_r8.npz) after the manipulation -- the --spec-standardize remedy
+               (cw_realdata/_trainstats_<data module>_r8.npz) after the manipulation -- the --spec-standardize remedy
   hp           200 Hz high-pass on clean sim            (cost of the recommended preprocessing)
   chanshuffle  negative control: the 8 channels permuted (fixed seed) -> should approach the prior
   prior        baseline: train-mean depth map, no model
@@ -29,28 +29,29 @@ Conditions (applied to each binaural pair's waveform before the training STFT, d
   OMP_NUM_THREADS=10 DATA_MODULE=data_0422 python3 experiments/simgap_oracle_20261203/simgap_oracle.py \
       --run comparison/oaa_r8_fin --cond noise --every 10 --out <dir>
 Writes <out>/<run_basename>__<cond>.json with the per-image cos-weighted metrics (core.metrics) over the subset.
-Use --subset <file> to supply one Replica test index per line instead of using --every.
+Use --subset <file> to supply one index from the selected split per line instead of using --every.
 """
 import os, sys, json, argparse, re, time
 from pathlib import Path
 
-os.environ.pop("REPLICA_SPEC_CACHE", None)                       # on-the-fly STFT so the manipulation applies
+os.environ.pop("REPLICA_SPEC_CACHE", None)  # on-the-fly STFT so the manipulation applies
+os.environ.pop("MP3D_SPEC_CACHE", None)
 os.environ.setdefault("DATA_MODULE", "data_0422"); os.environ.setdefault("R0422_SPLIT", "off3")
 REPO = str(Path(__file__).resolve().parents[2]); sys.path.insert(0, REPO)
 import numpy as np, torch
 from scipy.signal import butter, chirp, fftconvolve, sosfiltfilt
-import data_0422 as D
 from core.data import get_data_module
 from core.ckpt import build
 from core.metrics import MetricAccumulator
+D = get_data_module()
 DIRECT_END = 97; NOISE = 0.0076
-SOS_LP = butter(4, 3000, "lowpass", fs=48000, output="sos"); SOS_HP = butter(4, 200, "highpass", fs=48000, output="sos")
-_orig = D._stft_mag
+SOS_LP = butter(4, 3000, "lowpass", fs=D.SR, output="sos"); SOS_HP = butter(4, 200, "highpass", fs=D.SR, output="sos")
 _EQ3 = np.load(os.path.join(REPO, "cw_realdata", "aug_3dio_eq.npy")).astype(np.float32); _EQ3 = _EQ3 / np.exp(np.log(_EQ3 + 1e-9).mean())
 def rand_eq(sample_id, db=6.0, k=5):
     g = np.random.default_rng(1000 + sample_id); c = g.uniform(-db, db, k)
     f = np.linspace(0, 1, 256); xp = np.linspace(0, 1, k); return (10 ** (np.interp(f, xp, c) / 20)).astype(np.float32)
-TS = np.load(os.path.join(REPO, os.environ.get("TRAINSTATS", "cw_realdata/_trainstats_data_0422_r8.npz")))   # audit #7: TRAINSTATS=<npz> selects the scene-balanced file
+TRAINSTATS = os.environ.get("TRAINSTATS", f"cw_realdata/_trainstats_{D.__name__}_r8.npz")
+TS = np.load(os.path.join(REPO, TRAINSTATS))   # audit #7: TRAINSTATS=<npz> selects the scene-balanced file
 MU_T, SD_T = TS["mu"].astype(np.float32), TS["sd"].astype(np.float32)
 def standardize(x):
     """x (B,C,256,512): per-sample, per-frequency affine match of (mean, std over channels x time) to the train stats."""
@@ -70,7 +71,7 @@ def manip(wav2, cond, sample_id, pair_id):
     w = wav2.clone()
     ms_ = re.match(r"sweep(\d+(?:\.\d+)?)ms", cond)
     if ms_:
-        L = float(ms_.group(1)); t = np.arange(max(2, int(L / 1000 * 48000))) / 48000
+        L = float(ms_.group(1)); t = np.arange(max(2, int(L / 1000 * D.SR))) / D.SR
         sw = chirp(t, 500, t[-1], 20000, method="linear") * np.hanning(len(t)) ** 0.5; sw = (sw / np.abs(sw).max()).astype(np.float32)
         y = np.stack([fftconvolve(c.numpy(), sw)[:w.shape[1]] for c in w])
         if cond.endswith("_truedeconv"):                                 # oracle: the recorded source IS known -> Wiener-deconvolve with it
@@ -87,10 +88,10 @@ def manip(wav2, cond, sample_id, pair_id):
         w = w + nz
     if cond in ("noise", "combo", "combo_hp", "combo2"):
         w = w + NOISE * gaussian_noise(w.shape, sample_id, pair_id, stream=0)
-    if cond == "combo2": w = filt(w, butter(4, 10000, "lowpass", fs=48000, output="sos"))   # realistic stack: noise + lp10k + tdr1.4 (lp3k was a stress test, see README)
+    if cond == "combo2": w = filt(w, butter(4, 10000, "lowpass", fs=D.SR, output="sos"))   # realistic stack: noise + lp10k + tdr1.4 (lp3k was a stress test, see README)
     if cond in ("lp3k", "combo", "combo_hp"): w = filt(w, SOS_LP)
     m = re.fullmatch(r"lp(\d+)k", cond)                              # generic low-pass sweep: lp6k, lp10k, ...
-    if m and cond != "lp3k": w = filt(w, butter(4, 1000 * int(m.group(1)), "lowpass", fs=48000, output="sos"))
+    if m and cond != "lp3k": w = filt(w, butter(4, 1000 * int(m.group(1)), "lowpass", fs=D.SR, output="sos"))
     if cond in ("tdr1.4", "combo", "combo_hp", "combo2"): w[:, DIRECT_END:] *= float(np.sqrt(1.4))
     if cond == "tdr9": w[:, DIRECT_END:] *= 3.0
     if cond in ("hp", "combo_hp"): w = filt(w, SOS_HP)
@@ -98,7 +99,7 @@ def manip(wav2, cond, sample_id, pair_id):
         from experiments.deconv_oracle_20261203.deconv import deconv_pair
         yl, yr = deconv_pair(w[0].numpy(), w[1].numpy(), 3.5, float(os.environ.get("DECONV_LAM", "1e-2")), srcmatch=(cond == "srcmatch"))
         w = torch.from_numpy(np.stack([yl, yr]))
-    mag = _orig(w)
+    mag = D._stft_mag(w)
     if cond == "earmean": mag = mag.mean(0, keepdim=True).expand_as(mag).clone()
     base = cond[:-4] if cond.endswith("_std") else cond
     if base == "eq3dio": mag = mag * torch.from_numpy(_EQ3).view(1, -1, 1)
@@ -117,7 +118,9 @@ class OracleSubset(torch.utils.data.Dataset):
     def __getitem__(self, position):
         sample_id = self.indices[position]  # same full-dataset index RotSet emits as "idx"
 
-        def spec1(scene, step):
+        def spec1(scene, step, dual=False):
+            if dual:
+                raise ValueError("capture-defect scoring requires the single-resolution spectrogram")
             wave = D._load_wave1(f"{D.ROOT}/{scene}/audio_wav/audio_{step:03d}.wav")
             return manip(wave, self.condition, sample_id, step % 4)
 
@@ -148,14 +151,14 @@ def shuffle_order(sample_id, yaw_only=False, ear_only=False):
 def read_subset(path, size):
     indices = [int(line) for line in path.read_text().splitlines()]
     if not indices or len(set(indices)) != len(indices) or any(not 0 <= i < size for i in indices):
-        raise ValueError("expected unique test indices within the dataset")
+        raise ValueError("expected unique split indices within the dataset")
     return indices
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True); ap.add_argument("--cond", required=True); ap.add_argument("--every", type=int, default=10)
-    ap.add_argument("--subset", type=Path, help="file with one Replica test index per line; overrides --every")
+    ap.add_argument("--subset", type=Path, help="file with one index from the selected split per line; overrides --every")
     ap.add_argument("--split", default="test", choices=["val", "test"], help="dataset split to score (val for development gates, test for final numbers)")
     ap.add_argument("--out", required=True); ap.add_argument("--bs", type=int, default=4); ap.add_argument("--device", default="cpu")
     ap.add_argument("--ckpt", default="best", help="best | last (file <run>/<ckpt>.pth; 'last' = end of schedule, immune to val-selection contamination)")
@@ -177,9 +180,8 @@ def main():
     pattern = r"(sweep\d+(?:\.\d+)?ms(?:_truedeconv)?(?:_?floor\d+)?|floor\d+|tail\d+db|lp\d+k)"
     if A.cond not in named and not re.fullmatch(pattern, A.cond):
         ap.error(f"unknown condition: {A.cond}")
-    DM = get_data_module()
     dev = torch.device(A.device)
-    ds = DM.loader(A.split, A.bs, False, 0, "r8").dataset
+    ds = D.loader(A.split, A.bs, False, 0, "r8").dataset
     try:
         idx = read_subset(A.subset, len(ds)) if A.subset else list(range(0, len(ds), A.every))
     except (OSError, ValueError) as exc:
@@ -188,19 +190,21 @@ def main():
     ld = torch.utils.data.DataLoader(sub, batch_size=A.bs, shuffle=False, num_workers=0)
     acc = MetricAccumulator(dev); t0 = time.time()
     if A.cond == "prior":
-        tr = DM.loader("train", 1, False, 0, "r8").dataset
+        tr = D.loader("train", 1, False, 0, "r8").dataset
         ids = list(range(0, len(tr), max(1, len(tr) // 300)))
+        # Replica exposes the dataset depth reader; MP3D reads radial depth by (scene, front).
+        load_depth = getattr(tr, "_depth", D._load_depth)
         dep = []
         for i in ids:
-            s = tr.samples[i]; scene, front = s[0], s[1]
-            d, m = D._load_depth(f"{D.ROOT}/{scene}/erp_depth/erp_depth_{front:03d}.npy"); dep.append(d)
+            depth, _ = load_depth(*tr.samples[i])
+            dep.append(depth)
         prior = torch.stack(dep).mean(0) * D.MAX_DEPTH
         with torch.no_grad():
             for b in ld: acc.update(prior.unsqueeze(0).expand(b["depth"].shape[0], -1, -1, -1), b["depth"] * D.MAX_DEPTH, b["mask"])
         params = 0.0
     else:
         ck = torch.load(os.path.join(REPO, A.run, f"{A.ckpt}.pth"), map_location="cpu", weights_only=False)
-        model, dmode, nch, kind, poses = build(ck["args"], DM); model.load_state_dict(ck["state_dict"]); model.to(dev).eval()
+        model, dmode, nch, kind, poses = build(ck["args"], D); model.load_state_dict(ck["state_dict"]); model.to(dev).eval()
         assert kind == "spec" and nch == 8, (kind, nch)
         md = ck["args"].get("max_depth", 10.0); params = sum(p.numel() for p in model.parameters()) / 1e6
         perm = torch.randperm(8, generator=torch.Generator().manual_seed(1))
@@ -223,7 +227,7 @@ def main():
                     wl = cos_lat(P.shape[-2], dev).view(1, 1, -1, 1) * b["mask"].to(dev); err = (P - b["depth"].to(dev) * md).abs()
                     PER += ((err * wl).flatten(1).sum(1) / wl.flatten(1).sum(1).clamp_min(1e-6)).tolist()
     out = acc.result(); out.update(run=A.run, cond=A.cond, n=len(idx), every=None if A.subset else A.every, subset=A.subset.name if A.subset else None, split=A.split, params_m=params, seconds=time.time() - t0)
-    if A.cond == "std" or A.cond.endswith("_std"): out["trainstats"] = os.path.basename(os.environ.get("TRAINSTATS", "_trainstats_data_0422_r8.npz"))
+    if A.cond == "std" or A.cond.endswith("_std"): out["trainstats"] = os.path.basename(TRAINSTATS)
     os.makedirs(A.out, exist_ok=True); fp = os.path.join(A.out, f"{os.path.basename(A.run)}__{A.cond}" + ("" if A.ckpt == "best" else f"__{A.ckpt}") + (f"__{os.path.splitext(os.path.basename(os.environ['TRAINSTATS']))[0].split('_')[-1]}" if (A.cond == "std" or A.cond.endswith("_std")) and os.environ.get("TRAINSTATS") else "") + ".json")
     if A.save_per_image and A.cond != "prior": json.dump(dict(idx=idx, mae=PER), open(fp.replace(".json", "_perimage.json"), "w"))
     json.dump(out, open(fp, "w"), indent=1); print(f"{A.run} {A.cond:12s} n={len(idx)} MAE={out['MAE']:.4f} AbsRel={out['AbsRel']:.4f} near={out['near<3']:.3f} mid={out['mid3-6']:.3f} far={out['far>6']:.3f}  ({out['seconds']/60:.1f} min)")
