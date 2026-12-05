@@ -135,3 +135,8 @@ operating points (8 ep P 0.7, 16 ep P 0.9, 40 ep from scratch) robustness and cl
 (sweep 3 ms f 1.25 -> 0.51 -> 0.09; subset clean cost +0.006 -> +0.015 -> +0.024): a continuous trade-off with no free
 region outside the lightest fine-tune. Removing that cost is the method question of cycle 19 (`--paired-clean`,
 `--consist-w`).
+
+Disentangling run A'' (8 ep, P 0.9, seed 0): clean 0.2316, sweep 0.5 ms 0.359 (0.23), sweep 3 ms 0.898 (1.20), floor -30
+0.408 (0.32), floor -20 0.800 (1.02), tail +12 0.517 (0.51). Against A (1.25 / 1.14 on the two extremes) the gain is 0.05 /
+0.12 in f, below the 0.2 bar, so A''s extreme-defect gains come from the longer schedule, not from the higher
+augmentation probability; P 0.9 buys a little on the moderate probes at +0.004 clean.
