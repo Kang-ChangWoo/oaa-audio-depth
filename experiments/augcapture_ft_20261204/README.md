@@ -140,3 +140,8 @@ Disentangling run A'' (8 ep, P 0.9, seed 0): clean 0.2316, sweep 0.5 ms 0.359 (0
 0.408 (0.32), floor -20 0.800 (1.02), tail +12 0.517 (0.51). Against A (1.25 / 1.14 on the two extremes) the gain is 0.05 /
 0.12 in f, below the 0.2 bar, so A''s extreme-defect gains come from the longer schedule, not from the higher
 augmentation probability; P 0.9 buys a little on the moderate probes at +0.004 clean.
+
+Measured real-capture stack (`sweep3ms_floor20`, the two defects of the recorded captures together, stratified subset):
+paper 1.183 (f 1.70), A 1.049 (1.46), D 1.042 (1.45), A' 0.675 (0.80), 40 ep from scratch 0.426 (0.36). Only the
+from-scratch model brings the real stack to a third of the prior error -- the closest simulated evidence that the
+recorded captures become usable with capture-defect randomisation, at the 11 % clean cost above.
