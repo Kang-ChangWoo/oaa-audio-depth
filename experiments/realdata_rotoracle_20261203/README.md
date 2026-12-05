@@ -70,3 +70,14 @@ rotated capture's 0/90/180/270 ring, recorded minutes apart. Horizon r at roll 0
 - OAA (both checkpoints) is not even reliable: physically identical configurations give horizon r 0.3-0.4, lower
   than some wrong rolls. Its real-data panoramas are dominated by session-to-session input differences.
 - So the failure decomposes: BatVision = rig-anchored prior; OAA = input-noise-driven. Neither is scene reading.
+
+## 2026-12-05 fix: one roll sign per capture protocol (Codex audit item 6)
+
+The first version chose the roll direction (+64 or -64 px) per pair, which lets a wrong-shift maximum pose as the
+"correct" roll and produced positive individual E scores inside negative cell means. The physical rotation direction
+is a protocol constant, so `rot_equiv.py` now fits ONE sign per results directory (majority over all pairs, models and
+modes; the per-pair sign is still recorded as `pairsign`) and reports E per rotation angle and the number of pairs with
+E > 0. On the 2026-11-04 capture (6 pairs, 45 deg) the sign vote is +123 / -117, i.e. there is no consistent rotation
+response to fit at all; with the single sign every (dataset, model, mode) cell has mean E between -0.03 and -1.02,
+and at most 2 of 6 pairs per cell have E > 0. The cycle-1 verdict (predictions do not roll with the rig) is unchanged
+and slightly stronger than first reported.
