@@ -88,3 +88,11 @@ Same manifest and scoring as the seed study (f relative to paper clean 0.2211 / 
   `REPORT_cycle16D_20261205.md`, `results/cycle16D/` (score jsons of the 3 D and 3 A seeds, the paper checkpoint and
   the prior on the same manifest, and the aggregate). The checker's D3 threshold in `../capture_acceptance_20261203/`
   is therefore model-dependent: with this fine-tune a room at about -20 dB (60 ms level) is inside the usable range.
+
+## Augmentation ordering (`AUG_CAPTURE_V2`, audit item 8), 2026-12-05
+
+V2 applies the tail gain before the excitation convolution and starts the floor after the smeared direct response.
+One 8-epoch seed (P 0.7, same recipe as A): clean 0.2285, sweep 0.5 ms 0.416, sweep 3 ms 0.931, floor -30 0.434,
+floor -20 0.849, tail +12 0.527 -- identical to the V1 seeds (0.2274 / 0.406 / 0.929 / 0.435 / 0.869 / 0.531) within
+the seed sd on every probe. The ordering does not matter for these probes; V1 stays the default and the two further
+V2 seeds were dropped from the queue in favour of the E2 runs (recorded as a deviation in the pre-registration).
