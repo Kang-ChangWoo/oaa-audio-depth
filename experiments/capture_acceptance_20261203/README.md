@@ -49,3 +49,9 @@ All three captures so far (2026-11-01 v2, 2026-11-03 v3, 2026-11-04 v4) fail A-D
 0.12-0.20 ms, near band -14.8 to -14.9 dB, first peak 0.12-0.13 m, decay 3-6 dB); check E needs at least two
 positions per room, which only the v4 capture has (specificity 0.00). The pseudo-capture from simulated IRs
 passes A-D (0.07 ms, -34 dB, 0.96 m, 13 dB).
+
+Model dependence of D3 (2026-12-05, cycle 16-D): the -26.2 dB line is the paper checkpoint's tolerance. The fine-tune with
+reverberation-gain randomisation (`../augcapture_ft_20261204/`, `AUG_TAIL_DB=0,12`, 3 seeds) keeps f 0.19 at +12 dB
+tail gain, i.e. its line is near -20 dB; `capture_check.py --d3-max -20` scores a capture against that model. Of the
+seven recorded rooms, the four with a 60 ms level of -28 to -29 dB (hall, sroom, stroom; croom at -25/-26) fall inside
+that range while the sweep (A/B) and floor (D2) failures remain.

@@ -80,7 +80,12 @@ def main():
                  f"{'pending' if do is None else f'{do:+.4f}'} | {'pending' if de is None else f'{de:+.4f}'} |")
     done_o = sum(1 for r in ours if r["mae"] is not None)
     done_e = sum(1 for r in eco if r["mae"] is not None)
-    L += ["", f"_status: Ours {done_o}/{len(ours)} cells evaluated, EchoDiffusion {done_e}/{len(eco)}._"]
+    L += ["", f"_status: Ours {done_o}/{len(ours)} cells evaluated, EchoDiffusion {done_e}/{len(eco)}._",
+          "", "_Selection note: every row is the checkpoint with the lowest validation MAE over the full 40-epoch schedule "
+          "(resumed runs m18/m20/m22 included, see `_selection` in compare.json). In both resumed runs the post-resume "
+          "checkpoint had a worse validation but a better test MAE (m18 0.2579 vs 0.2536, m20 0.2668 vs 0.2612), so "
+          "validation-based selection carries roughly +-0.005 m of noise on this split; differences between adjacent "
+          "channel counts below that are not resolved._"]
     os.makedirs("analysis", exist_ok=True)
     open("analysis/report_microphone_scaling.md", "w").write("\n".join(L) + "\n")
     print("\n".join(L[:14]))

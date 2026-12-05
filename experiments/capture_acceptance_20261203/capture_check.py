@@ -13,6 +13,9 @@ simulated training IRs meet, whether the recordings can carry resolvable, rotati
   D3. envelope at 9.5-10.5 m (~60 ms)           target <= -26.17   (Replica median -31.67, p90 -24.31; median +5.5 dB)
   D2/D3 use this checker's band estimator on 60 off3 Replica training IRs (left ear, seed 0, as in rt60_compare).
   D2 measures the total late envelope, including room decay; D3 keeps the +5.5 dB cycle-15 tolerance.
+  D3 is MODEL-DEPENDENT: -26.17 dB is the paper checkpoint's line. The AUG_TAIL_DB fine-tune (cycle 16-D, 3 seeds)
+  keeps f 0.19 at +12 dB tail gain, so for that model the line sits near the training median + 12 dB = -20 dB;
+  pass --d3-max to score a capture against another deployed model.
   E. if <scene>_<deg>rotated exists: directional tail/direct vectors must be *more* similar for the same position
      re-recorded than across positions (specificity >= 0.3); the current captures give 0.00 (pure rig signature)
   F. if a `geometry.json` with wall distances per azimuth exists, it is reported for the LEARNED model's horizon,
@@ -24,10 +27,11 @@ simulated training IRs meet, whether the recordings can carry resolvable, rotati
 """
 import os, sys, json, glob, argparse, itertools, numpy as np, soundfile as sf
 from scipy.signal import hilbert
-ap = argparse.ArgumentParser(); ap.add_argument("--capture", required=True); ap.add_argument("--mono-subdir", default="mono_audio"); A = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("--capture", required=True); ap.add_argument("--mono-subdir", default="mono_audio")
+ap.add_argument("--d3-max", type=float, default=None, help="override the D3 line (dB re direct) for a model with a different reverberation tolerance; default = paper checkpoint"); A = ap.parse_args()
 FS = 48000; C = 343.0
 D2_MAX_DB = -24.302281148  # Replica training p90
-D3_MAX_DB = -26.167698939  # Replica training median + 5.5 dB
+D3_MAX_DB = A.d3_max if A.d3_max is not None else -26.167698939  # Replica training median + 5.5 dB (paper ckpt); AUG_TAIL_DB fine-tune ~ -20
 def find_direct(x):
     a = np.abs(x); on = int(np.argmax(a > 0.5 * a.max())); return on + int(np.argmax(a[on:on + 48]))
 def env_db(x):

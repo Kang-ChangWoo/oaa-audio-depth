@@ -59,3 +59,5 @@ k = 4 reproduces exactly the released r8 input {0, 90, 180, 270}.
 | 22 -> 24 | pending | pending |
 
 _status: Ours 11/12 cells evaluated, EchoDiffusion 0/12._
+
+_Selection note: every row is the checkpoint with the lowest validation MAE over the full 40-epoch schedule (resumed runs m18/m20/m22 included, see `_selection` in compare.json). In both resumed runs the post-resume checkpoint had a worse validation but a better test MAE (m18 0.2579 vs 0.2536, m20 0.2668 vs 0.2612), so validation-based selection carries roughly +-0.005 m of noise on this split; differences between adjacent channel counts below that are not resolved._
