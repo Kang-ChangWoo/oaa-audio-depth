@@ -474,6 +474,7 @@ def main():
             spec = b["spec"][:, :a.nviews].to(device, non_blocking=True)
             gt = b["depth"].to(device); mask = b["mask"].to(device)
             vp_in, spec_in, ov_in, _dropped = vp, spec, None, None
+            _paired_spec_c = None
             _vp = a.vdrop_p * min(1.0, max(0.0, (ep - a.vdrop_start + 1) / max(1, a.vdrop_ramp)))
             if a.subset_aug and random.random() < _vp:          # observation-token masking (curriculum ramp)
                 # never zero every observation: k < nviews. For folding pair features
@@ -528,26 +529,36 @@ def main():
                     print(f"[skip] ep{ep} batch{i}: empty depth mask, micro-batch dropped", flush=True)
                 elif (a.paired_clean or a.consist_w > 0) and "spec_clean" in b:
                     # cycle 19, clean-anchored training. The clean view of the SAME item gets the same observation
-                    # dropout; its GT loss keeps the clean operating point, the consistency term pulls the augmented
-                    # prediction toward the model's own clean prediction (detached). Default recipe path untouched.
+                    # dropout. Memory: only ONE autograd graph at a time -- the consistency target is a no-grad clean
+                    # forward added to this loss; the clean GT loss gets its own forward+backward after the main
+                    # backward below (`_paired_spec_c`). Two graphs at once OOM a 24 GB card. Default path untouched.
                     assert a.pair_feat == "none" and not a.yaw_roll_aug, "paired-clean supports the default input path only"
                     spec_c = b["spec_clean"][:, :a.nviews].to(device, non_blocking=True)
                     if _dropped is not None:
                         spec_c = spec_c.clone(); spec_c[:, _dropped] = 0
-                    with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(os.environ.get("TRAIN_FP32", "") == "")):
-                        Dc = model(spec_c, view_poses=vp_in, obs_valid=ov_in)
-                    if torch.isfinite(Dc).all():
-                        if a.paired_clean:
-                            lc = depth_loss(Dc, gt, mask, a.depth_loss, wlat, a.aux_l2)
-                            if lc is not None: loss = loss + lc
-                        if a.consist_w > 0:
+                    if a.consist_w > 0:
+                        with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=(os.environ.get("TRAIN_FP32", "") == "")):
+                            Dc = model(spec_c, view_poses=vp_in, obs_valid=ov_in)
+                        if torch.isfinite(Dc).all():
                             m = mask.float()
-                            loss = loss + a.consist_w * ((D.float() - Dc.float().detach()).abs() * m).sum() / m.sum().clamp_min(1.0)
+                            loss = loss + a.consist_w * ((D.float() - Dc.float()).abs() * m).sum() / m.sum().clamp_min(1.0)
+                    if a.paired_clean:
+                        _paired_spec_c = spec_c
             if loss is not None:
                 # keep the step cadence either way, so --accum defines the effective batch and the
                 # LR schedule stays on its pre-registered horizon
                 (loss / accum).backward()                              # accumulate grads over `accum` micro-batches
                 run += float(loss.detach()); nb += 1
+                if _paired_spec_c is not None:                         # cycle 19: clean-view GT loss, own graph
+                    del D
+                    with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(os.environ.get("TRAIN_FP32", "") == "")):
+                        Dc2 = model(_paired_spec_c, view_poses=vp_in, obs_valid=ov_in)
+                    if torch.isfinite(Dc2).all():
+                        lc = depth_loss(Dc2, gt, mask, a.depth_loss, wlat, a.aux_l2)
+                        if lc is not None:
+                            (lc / accum).backward(); run += float(lc.detach())
+                    del Dc2
+                    _paired_spec_c = None
             if (i + 1) % accum == 0 or (i + 1) == nbatch:              # optimizer step per effective batch
                 gnorm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 # NaN guard (2026-10-17). clip_grad_norm_ scales EVERY gradient by
