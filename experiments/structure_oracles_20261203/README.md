@@ -6,7 +6,9 @@ per-image MAE (`gt_oracles.py`, no model involved):
 | oracle | n = 120 subset | full test (1200) |
 |---|---|---|
 | train-mean map (prior) | 0.772 | 0.789 |
-| + the image's true mean depth (room scale) | 0.774 | 0.773 |
+| + the image's true mean depth (room scale), original: plain masked GT mean vs unmasked prior mean | 0.774 | 0.773 |
+| + room scale, cos-weighted valid means matched (`scalar_cw`, 2026-12-05 audit fix) | | 0.727 |
+| + room scale through a train-fitted per-pixel affine prior (`scalar_lin`, 2026-12-05) | | 0.747 |
 | true per-elevation profile (rows) | 0.647 | 0.639 |
 | true per-azimuth profile (cols) | 0.607 | 0.615 |
 | OAA-CNN, clean input (subset) | 0.226 | 0.237 (compare.json) |
@@ -14,11 +16,15 @@ per-image MAE (`gt_oracles.py`, no model involved):
 | OAA-CNN, per-sample derangement of the 4 yaw pairs + random L/R swap (`chanshuffle2`) | 0.784 | |
 | BatVision, `chanshuffle` / `chanshuffle2` | 0.604 / 0.792 | |
 
-Reading: knowing the room scale alone buys nothing (scalar = prior), and even the true elevation or azimuth
+Reading (corrected 2026-12-05, Codex audit item 12): the original scalar oracle matched a masked plain mean to an
+unmasked prior mean, which hid the gain; with the valid cos-weighted means matched, knowing the room scale buys
+0.06 m (0.789 -> 0.727, 8 %), and a train-fitted scalar-conditioned prior 0.747. So "scalar = prior" is withdrawn:
+room scale alone is worth about 8 %, still far from the models' 0.24, and even the true elevation or azimuth
 profile leaves 0.61-0.65 m. The fixed-permutation control of cycle 2 (0.505) therefore retained real 2-D
 structure -- the fixed permutation `[5, 4, 2, 6, 7, 3, 1, 0]` keeps no pair intact, but a *fixed* relabelling
 still presents the same four binaural pairs, so the model can recover part of the layout up to a frame change.
-With the proper per-sample derangement both models fall to prior level (OAA 0.784, BatVision 0.792, f ~ 1.0):
+With the proper per-sample derangement both models fall to prior level (OAA 0.784, BatVision 0.792, f ~ 1.0; note that
+this is also above the 0.727 a room-scale-aware prior reaches, so the deranged models do not even retain room scale):
 **nothing of the simulation gain is channel-agnostic**. This corrects point 4 of `../simgap_oracle_20261203/README.md`
 (written from the weak fixed-permutation control): in simulation the models' entire gain rides on the
 channel-to-pose assignment, i.e. on directional geometry, which is exactly what the real captures fail to carry.
