@@ -117,3 +117,21 @@ BatVision on every capture-defect probe, including the extremes that the 8-epoch
 (sweep 3 ms f 1.90 -> 0.28, floor -20 dB 1.81 -> 0.88) -- but the clean half fails (+0.031 on the subset, +0.020 on the
 held-out set, against a 0.005 bar). So the robustness gain is architecture-general and the clean cost is model-specific
 (OAA 3 %, BatVision 12 % for the same 8-epoch recipe); "the augmentation is free" holds for neither model.
+
+## Full recipe from scratch (gate C), seed 0, 2026-12-05
+
+Paper r8 recipe (40 epochs, lr 5e-4, warm-up 8, batch 3 x 11) with AUG_CAPTURE V1 (P 0.7) from scratch, scored on
+`last.pth`:
+
+| | clean (subset) | clean (held-out 1080) | sweep 0.5 ms | sweep 3 ms | floor -30 | floor -20 | tail +12 |
+|---|---|---|---|---|---|---|---|
+| paper checkpoint (same recipe, no augmentation) | 0.2211 | 0.2380 | 0.972 (1.33) | 1.127 (1.60) | 0.758 (0.95) | 1.082 (1.52) | 0.688 (0.82) |
+| 40 ep from scratch + augmentation | 0.2452 | 0.2539 | 0.261 (0.03) | 0.294 (0.09) | 0.321 (0.14) | 0.544 (0.55) | 0.575 (0.61) |
+
+Gate C (held-out clean <= paper + 0.005 and sweep 0.5 ms f <= 0.4): the clean half fails by 0.016 (Kill branch: the
+augmentation stays a fine-tuning tool, the paper recipe is not replaced), while the robustness half is the strongest of
+the study -- the 3 ms sweep, the actual excitation of the real captures, is almost fully absorbed. Across the four
+operating points (8 ep P 0.7, 16 ep P 0.9, 40 ep from scratch) robustness and clean cost move together
+(sweep 3 ms f 1.25 -> 0.51 -> 0.09; subset clean cost +0.006 -> +0.015 -> +0.024): a continuous trade-off with no free
+region outside the lightest fine-tune. Removing that cost is the method question of cycle 19 (`--paired-clean`,
+`--consist-w`).
