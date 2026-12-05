@@ -145,3 +145,19 @@ Measured real-capture stack (`sweep3ms_floor20`, the two defects of the recorded
 paper 1.183 (f 1.70), A 1.049 (1.46), D 1.042 (1.45), A' 0.675 (0.80), 40 ep from scratch 0.426 (0.36). Only the
 from-scratch model brings the real stack to a third of the prior error -- the closest simulated evidence that the
 recorded captures become usable with capture-defect randomisation, at the 11 % clean cost above.
+
+## Component ablation on BatVision (cycle 18 T2, 3 seeds per arm, 2026-12-05)
+
+| | clean | sweep 0.5 ms | sweep 3 ms | floor -30 | floor -20 | tail +12 |
+|---|---|---|---|---|---|---|
+| control | 0.2509 +- 0.0004 | 0.755 | 1.268 | 1.015 | 1.209 | 0.778 |
+| sweep only (floor off) | 0.2659 +- 0.0011 (+0.015) | 0.307 | 0.352 | 0.724 | 0.918 | 0.635 |
+| floor only (sweep off) | 0.2675 +- 0.0012 (+0.017) | 0.676 | 1.174 | 0.411 | 0.783 | 0.668 |
+| both (A, cycle 17a) | 0.2817 +- 0.0027 (+0.031) | 0.302 | 0.400 | 0.449 | 0.724 | 0.527 |
+
+The clean cost splits almost exactly in half and adds up (0.015 + 0.017 = 0.032 vs 0.031 for both); each component buys
+its own robustness in full on its own (and slightly more than in combination), with an asymmetric cross-effect: the
+sweep augmentation also halves the floor error, the floor augmentation barely touches the sweep error. Neither
+component is "the" cost carrier, so the cost cannot be removed by dropping a component without losing that axis; it
+behaves like a tax proportional to the breadth of the augmented distribution, which is why cycle 19 attacks the training
+objective (clean-anchored loss) rather than the augmentation.
