@@ -1,0 +1,23 @@
+{
+  "left_rms": 0.005566659849137068,
+  "right_rms": 0.004853665828704834,
+  "left_peak": 0.4242037534713745,
+  "right_peak": 0.41476762294769287,
+  "rms_ratio_lr": 1.1468956818697322,
+  "peak_ratio_lr": 1.0227503782217058,
+  "left_gain_to_match_right": 0.8719155186573959,
+  "right_gain_to_match_left": 1.1468956818697322,
+  "balance_tolerance": 0.05,
+  "balanced": false,
+  "metadata": {
+    "created_at": "2026-10-23T19:31:17",
+    "audio_path": "/home/rvi/projects/SoundAct/audio_calibration_result/stereo_calibration.wav",
+    "duration_sec": 5.0,
+    "samplerate": 44100,
+    "channels": 2,
+    "dtype": "float32",
+    "input_device": 0,
+    "input_device_name": "UMC404HD 192k: USB Audio (hw:1,0)",
+    "requested_samplerate": null
+  }
+}

@@ -24,3 +24,10 @@ comparison_0820/
 /cw_realdata/results_main*/
 /cw_realdata/data_main*/
 .cx/
+# corner_new (2026-10-23 re-recording): extracted wavs are tracked, the zips and the per-model prediction dumps are not
+/cw_realdata/data/hear360_3dio_corner.zip
+/cw_realdata/data/hear360_3dio_sm_corner.zip
+/cw_realdata/results/corner_new/**/pred_*
+/cw_realdata/results/paper/corner_new/**/pred_*
+# regression artefacts of the audio_backbones_0820 compat patch
+/cw_realdata/results/audit/*regress*

@@ -1,0 +1,28 @@
+{
+  "left_rms": 0.00037051440530761116,
+  "right_rms": 0.00015622068857785542,
+  "left_peak": 0.0015172958374023438,
+  "right_peak": 0.0008339881896972656,
+  "rms_ratio_lr": 2.371585305552631,
+  "peak_ratio_lr": 1.8193035142595566,
+  "left_gain_to_match_right": 0.4216205095806314,
+  "right_gain_to_match_left": 2.371585305552631,
+  "balance_tolerance": 0.05,
+  "balanced": false,
+  "metadata": {
+    "created_at": "2026-10-23T19:58:37",
+    "audio_path": "/home/rvi/projects/SoundAct/hear360sm_135_315/stereo_calibration.wav",
+    "duration_sec": 5.0,
+    "samplerate": 44100,
+    "channels": 2,
+    "input_channels": 4,
+    "input_channel_indices": [
+      2,
+      3
+    ],
+    "dtype": "float32",
+    "input_device": 0,
+    "input_device_name": "UMC404HD 192k: USB Audio (hw:1,0)",
+    "requested_samplerate": null
+  }
+}
