@@ -145,7 +145,9 @@ def main():
     if ARGS.save_wav48:                                             # aligned waveforms for the eco env: extra/_wav48{,_hp,_tdr}.npy (pre pair-norm)
         ex = os.path.join(HERE, ARGS.out_dir, "extra"); os.makedirs(ex, exist_ok=True)
         c4k = apply_tdr({ch: to_training_window(load_mono(CH2MIC[ch]), 4000) for ch in order}, order)
-        nm = "_wav48%s.npy" % ("_tdr" if ARGS.match_tdr > 0 else "_hp" if ARGS.highpass > 0 else "")
+        # audit #15: the export carries --tag so tagged runs do not overwrite each other's wav48 files. Caveat kept as is:
+        # the TDR rescale here is estimated on the 4000-sample export crop, the model input on WINDOW samples.
+        nm = "_wav48%s%s.npy" % ("_tdr" if ARGS.match_tdr > 0 else "_hp" if ARGS.highpass > 0 else "", ARGS.tag)
         np.save(os.path.join(ex, nm), np.stack([c4k[ch] for ch in order]).astype(np.float32)); print("saved", os.path.join(ex, nm))
 
     # ---- model
