@@ -38,3 +38,29 @@ augmentation is a free addition to the recipe; it widens the acceptance band of 
 saved source (`../simgap_oracle_20261203/`, `sweep3ms_truedeconv`: f 0.06) or recording inside the reverberation
 range. A was still improving at epoch 8 (val slope -0.02 m/epoch), so a longer or stronger schedule is a plausible,
 not yet tested, extension.
+
+## Seed study (cycle 16, 2026-12-05): 3 x A vs 3 x B on the yaw-stratified subset, last.pth
+
+`aggregate_seeds.py` over `subset120_yawstrat.txt` (paper checkpoint clean 0.2211, prior 0.7873 on the same manifest):
+
+| | clean | sweep 0.5 ms | sweep 3 ms | floor -30 | floor -20 | tail +6 | tail +12 | eq3dio | ear-mean |
+|---|---|---|---|---|---|---|---|---|---|
+| paper ckpt | 0.2211 | 0.972 (f 1.33) | 1.127 (1.60) | 0.758 (0.95) | 1.082 (1.52) | 0.404 (0.32) | 0.688 (0.82) | 0.325 (0.18) | 0.454 (0.41) |
+| A = AUG_CAPTURE fine-tune, mean +- sd of 3 seeds | 0.2274 +- 0.0007 | 0.406 +- 0.010 (0.33) | 0.929 +- 0.010 (1.25) | 0.435 +- 0.002 (0.38) | 0.869 +- 0.009 (1.14) | 0.333 +- 0.003 (0.20) | 0.531 +- 0.005 (0.55) | 0.301 +- 0.002 (0.14) | 0.434 +- 0.003 (0.38) |
+| B = control fine-tune, 3 seeds | 0.2194 +- 0.0005 | 0.981 +- 0.006 (1.34) | 1.140 +- 0.002 (1.62) | 0.776 +- 0.001 (0.98) | 1.093 +- 0.004 (1.54) | 0.388 +- 0.001 (0.29) | 0.672 +- 0.001 (0.80) | 0.333 +- 0.001 (0.20) | 0.457 +- 0.003 (0.42) |
+| B - A (pooled seed sd) | -0.008 (0.001) | +0.575 (0.012) | +0.210 (0.010) | +0.341 (0.002) | +0.223 (0.010) | +0.055 (0.003) | +0.141 (0.005) | +0.031 (0.002) | +0.023 (0.004) |
+
+Held-out 1080 test samples (clean only): paper 0.2380; A 0.2375 / 0.2383 / 0.2377; B 0.2358 / 0.2361 / (s2 pending).
+
+Pre-registered gate for "AUG_CAPTURE belongs in the recipe": clean(A) <= clean(B) + 0.005 AND A < B on sweep 0.5 ms,
+floor -30, tail +6 with the mean difference above the seed sd. The robustness half is met by a wide margin on every
+probe (differences 30-180x the seed sd); the clean half is **not** met on the subset (+0.008, itself 9x the seed sd),
+while on the held-out 1080 the clean cost is +0.002 relative to the control and 0.000 relative to the paper checkpoint.
+Verdict: the robustness gain replicates, the "zero clean cost" sentence of the single-seed run above is withdrawn
+(the control fine-tune improves clean by 0.002-0.008 and the augmentation gives that back), and the gate as
+pre-registered is not passed. Whether the augmentation enters the training recipe is decided by the 40-epoch
+from-scratch run (gate C, clean judged on the held-out set), not by these fine-tunes.
+
+Two defects found and fixed on the way (both would have corrupted the comparison): the post-job scorer used
+`best.pth`, which after the validation-leak fix is the epoch-0 checkpoint for augmented runs (clean validation rises
+under augmentation training) -- scoring is now on `last.pth`; and the every-10 subset covered only two yaw phases.

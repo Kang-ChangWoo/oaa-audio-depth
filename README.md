@@ -20,6 +20,14 @@ depth/10 m. 15.35 M parameters for any number of observations.
 
 This code base is anonymised for review; names, paths and dates in comments refer to internal runs.
 
+Update 2026-12-05 (cycle 16): the capture-defect augmentation (`augcapture.py`) was replicated over 3 seeds against a
+matched control -- robustness to moderate capture defects is large and seed-stable (0.5 ms chirp f 1.34 -> 0.33,
+-30 dB floor 0.98 -> 0.38), but the clean cost is +0.008 on the stratified 120-sample subset (+0.002 on the held-out
+1080), so the pre-registered "free addition" gate is not passed; a 40-epoch from-scratch run decides recipe entry.
+Audit corrections of the same day: real-room RT60 figures withdrawn (noise-aware fit), capture-checker D2/D3 recalibrated,
+deconvolution template re-anchored, rotation oracle with one roll sign per protocol, GT scalar oracle corrected
+(room scale is worth 8 %). See `experiments/*/README.md`.
+
 ## Layout
 
 ```
