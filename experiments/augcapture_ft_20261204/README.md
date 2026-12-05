@@ -200,3 +200,21 @@ control on validation, 16 epochs +0.010, 40 epochs from scratch +0.015 against t
 OAA component test (seed 0, 8 ep, P 0.7): sweep-only clean 0.2230 (+0.004 vs control 0.2194), sweep 0.5 ms 0.385 (f 0.29),
 floor -30 0.649; floor-only clean 0.2236 (+0.004), sweep 0.5 ms 0.977, floor -30 0.433 (f 0.37); both together +0.008.
 The same 50/50 additive split as on BatVision; the band-based guess that the sweep would carry OAA's cost was wrong.
+
+## Clean-anchored training (cycle 19), BatVision 3 seeds per arm, 2026-12-06 -- WIN 2
+
+`--paired-clean` adds the GT loss on the same item's clean view (AUG_PAIRED=1 emits it), `--consist-w 1.0` adds a masked
+L1 between the augmented and the (detached) clean prediction. Same fine-tune recipe as A (8 ep, P 0.7, lr 4e-4).
+Full tables (test slice and validation manifest): `results/cycle19_bat/summary_table.md`.
+
+| arm | clean test (vs control) | clean val (vs control) | sweep 3 ms test / val | floor -30 test / val |
+|---|---|---|---|---|
+| control | 0.2509 | 0.2928 | 1.268 / 1.114 | 1.015 / 0.934 |
+| plain augmentation P 0.7 | 0.2817 (+0.031) | 0.3069 (+0.014) | 0.400 / 0.406 | 0.449 / 0.431 |
+| paired | 0.2653 (+0.014) | 0.2935 (+0.001) | 0.438 / 0.435 | 0.463 / 0.467 |
+| paired + consistency | 0.2645 (+0.014) | 0.2921 (-0.001) | 0.413 / 0.412 | 0.452 / 0.453 |
+
+Clean-anchoring removes the clean cost on validation and halves it on the test slice while keeping the robustness of the
+full-strength augmentation; at equal clean cost the P-scan (P 0.35) keeps far less extreme-defect robustness
+(sweep 3 ms 0.52), so this is a shift of the trade-off curve, not a point on it. OAA: seed 0 of the consistency arm
+reaches the same (val clean 0.2562 vs control 0.2567, f 0.39 / 0.39); paired-only gives robustness back on OAA.
