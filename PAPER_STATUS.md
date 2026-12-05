@@ -12,6 +12,7 @@ HQ 운영 원칙 v2(2026-12-05) §9의 여섯 항목. 사이클마다 갱신. �
 - **방법론 일반성**: 캡처 결함 증강의 강건성 이득은 OAA·BatVision 양쪽 3시드에서 재현(차이 30~180×sd). 
 - **진단 체계(부수 기여)**: 실측 녹음에 대한 GT-free 판정(회전 등변성·재검사 oracle), 결함 주입 oracle(f 척도), 캡처 수용 검사기(A–F), 모델 종속 D3 임계.
 
+- **트레이드오프 그림 완성(12/06, `analysis/figs/fig_tradeoff.png`, `experiments/augcapture_ft_20261204/tradeoff_table.md`)**: 두 아키텍처·전 작동점의 강건성 f vs clean 비용. 양쪽 강건성 조건(sweep0.5ms f≤0.5 & floor30 f≤0.7)을 만족하는 최소 비용: OAA +0.008(P 0.7), BatVision +0.003(P 0.1); sweep3ms f≤0.6: OAA +0.017(16 ep), BatVision +0.010(P 0.35).
 - **val 분할 확인(12/06)**: 등급 2의 D(잔향 +12 dB 0.667→0.328)는 val에서 clean 비용 +0.001; 8 ep fine-tune은 val에서 비용 ≈0, 16 ep +0.010, 40 ep +0.015 — test 슬라이스와 같은 순서, 더 작은 폭.
 - **실측 스택(3 ms 스윕 + −20 dB 바닥) sim 재현**: 논문 f 1.70 → fine-tune 1.46 → 16 ep 0.80 → **40 ep from scratch 0.36**. 실측 생존 증거에 가장 가까운 수치(단일 시드).
 
