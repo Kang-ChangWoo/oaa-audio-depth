@@ -196,3 +196,7 @@ aggregates).
 Same ordering as on the test slice with smaller clean gaps: the 8-epoch fine-tunes cost +0.001 (A, D) against the
 control on validation, 16 epochs +0.010, 40 epochs from scratch +0.015 against the paper checkpoint; the gate-D result
 (tail +12 dB 0.667 -> 0.328) holds on validation at no clean cost.
+
+OAA component test (seed 0, 8 ep, P 0.7): sweep-only clean 0.2230 (+0.004 vs control 0.2194), sweep 0.5 ms 0.385 (f 0.29),
+floor -30 0.649; floor-only clean 0.2236 (+0.004), sweep 0.5 ms 0.977, floor -30 0.433 (f 0.37); both together +0.008.
+The same 50/50 additive split as on BatVision; the band-based guess that the sweep would carry OAA's cost was wrong.
