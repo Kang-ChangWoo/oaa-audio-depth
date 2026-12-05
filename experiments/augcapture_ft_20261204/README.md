@@ -161,3 +161,22 @@ sweep augmentation also halves the floor error, the floor augmentation barely to
 component is "the" cost carrier, so the cost cannot be removed by dropping a component without losing that axis; it
 behaves like a tax proportional to the breadth of the augmented distribution, which is why cycle 19 attacks the training
 objective (clean-anchored loss) rather than the augmentation.
+
+## Augmentation-probability scan on BatVision (cycle 18 T1, 3 seeds per P, 2026-12-06) -- WIN 2
+
+| P | clean (vs control 0.2509) | sweep 0.5 ms | sweep 3 ms | floor -30 | floor -20 | tail +12 |
+|---|---|---|---|---|---|---|
+| 0 (control) | 0.2509 | 0.755 | 1.268 | 1.015 | 1.209 | 0.778 |
+| 0.1 | 0.2538 +- 0.0007 (+0.003) | 0.336 (f 0.15) | 0.773 | 0.544 (0.54) | 0.831 | 0.617 |
+| 0.2 | 0.2569 +- 0.0008 (+0.006) | 0.318 | 0.623 | 0.510 | 0.793 | 0.596 |
+| 0.35 | 0.2611 +- 0.0005 (+0.010) | 0.321 | 0.516 | 0.485 | 0.750 | 0.564 |
+| 0.5 | 0.2667 +- 0.0010 (+0.016) | 0.320 | 0.450 | 0.460 | 0.742 | 0.549 |
+| 0.7 (A) | 0.2817 +- 0.0027 (+0.031) | 0.302 | 0.400 | 0.449 | 0.724 | 0.527 |
+
+Pre-registered gate (clean <= control + 0.005, sweep 0.5 ms f <= 0.5, floor -30 f <= 0.7, 3 seeds): met at P 0.1 and
+only there (P 0.2 misses the clean bar by 0.001). On the validation manifest P 0.1 is at 0.290 against the paper
+checkpoint's 0.293 clean, with sweep 0.5 ms 0.66 -> 0.34 and floor -30 0.93 -> 0.54. The clean cost grows smoothly with
+P while the moderate-defect robustness saturates already at P 0.1-0.2; the extreme defects keep improving with P
+(sweep 3 ms 0.77 -> 0.40). So a near-free operating point exists for moderate defects, and the price is paid only for
+the extremes. Result files: `results/cycle18_bat/` (all P-scan, component and control seeds, BatVision baselines,
+aggregates).
