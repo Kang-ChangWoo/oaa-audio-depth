@@ -14,6 +14,10 @@ fine-tuned model can be tested for robustness to them. Applied to each binaural 
   selection see clean inputs (bug found 2026-12-05: cycle-9/16 val curves were measured on augmented inputs).
   AUG_TAIL_DB=<lo>,<hi>    uniform pair-shared gain in dB from sample 97 onward, before floor noise
                          unset leaves the waveform and random draws unchanged
+  AUG_CAPTURE_V2=1         ordering fix (Codex audit item 8, 2026-12-05): the tail gain is applied to the clean IR
+                         BEFORE the excitation convolution (so the sweep cannot be amplified by it), and the floor
+                         noise starts after the smeared direct response (sample 97 + sweep length) instead of at 97.
+                         Off (default) keeps V1 byte-identical, including the order of the random draws.
 """
 import os
 import numpy as np
@@ -25,6 +29,7 @@ _FLOOR = tuple(float(v) for v in os.environ.get("AUG_FLOOR_DB", "-45,-22").split
 _SWEEP = tuple(float(v) for v in os.environ.get("AUG_SWEEP_MS", "0,3").split(","))
 _SWEEP_P = float(os.environ.get("AUG_SWEEP_P", "0.5"))
 _TAIL = tuple(map(float, os.environ["AUG_TAIL_DB"].split(","))) if "AUG_TAIL_DB" in os.environ else None
+_V2 = os.environ.get("AUG_CAPTURE_V2", "0") == "1"
 _FS = 48000; _DIRECT_END = 97
 
 
@@ -47,19 +52,24 @@ def aug_wave(wav2):
     if torch.rand(1).item() > _P:
         return wav2
     w = wav2.clone()
+    if _V2 and _TAIL is not None:                                   # V2: tail gain on the clean IR, before the excitation
+        tail_db = _TAIL[0] + (_TAIL[1] - _TAIL[0]) * torch.rand(1).item()
+        w[:, _DIRECT_END:] *= 10 ** (tail_db / 20)
+    sweep_len = 0
     if torch.rand(1).item() < _SWEEP_P:
         ms = _SWEEP[0] + (_SWEEP[1] - _SWEEP[0]) * torch.rand(1).item()
         if ms > 0.05:
             from scipy.signal import fftconvolve
-            sw = _sweep(ms)
+            sw = _sweep(ms); sweep_len = len(sw)
             y = np.stack([fftconvolve(c, sw)[: w.shape[1]] for c in w.numpy()])
             w = torch.from_numpy(y.astype(np.float32))
     pk = w.abs().max().clamp_min(1e-8)
-    if _TAIL is not None:
+    if (not _V2) and _TAIL is not None:                             # V1 order: tail gain after the excitation (kept as is)
         tail_db = _TAIL[0] + (_TAIL[1] - _TAIL[0]) * torch.rand(1).item()
         w[:, _DIRECT_END:] *= 10 ** (tail_db / 20)
     lvl_db = _FLOOR[0] + (_FLOOR[1] - _FLOOR[0]) * torch.rand(1).item()
-    nz = torch.randn_like(w) * (10 ** (lvl_db / 20)) * pk; nz[:, :_DIRECT_END] = 0
+    onset = _DIRECT_END + (sweep_len if _V2 else 0)                 # V2: floor starts after the smeared direct response
+    nz = torch.randn_like(w) * (10 ** (lvl_db / 20)) * pk; nz[:, :onset] = 0
     w = w + nz
     w = w / w.abs().max().clamp_min(1e-8) * pk                     # keep the pair's original peak (training contract)
     return torch.nan_to_num(w, nan=0.0, posinf=0.0, neginf=0.0)

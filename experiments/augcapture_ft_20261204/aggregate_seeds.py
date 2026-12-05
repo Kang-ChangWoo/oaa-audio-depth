@@ -13,16 +13,17 @@ ap = argparse.ArgumentParser(); ap.add_argument("--score-root", required=True); 
 ap.add_argument("--A", nargs="+", required=True); ap.add_argument("--B", nargs="+", required=True)
 ap.add_argument("--conds", nargs="+", default=["clean", "sweep0.5ms", "sweep3ms", "floor30", "floor20", "tail6db", "tail12db", "eq3dio", "earmean"])
 ap.add_argument("--ckpt", default="last", help="last (fine-tunes, PREREG-16) | best; selects the <run>__<cond>[__last].json files")
+ap.add_argument("--paper-run", default="oaa_r8_fin", help="basename of the frozen reference checkpoint in --baseline (oaa_r8_fin | bat_r8_fin)")
 ap.add_argument("--json-out"); A = ap.parse_args()
 SUF = "" if A.ckpt == "best" else f"__{A.ckpt}"
 def load(path):
     with open(path) as fh: return json.load(fh)
-prior = load(os.path.join(A.baseline, "oaa_r8_fin__prior.json"))["MAE"]
-paper = {c: load(os.path.join(A.baseline, f"oaa_r8_fin__{c}.json")) for c in A.conds}
+prior = load(os.path.join(A.baseline, f"{A.paper_run}__prior.json"))["MAE"]
+paper = {c: load(os.path.join(A.baseline, f"{A.paper_run}__{c}.json")) for c in A.conds}
 subset = paper["clean"].get("subset"); clean_paper = paper["clean"]["MAE"]
 # every baseline file must come from the same manifest as the clean file (guards against a stray every-10 json in the dir)
 for c, j in paper.items(): assert j["n"] == paper["clean"]["n"] and j.get("subset") == subset, ("baseline", c, j["n"], j.get("subset"), subset)
-_pr = load(os.path.join(A.baseline, "oaa_r8_fin__prior.json")); assert _pr["n"] == paper["clean"]["n"] and _pr.get("subset") == subset, ("baseline prior", _pr["n"], _pr.get("subset"))
+_pr = load(os.path.join(A.baseline, f"{A.paper_run}__prior.json")); assert _pr["n"] == paper["clean"]["n"] and _pr.get("subset") == subset, ("baseline prior", _pr["n"], _pr.get("subset"))
 assert subset is not None, "baseline jsons were produced with --every, not --subset"
 def table(runs):
     out = {}
