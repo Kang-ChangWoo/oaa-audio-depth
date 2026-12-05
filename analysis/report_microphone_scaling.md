@@ -37,7 +37,7 @@ k = 4 reproduces exactly the released r8 input {0, 90, 180, 270}.
 | 12 | 0, 30, 90, 180, 210, 270 | 0.2730 | 0.2783 | pending |
 | 14 | 0, 30, 90, 120, 180, 210, 270 | 0.2710 | 0.2785 | pending |
 | 16 | 0, 30, 90, 120, 180, 210, 270, 300 | 0.2822 | 0.2942 | pending |
-| 18 | 0, 30, 60, 90, 120, 180, 210, 270, 300 | pending | 0.2666 | pending |
+| 18 | 0, 30, 60, 90, 120, 180, 210, 270, 300 | 0.2579 | 0.2666 | pending |
 | 20 | 0, 30, 60, 90, 120, 180, 210, 240, 270, 300 | 0.2668 | 0.2738 | pending |
 | 22 | 0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300 | pending | 0.2895 | pending |
 | 24 | 0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330 | 0.2772 | 0.3042 | pending |
@@ -53,9 +53,9 @@ k = 4 reproduces exactly the released r8 input {0, 90, 180, 270}.
 | 10 -> 12 | -0.0009 | pending |
 | 12 -> 14 | -0.0021 | pending |
 | 14 -> 16 | +0.0112 | pending |
-| 16 -> 18 | pending | pending |
-| 18 -> 20 | pending | pending |
+| 16 -> 18 | -0.0243 | pending |
+| 18 -> 20 | +0.0089 | pending |
 | 20 -> 22 | pending | pending |
 | 22 -> 24 | pending | pending |
 
-_status: Ours 10/12 cells evaluated, EchoDiffusion 0/12._
+_status: Ours 11/12 cells evaluated, EchoDiffusion 0/12._
