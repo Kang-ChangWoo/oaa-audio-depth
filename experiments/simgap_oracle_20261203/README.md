@@ -125,3 +125,14 @@ costs f 0.36 when applied at test only).
 waveform at capture time allows). OAA 0.260 m (f 0.06), BatVision 0.268 m (f 0.01) -- the un-deconvolved
 excitation defect is fully reversible when the source is known, and not reversible by self-deconvolution
 (`selfdeconv`, `srcmatch`) or by training on self-deconvolved input (`../excnorm_ft_20261204/`).
+
+## 2026-12-05: standardization target refit on all 12 training scenes (Codex audit item 7)
+
+`cw_realdata/_trainstats_data_0422_r8.npz` (the `std` target of cycle 4) was accumulated from the first 21 loader
+batches, i.e. 336 items of one scene. `trainstats_balanced.py` rebuilds the per-frequency mean/std from every 15th
+training item (320 items, 12 scenes; corr with the original: mu 0.998, sd 0.994, mean |log ratio| 0.09 / 0.03).
+`TRAINSTATS=<npz>` selects the file. Paper OAA on the yaw-stratified 120 subset (clean 0.2211, prior 0.7873):
+std with the original target 0.3291 (f 0.19), with the balanced target 0.3139 (f 0.16);
+`eq3dio_std` is identical to `std` in both cases (the per-frequency affine match removes a per-frequency gain by
+construction). The balanced target lowers the cost a little (f 0.19 -> 0.16) but the cycle-4 reading stands:
+per-frequency standardization to train statistics is not a remedy, it still costs f 0.16 on clean simulation.

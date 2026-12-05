@@ -49,7 +49,8 @@ _EQ3 = np.load(os.path.join(REPO, "cw_realdata", "aug_3dio_eq.npy")).astype(np.f
 def rand_eq(sample_id, db=6.0, k=5):
     g = np.random.default_rng(1000 + sample_id); c = g.uniform(-db, db, k)
     f = np.linspace(0, 1, 256); xp = np.linspace(0, 1, k); return (10 ** (np.interp(f, xp, c) / 20)).astype(np.float32)
-TS = np.load(os.path.join(REPO, "cw_realdata", "_trainstats_data_0422_r8.npz")); MU_T, SD_T = TS["mu"].astype(np.float32), TS["sd"].astype(np.float32)
+TS = np.load(os.path.join(REPO, os.environ.get("TRAINSTATS", "cw_realdata/_trainstats_data_0422_r8.npz")))   # audit #7: TRAINSTATS=<npz> selects the scene-balanced file
+MU_T, SD_T = TS["mu"].astype(np.float32), TS["sd"].astype(np.float32)
 def standardize(x):
     """x (B,C,256,512): per-sample, per-frequency affine match of (mean, std over channels x time) to the train stats."""
     mu = x.mean(dim=(1, 3), keepdim=True); sd = x.std(dim=(1, 3), keepdim=True) + 1e-6
@@ -212,7 +213,8 @@ def main():
                     wl = cos_lat(P.shape[-2], dev).view(1, 1, -1, 1) * b["mask"].to(dev); err = (P - b["depth"].to(dev) * md).abs()
                     PER += ((err * wl).flatten(1).sum(1) / wl.flatten(1).sum(1).clamp_min(1e-6)).tolist()
     out = acc.result(); out.update(run=A.run, cond=A.cond, n=len(idx), every=None if A.subset else A.every, subset=A.subset.name if A.subset else None, params_m=params, seconds=time.time() - t0)
-    os.makedirs(A.out, exist_ok=True); fp = os.path.join(A.out, f"{os.path.basename(A.run)}__{A.cond}" + ("" if A.ckpt == "best" else f"__{A.ckpt}") + ".json")
+    if A.cond == "std" or A.cond.endswith("_std"): out["trainstats"] = os.path.basename(os.environ.get("TRAINSTATS", "_trainstats_data_0422_r8.npz"))
+    os.makedirs(A.out, exist_ok=True); fp = os.path.join(A.out, f"{os.path.basename(A.run)}__{A.cond}" + ("" if A.ckpt == "best" else f"__{A.ckpt}") + (f"__{os.path.splitext(os.path.basename(os.environ['TRAINSTATS']))[0].split('_')[-1]}" if (A.cond == "std" or A.cond.endswith("_std")) and os.environ.get("TRAINSTATS") else "") + ".json")
     if A.save_per_image and A.cond != "prior": json.dump(dict(idx=idx, mae=PER), open(fp.replace(".json", "_perimage.json"), "w"))
     json.dump(out, open(fp, "w"), indent=1); print(f"{A.run} {A.cond:12s} n={len(idx)} MAE={out['MAE']:.4f} AbsRel={out['AbsRel']:.4f} near={out['near<3']:.3f} mid={out['mid3-6']:.3f} far={out['far>6']:.3f}  ({out['seconds']/60:.1f} min)")
 
