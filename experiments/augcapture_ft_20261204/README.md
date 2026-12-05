@@ -180,3 +180,19 @@ P while the moderate-defect robustness saturates already at P 0.1-0.2; the extre
 (sweep 3 ms 0.77 -> 0.40). So a near-free operating point exists for moderate defects, and the price is paid only for
 the extremes. Result files: `results/cycle18_bat/` (all P-scan, component and control seeds, BatVision baselines,
 aggregates).
+
+## Validation-split check (yaw-stratified 120 val samples, `--split val`, 2026-12-06)
+
+| | clean | sweep 0.5 ms | sweep 3 ms | floor -30 | floor -20 | tail +12 |
+|---|---|---|---|---|---|---|
+| paper checkpoint | 0.2543 | 0.946 | 1.048 | 0.748 | 1.044 | 0.685 |
+| control fine-tune (3) | 0.2567 | 0.950 | -- | 0.763 | -- | 0.667 |
+| A, 8 ep P 0.7 (3) | 0.2573 | 0.448 | -- | 0.448 | -- | -- |
+| D, A + tail gain (3) | 0.2578 | 0.420 | -- | 0.455 | -- | 0.328 |
+| A'', 8 ep P 0.9 | 0.2607 | 0.405 | 0.835 | 0.426 | 0.794 | 0.498 |
+| A', 16 ep P 0.9 | 0.2669 | 0.310 | 0.525 | 0.377 | 0.629 | 0.447 |
+| 40 ep from scratch | 0.2692 | 0.264 | 0.298 | 0.352 | 0.547 | 0.508 |
+
+Same ordering as on the test slice with smaller clean gaps: the 8-epoch fine-tunes cost +0.001 (A, D) against the
+control on validation, 16 epochs +0.010, 40 epochs from scratch +0.015 against the paper checkpoint; the gate-D result
+(tail +12 dB 0.667 -> 0.328) holds on validation at no clean cost.
