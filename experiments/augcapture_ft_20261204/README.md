@@ -50,7 +50,7 @@ not yet tested, extension.
 | B = control fine-tune, 3 seeds | 0.2194 +- 0.0005 | 0.981 +- 0.006 (1.34) | 1.140 +- 0.002 (1.62) | 0.776 +- 0.001 (0.98) | 1.093 +- 0.004 (1.54) | 0.388 +- 0.001 (0.29) | 0.672 +- 0.001 (0.80) | 0.333 +- 0.001 (0.20) | 0.457 +- 0.003 (0.42) |
 | B - A (pooled seed sd) | -0.008 (0.001) | +0.575 (0.012) | +0.210 (0.010) | +0.341 (0.002) | +0.223 (0.010) | +0.055 (0.003) | +0.141 (0.005) | +0.031 (0.002) | +0.023 (0.004) |
 
-Held-out 1080 test samples (clean only): paper 0.2380; A 0.2375 / 0.2383 / 0.2377; B 0.2358 / 0.2361 / (s2 pending).
+Held-out 1080 test samples (clean only): paper 0.2380; A 0.2375 / 0.2383 / 0.2377 (mean 0.2378); B 0.2358 / 0.2361 / 0.2366 (mean 0.2362): A - B = +0.0016, A - paper = -0.0002.
 
 Pre-registered gate for "AUG_CAPTURE belongs in the recipe": clean(A) <= clean(B) + 0.005 AND A < B on sweep 0.5 ms,
 floor -30, tail +6 with the mean difference above the seed sd. The robustness half is met by a wide margin on every
