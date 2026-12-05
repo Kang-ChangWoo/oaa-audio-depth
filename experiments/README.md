@@ -42,4 +42,13 @@
 | [rebuttal_Vibx_1_robustness](rebuttal_Vibx_1_robustness/README.md) | How sensitive are the final checkpoints to waveform noise and heading errors? | Replica perturbation sweeps recorded, with seed sensitivity for the four-channel case. | `run_robustness.py`, `run_robustness_eco.py` | Local `results/` |
 | [value_moments_20261017](value_moments_20261017/README.md) | Does adding value variance to the attention readout improve accuracy? | Implementation verified. Benchmark gain unverified in the README. | `probe.py`, `run_pair.py` | Caller-specified `<node-local results dir>` |
 
+Updates of 2026-12-05 (audit day, cycles 16-17):
+- `augcapture_ft_20261204`: cycle 16 seed study (3 x A vs 3 x B, yaw-stratified subset, `last.pth`, `aggregate_seeds.py`) -- robustness replicates, clean cost +0.008 subset / +0.002 held-out, pre-registered gate not passed, WIN: 1; cycle 17 (BatVision replication, `AUG_CAPTURE_V2` ordering) queued.
+- `simgap_oracle_20261203`: `--subset` with the yaw-stratified manifest `subset120_yawstrat.txt` (the every-10 subset covered two of four yaw phases), index-keyed RNG, `yawshuffle` / `earswap` controls, `trainstats_balanced.py` + `TRAINSTATS`.
+- `deconv_oracle_20261203`: template anchored at the sweep onset (`--selfcheck`); cycle-6/12 self-deconvolution numbers superseded.
+- `reverb_gap_20261204`: noise-aware RT60 fit; the real-room RT60 figures (1.6-2.1 s) are withdrawn, the 60 ms level gap (+10-18 dB) stands.
+- `capture_acceptance_20261203`: D2/D3 recalibrated on the checker's own estimator (-24.3 / -26.2 dB); the 2026-11-04 capture still fails A-E.
+- `realdata_rotoracle_20261203`: one roll sign per protocol (vote 123/117 = no consistent rotation response); cycle-1 verdict unchanged.
+- `structure_oracles_20261203`: scalar oracle corrected (room scale is worth 8 %, 0.789 -> 0.727); single-cue shuffle controls land above prior.
+
 See the [results index](../RESULTS_INDEX.md) for benchmark citations and real-data provenance.

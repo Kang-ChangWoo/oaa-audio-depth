@@ -20,6 +20,8 @@ Scripts depend only on `core/` and `model/` — never on each other.
 | `model/echodiffusion.py` + `echodiffusion_src/` | EchoDiffusion baseline (ECO; vendored third-party code, see NOTICE.md) |
 | `data_0422.py` / `data_mp3d.py` | datasets: `loader / wave_loader / spec_wave_loader`, `IN_CH`, `POSES`, `RotSet`; on-the-fly STFT |
 | `splits/mp3d/*_keys.json` | MP3D scene-disjoint split (72/9/9 scenes) |
+| `augcapture.py` | env-gated capture-defect augmentation applied to each binaural pair's waveform before the STFT (sweep excitation + non-decaying floor, optional tail gain); train items only; `AUG_CAPTURE_V2` = ordering fix |
+| `excnorm.py` | env-gated pair-wise direct-arrival normalisation (`EXC_NORM=1`); the cycle-12 Kill branch, kept for reproducibility |
 
 ## Entry points (repo root)
 
@@ -70,6 +72,11 @@ Scripts depend only on `core/` and `model/` — never on each other.
 `DATA_MODULE`, `REPLICA_ROOT`, `MP3D_ROOT`, `MP3D_KEYS` (default `splits/mp3d`), `R0422_SPLIT` (default `off3`),
 `EVAL_BS`, `REPLICA_SPEC_CACHE`, `MP3D_SPEC_CACHE`, `REPLICA_ROT30_ROOT`, `FORWARD_SEQ_ROOT`, `FORWARD_SEQ_OUT`,
 `VIZ_RGB_ROOT`, `HF_HOME` / `ECHODIFF_WEIGHTS` (ECO). A local, git-ignored `env.local.sh` can hold the machine's values.
+
+Augmentation / preprocessing switches (default off, byte-identical no-op): `AUG_CAPTURE`, `AUG_CAPTURE_P`, `AUG_FLOOR_DB`,
+`AUG_SWEEP_MS`, `AUG_SWEEP_P`, `AUG_TAIL_DB`, `AUG_CAPTURE_V2` (`augcapture.py`), `EXC_NORM` (`excnorm.py`). Both refuse to run
+together with `REPLICA_SPEC_CACHE` (cached spectrograms would bypass them). `TRAINSTATS` selects the per-frequency train
+statistics file for the `std` conditions of `experiments/simgap_oracle_20261203/simgap_oracle.py`.
 
 ## Checkpoint / run-dir contract
 

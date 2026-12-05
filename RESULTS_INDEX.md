@@ -14,6 +14,7 @@ Use the selected run keys for benchmark tables. Real-recording predictions and a
 | `cw_realdata/results_main/`, `results_main2/`, `results_main3/`, `results_main3_44res/`, `results_main4/` under `cw_realdata/` | Capture iterations, spectral and direct-arrival probes, and predictions used in the earlier rotation tests. | Local checkout, untracked |
 | `cw_realdata/results_main5/` | Paired predicted panoramas that feed the latest rotation and retest oracles. | Local checkout, untracked |
 | `cw_realdata/results_norm/` | Exploratory normalized-input prediction variants. | Local checkout, untracked |
+| `<node-local results dir>/augcapture_ft_*/score/<run>/*__last.json`, `score_heldout1080/`, `score/aggregate_cycle16.json` | Cycle-16 seed study scores (yaw-stratified 120 subset, `last.pth`) and the single held-out clean pass; the paper checkpoint and prior on the same manifests live in `<node-local results dir>/simgap_oracle_20261203/yawstrat/` (`yawstrat_bat/` for BatVision). | Node-local, untracked; numbers quoted in `experiments/augcapture_ft_20261204/README.md` |
 | `<node-local results dir>` for [real-data experiments](experiments/README.md) | Cycle reports, rotation and retest scores, capture checks, and simulation oracles behind the capture-bottleneck verdict. | Node-local storage, outside the checkout |
 
 **Comparison rule ([CLAUDE.md](CLAUDE.md), §5).** Keep non-selected seeds in `comparison/nonselected/` and superseded runs in `comparison/deprecated/` out of current tables.
