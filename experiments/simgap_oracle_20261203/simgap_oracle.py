@@ -19,6 +19,7 @@ Conditions (applied to each binaural pair's waveform before the training STFT, d
   sweep3ms_selfdeconv  apply the 3 ms chirp, then estimate and invert one source per binaural pair
   floor<N>     add white noise from sample 97 on at -N dB envelope re the pair's direct peak (non-decaying floor)
   sweep3ms_floor20   both (the measured real-capture stack)
+  yawshuffle / earswap  audit #10 controls: derange the 4 yaw pairs only (L/R kept) / swap L and R in every pair (yaws kept)
   <cond>_std / std   per-frequency (mean, std over channels x time) matched to the train-set statistics
                (cw_realdata/_trainstats_data_0422_r8.npz) after the manipulation -- the --spec-standardize remedy
   hp           200 Hz high-pass on clean sim            (cost of the recommended preprocessing)
@@ -130,13 +131,17 @@ class OracleSubset(torch.utils.data.Dataset):
         return sample
 
 
-def shuffle_order(sample_id):
+def shuffle_order(sample_id, yaw_only=False, ear_only=False):
+    """chanshuffle2: per-sample derangement of the 4 yaw pairs + random L/R swap per pair.
+    audit #10 controls: yawshuffle = derangement only (ear identity kept); earswap = L/R swapped in every pair (yaw kept)."""
     rng = torch.Generator().manual_seed(10_000 + sample_id)
+    if ear_only:
+        return torch.stack((2 * torch.arange(4) + 1, 2 * torch.arange(4)), dim=1).flatten()
     while True:
         yaw = torch.randperm(4, generator=rng)
         if (yaw != torch.arange(4)).all():
             break
-    swap = torch.randint(0, 2, (4,), generator=rng)
+    swap = torch.zeros(4, dtype=torch.long) if yaw_only else torch.randint(0, 2, (4,), generator=rng)
     return torch.stack((2 * yaw + swap, 2 * yaw + 1 - swap), dim=1).flatten()
 
 
@@ -164,7 +169,7 @@ def main():
     os.chdir(REPO)
     torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", "8")))
     torch.set_num_interop_threads(1)
-    intact = ("clean", "chanshuffle", "chanshuffle2", "prior", "std")
+    intact = ("clean", "chanshuffle", "chanshuffle2", "yawshuffle", "earswap", "prior", "std")
     named = intact + ("noise", "lp3k", "tdr1.4", "tdr9", "earmean", "combo", "combo_hp", "hp",
                       "combo2", "eq3dio", "eqrand6", "eq3dio_std", "eqrand6_std", "selfdeconv",
                       "srcmatch", "sweep3ms_selfdeconv")
@@ -205,6 +210,10 @@ def main():
                 if A.cond == "chanshuffle": x = x[:, perm]
                 if A.cond == "chanshuffle2":                                  # strong control: per-sample derangement of the 4 yaw pairs + random L/R swap
                     x = torch.stack([sample[shuffle_order(sample_id)] for sample, sample_id in zip(x, b["idx"].tolist())])
+                if A.cond == "yawshuffle":                                    # audit #10: yaw assignment destroyed, ear identity kept
+                    x = torch.stack([sample[shuffle_order(sample_id, yaw_only=True)] for sample, sample_id in zip(x, b["idx"].tolist())])
+                if A.cond == "earswap":                                       # audit #10: ear identity swapped in every pair, yaw kept
+                    x = torch.stack([sample[shuffle_order(sample_id, ear_only=True)] for sample, sample_id in zip(x, b["idx"].tolist())])
                 if A.cond == "std" or A.cond.endswith("_std"): x = standardize(x)
                 P = (model(x, view_poses=poses) if poses is not None else model(x)).float() * md
                 acc.update(P, b["depth"].to(dev) * md, b["mask"].to(dev))

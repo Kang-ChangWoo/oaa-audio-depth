@@ -28,3 +28,22 @@ this is also above the 0.727 a room-scale-aware prior reaches, so the deranged m
 **nothing of the simulation gain is channel-agnostic**. This corrects point 4 of `../simgap_oracle_20261203/README.md`
 (written from the weak fixed-permutation control): in simulation the models' entire gain rides on the
 channel-to-pose assignment, i.e. on directional geometry, which is exactly what the real captures fail to carry.
+
+## 2026-12-05: yaw-only and ear-only shuffle controls (Codex audit item 10)
+
+`chanshuffle2` destroys the yaw assignment and the ear identity at once. Scored separately on the yaw-stratified
+120 subset (`simgap_oracle.py --cond yawshuffle | earswap | chanshuffle2`; prior 0.787 on this manifest, room-scale
+prior 0.727 on the full test):
+
+| input | OAA-CNN | BatVision |
+|---|---|---|
+| clean | 0.221 | 0.251 |
+| `yawshuffle`: 4 yaw pairs deranged, L/R kept | 0.917 | 0.933 |
+| `earswap`: L and R swapped in every pair, yaws kept (= mirrored scene) | 0.992 | 1.016 |
+| `chanshuffle2`: both | 0.734 | 0.782 |
+
+Both single-cue controls land *above* the prior (0.79) by 0.13-0.23 m, i.e. the models produce a confident, wrong
+layout (a mirrored room for `earswap`, a mis-rotated one for `yawshuffle`) rather than falling back to the mean, so
+each cue is used on its own; only when both are broken does the output degrade to about prior level (0.73-0.78,
+near the room-scale-aware prior). Dependence on directional geometry is therefore established through either cue
+alone, which the joint control could not show.
