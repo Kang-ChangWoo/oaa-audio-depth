@@ -218,3 +218,9 @@ Clean-anchoring removes the clean cost on validation and halves it on the test s
 full-strength augmentation; at equal clean cost the P-scan (P 0.35) keeps far less extreme-defect robustness
 (sweep 3 ms 0.52), so this is a shift of the trade-off curve, not a point on it. OAA: seed 0 of the consistency arm
 reaches the same (val clean 0.2562 vs control 0.2567, f 0.39 / 0.39); paired-only gives robustness back on OAA.
+
+OAA low-P transfer (cycle 18 T1-OAA, 3 seeds per P, 2026-12-06): P 0.1 clean 0.2201 (+0.0007 vs control), sweep 0.5 ms
+0.652 (f 0.76), floor -30 0.553 (f 0.59); P 0.2 clean 0.2208 (+0.0014), sweep 0.5 ms 0.597 (f 0.66), floor -30 0.519
+(f 0.53). The clean cost vanishes but the sweep criterion (f <= 0.5) is missed at both P, so the near-free low-P region
+is BatVision-specific: OAA recovers floor robustness cheaply and sweep robustness only with full-strength exposure
+(P 0.7, f 0.33). OAA's route to a cost-free operating point is the clean-anchored objective (cycle 19).
