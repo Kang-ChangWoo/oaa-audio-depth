@@ -239,6 +239,18 @@ equal or slightly worse on the probes. Clean-anchoring therefore pays off where 
 anchoring on both architectures. Whether anchoring helps at the costly extreme-defect operating points (16 ep P 0.9, val cost
 +0.010) is the next test (cycle 22, one OAA seed).
 
+Held-out 1080 clean (all 3 test scenes, `results/cycle19_oaa/heldout1080/`): the small OAA cost that survives on the full test set is
+removed by anchoring, within seed noise.
+
+| arm | held-out 1080 clean MAE (3 seeds) | vs control |
+|---|---|---|
+| control | 0.2362 ± 0.0004 | +0.0000 |
+| plain P 0.7 | 0.2378 ± 0.0004 | +0.0016 |
+| paired | 0.2360 ± 0.0004 | -0.0002 |
+| paired + consistency | 0.2368 ± 0.0007 | +0.0006 |
+| paper checkpoint | 0.2380 | +0.0018 |
+
+
 OAA low-P transfer (cycle 18 T1-OAA, 3 seeds per P, 2026-12-06): P 0.1 clean 0.2201 (+0.0007 vs control), sweep 0.5 ms
 0.652 (f 0.76), floor -30 0.553 (f 0.59); P 0.2 clean 0.2208 (+0.0014), sweep 0.5 ms 0.597 (f 0.66), floor -30 0.519
 (f 0.53). The clean cost vanishes but the sweep criterion (f <= 0.5) is missed at both P, so the near-free low-P region
