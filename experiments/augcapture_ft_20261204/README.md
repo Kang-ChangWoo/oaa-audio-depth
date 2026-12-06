@@ -176,9 +176,9 @@ objective (clean-anchored loss) rather than the augmentation.
 Pre-registered gate (clean <= control + 0.005, sweep 0.5 ms f <= 0.5, floor -30 f <= 0.7, 3 seeds): met at P 0.1 and
 only there (P 0.2 misses the clean bar by 0.001). On the validation manifest P 0.1 is at 0.290 against the paper
 checkpoint's 0.293 clean, with sweep 0.5 ms 0.66 -> 0.34 and floor -30 0.93 -> 0.54. The clean cost grows smoothly with
-P while the moderate-defect robustness saturates already at P 0.1-0.2; the extreme defects keep improving with P
-(sweep 3 ms 0.77 -> 0.40). So a near-free operating point exists for moderate defects, and the price is paid only for
-the extremes. Result files: `results/cycle18_bat/` (all P-scan, component and control seeds, BatVision baselines,
+P while the sweep 0.5 ms robustness saturates already at P 0.1-0.2 (0.336 -> 0.302); floor -30 (0.544 -> 0.449) and the
+extreme defects (sweep 3 ms 0.77 -> 0.40) keep improving with P. So a near-free operating point exists for the sweep
+axis and for most of the floor gain, and the rest of the floor gain and the extremes are paid for. Result files: `results/cycle18_bat/` (all P-scan, component and control seeds, BatVision baselines,
 aggregates).
 
 ## Validation-split check (yaw-stratified 120 val samples, `--split val`, 2026-12-06)
@@ -214,9 +214,12 @@ Full tables (test slice and validation manifest): `results/cycle19_bat/summary_t
 | paired | 0.2653 (+0.014) | 0.2935 (+0.001) | 0.438 / 0.435 | 0.463 / 0.467 |
 | paired + consistency | 0.2645 (+0.014) | 0.2921 (-0.001) | 0.413 / 0.412 | 0.452 / 0.453 |
 
-Clean-anchoring removes the clean cost on validation and halves it on the test slice while keeping the robustness of the
-full-strength augmentation; at equal clean cost the P-scan (P 0.35) keeps far less extreme-defect robustness
-(sweep 3 ms 0.52), so this is a shift of the trade-off curve, not a point on it. OAA: seed 0 of the consistency arm
+Clean-anchoring removes the clean cost on validation and halves it on the test slice while keeping most of the robustness
+of the full-strength augmentation (slightly worse than plain P 0.7 on the floor and tail probes: floor -30 0.452-0.463
+vs 0.449 test, 0.453-0.467 vs 0.431 val; tail +12 0.557-0.569 vs 0.527; sweep 3 ms 0.413-0.438 vs 0.400; all far below
+the control). Against the P-scan at about the same clean cost it keeps much more extreme-defect robustness than P 0.35
+(sweep 3 ms 0.41-0.44 vs 0.52, floor -30 0.45-0.46 vs 0.49), while P 0.5 (cost +0.016) is slightly better on tail +12 and
+eq3dio; so the curve shifts on the sweep and floor axes, not uniformly on every probe. OAA: seed 0 of the consistency arm
 reaches the same (val clean 0.2562 vs control 0.2567, f 0.39 / 0.39); paired-only gives robustness back on OAA.
 
 OAA low-P transfer (cycle 18 T1-OAA, 3 seeds per P, 2026-12-06): P 0.1 clean 0.2201 (+0.0007 vs control), sweep 0.5 ms
