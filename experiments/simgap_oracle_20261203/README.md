@@ -136,3 +136,14 @@ std with the original target 0.3291 (f 0.19), with the balanced target 0.3139 (f
 `eq3dio_std` is identical to `std` in both cases (the per-frequency affine match removes a per-frequency gain by
 construction). The balanced target lowers the cost a little (f 0.19 -> 0.16) but the cycle-4 reading stands:
 per-frequency standardization to train statistics is not a remedy, it still costs f 0.16 on clean simulation.
+
+## `<cond>_selfstd` (cycle 21, 2026-12-06): test-set self-standardisation as a training-free baseline
+
+`<cond>_selfstd` standardises the perturbed spectrograms to the manifest's OWN per-frequency mean/std (pre-pass over the
+manifest, then the `std` affine match); `clean_selfstd` does the same on clean inputs. Motivation: an independent
+device-transfer check with a linear echo reader found that per-device input standardisation alone matched the
+capture-defect augmentation. On the stratified test slice it recovers nothing for either CNN -- OAA floor -30 dB
+0.758 -> 0.755, floor -20 dB 1.082 -> 1.084, tail +12 dB 0.688 -> 0.725, sweep 0.5 ms 0.972 -> 1.001, eq3dio 0.325 -> 0.428,
+and clean 0.221 -> 0.307; BatVision clean 0.251 -> 0.317, floor -30 1.010 -> 1.010, sweep 0.5 ms 0.740 -> 0.795. The models
+use the absolute spectrogram level and spectral shape, which the affine match removes, so this baseline does not
+substitute for the augmentation on the simulated defect axes; for real-device claims it still has to be reported.

@@ -178,7 +178,10 @@ def main():
                       "combo2", "eq3dio", "eqrand6", "eq3dio_std", "eqrand6_std", "selfdeconv",
                       "srcmatch", "sweep3ms_selfdeconv")
     pattern = r"(sweep\d+(?:\.\d+)?ms(?:_truedeconv)?(?:_?floor\d+)?|floor\d+|tail\d+db|lp\d+k)"
-    if A.cond not in named and not re.fullmatch(pattern, A.cond):
+    # cycle 21: <cond>_selfstd = standardise the PERTURBED spectrograms to the manifest's OWN per-frequency statistics
+    # (label-free, training-free "test-device standardisation" baseline); clean_selfstd = the same on clean inputs.
+    selfstd = A.cond.endswith("_selfstd"); base_cond = A.cond[:-len("_selfstd")] if selfstd else A.cond
+    if base_cond not in named and not re.fullmatch(pattern, base_cond):
         ap.error(f"unknown condition: {A.cond}")
     dev = torch.device(A.device)
     ds = D.loader(A.split, A.bs, False, 0, "r8").dataset
@@ -186,8 +189,17 @@ def main():
         idx = read_subset(A.subset, len(ds)) if A.subset else list(range(0, len(ds), A.every))
     except (OSError, ValueError) as exc:
         ap.error(f"invalid subset {A.subset}: {exc}")
-    sub = torch.utils.data.Subset(ds, idx) if A.cond in intact else OracleSubset(ds, idx, A.cond)
+    sub = torch.utils.data.Subset(ds, idx) if base_cond in intact else OracleSubset(ds, idx, base_cond)
     ld = torch.utils.data.DataLoader(sub, batch_size=A.bs, shuffle=False, num_workers=0)
+    if selfstd:                                                      # pre-pass: manifest's own per-frequency mean/std
+        global MU_T, SD_T
+        n = 0; s1 = torch.zeros(256, dtype=torch.float64); s2 = torch.zeros(256, dtype=torch.float64)
+        for b in ld:
+            v = b["spec"][:, :8].double().permute(2, 0, 1, 3).reshape(256, -1)   # (freq, B*C*T)
+            s1 += v.sum(1); s2 += (v ** 2).sum(1); n += v.shape[1]
+        mu = s1 / n; sd = (s2 / n - mu ** 2).clamp_min(1e-12).sqrt()
+        MU_T, SD_T = mu.float().numpy(), sd.float().numpy()
+        print(f"[selfstd] manifest stats from {n} (freq-row) samples: mu mean {mu.mean():.4f} sd mean {sd.mean():.4f}")
     acc = MetricAccumulator(dev); t0 = time.time()
     if A.cond == "prior":
         tr = D.loader("train", 1, False, 0, "r8").dataset
@@ -219,7 +231,7 @@ def main():
                     x = torch.stack([sample[shuffle_order(sample_id, yaw_only=True)] for sample, sample_id in zip(x, b["idx"].tolist())])
                 if A.cond == "earswap":                                       # audit #10: ear identity swapped in every pair, yaw kept
                     x = torch.stack([sample[shuffle_order(sample_id, ear_only=True)] for sample, sample_id in zip(x, b["idx"].tolist())])
-                if A.cond == "std" or A.cond.endswith("_std"): x = standardize(x)
+                if A.cond == "std" or A.cond.endswith("_std") or selfstd: x = standardize(x)
                 P = (model(x, view_poses=poses) if poses is not None else model(x)).float() * md
                 acc.update(P, b["depth"].to(dev) * md, b["mask"].to(dev))
                 if A.save_per_image:
