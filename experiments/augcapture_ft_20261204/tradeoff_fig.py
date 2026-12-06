@@ -37,7 +37,7 @@ RUNS = {
         "+tail": (OAA, "oaa_r8_augtail_ft", 3),
         "8ep P 0.9": (OAA, "oaa_r8_augcap8p9_ft", 1),
         "16ep P 0.9": (OAA, "oaa_r8_augcap16_ft", 3),
-        "40ep scratch": (SCRATCH, "oaa_r8_augcap40", 1),
+        "40ep scratch": (SCRATCH, "oaa_r8_augcap40", 3),
         "P 0.1": (OAA, "oaa_r8_augcap_p01_ft", 3),
         "P 0.2": (OAA, "oaa_r8_augcap_p02_ft", 3),
         "Paired": (OAA, "oaa_r8_augcap_paired_ft", 3),
