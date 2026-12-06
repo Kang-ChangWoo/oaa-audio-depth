@@ -14,6 +14,7 @@ ap.add_argument("--A", nargs="+", required=True); ap.add_argument("--B", nargs="
 ap.add_argument("--conds", nargs="+", default=["clean", "sweep0.5ms", "sweep3ms", "floor30", "floor20", "tail6db", "tail12db", "eq3dio", "earmean"])
 ap.add_argument("--ckpt", default="last", help="last (fine-tunes, PREREG-16) | best; selects the <run>__<cond>[__last].json files")
 ap.add_argument("--paper-run", default="oaa_r8_fin", help="basename of the frozen reference checkpoint in --baseline (oaa_r8_fin | bat_r8_fin)")
+ap.add_argument("--val", action="store_true", help="read the runs' validation-manifest scores from <score_root>/<run>/val/ (baseline dir must hold the val-manifest paper/prior jsons)")
 ap.add_argument("--json-out"); A = ap.parse_args()
 SUF = "" if A.ckpt == "best" else f"__{A.ckpt}"
 def load(path):
@@ -30,7 +31,7 @@ def table(runs):
     for r in runs:
         row = {}
         for c in A.conds:
-            fp = os.path.join(A.score_root, r, f"{r}__{c}{SUF}.json")
+            fp = os.path.join(A.score_root, r, "val" if A.val else "", f"{r}__{c}{SUF}.json")
             if not os.path.isfile(fp): row[c] = np.nan; continue
             j = load(fp); assert j["n"] == paper["clean"]["n"] and j.get("subset") == subset, (fp, j["n"], j.get("subset"), subset)
             row[c] = j["MAE"]
