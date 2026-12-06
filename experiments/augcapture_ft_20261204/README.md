@@ -206,7 +206,7 @@ The same 50/50 additive split as on BatVision; the band-based guess that the swe
 sweep 3 ms 0.549 +- 0.040 (f 0.58), floor -20 0.626 (f 0.74). The extreme-defect point of the curve is reproducible in clean
 cost and floor, with the largest seed spread of any operating point on the 3 ms sweep.
 
-40-epoch from-scratch point, 3 seeds (2026-12-07, `cycle19_oaa/heldout1080/`): test clean 0.2501 +- 0.0080 (seeds 0.2452 / 0.2458 /
+40-epoch from-scratch point, 3 seeds (2026-12-07, `tradeoff_40ep/`): test clean 0.2501 +- 0.0080 (seeds 0.2452 / 0.2458 /
 0.2593; +0.031 vs the paper checkpoint), sweep 3 ms 0.298 (f 0.14), floor -30 0.338 (f 0.21), floor -20 0.552 (f 0.59); validation
 clean 0.2692 +- 0.0008 (+0.015 vs paper 0.2543), sweep 3 ms 0.313 (f 0.12), floor -20 0.559 (f 0.60). The test-slice spread comes
 from seed 2 alone; on the validation manifest the three seeds agree to 0.001. Caveat on the cost: the comparison point is the
