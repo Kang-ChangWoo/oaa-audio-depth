@@ -139,6 +139,8 @@ per-frequency standardization to train statistics is not a remedy, it still cost
 
 ## `<cond>_selfstd` (cycle 21, 2026-12-06): test-set self-standardisation as a training-free baseline
 
+Result files (scrubbed `simgap_oracle.py` outputs, both checkpoints, all probes): `results/cycle21_selfstd/`.
+
 `<cond>_selfstd` standardises the perturbed spectrograms to the manifest's OWN per-frequency mean/std (pre-pass over the
 manifest, then the `std` affine match); `clean_selfstd` does the same on clean inputs. Motivation: an independent
 device-transfer check with a linear echo reader found that per-device input standardisation alone matched the
