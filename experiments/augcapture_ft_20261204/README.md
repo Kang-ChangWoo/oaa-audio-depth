@@ -219,8 +219,25 @@ of the full-strength augmentation (slightly worse than plain P 0.7 on the floor 
 vs 0.449 test, 0.453-0.467 vs 0.431 val; tail +12 0.557-0.569 vs 0.527; sweep 3 ms 0.413-0.438 vs 0.400; all far below
 the control). Against the P-scan at about the same clean cost it keeps much more extreme-defect robustness than P 0.35
 (sweep 3 ms 0.41-0.44 vs 0.52, floor -30 0.45-0.46 vs 0.49), while P 0.5 (cost +0.016) is slightly better on tail +12 and
-eq3dio; so the curve shifts on the sweep and floor axes, not uniformly on every probe. OAA: seed 0 of the consistency arm
-reaches the same (val clean 0.2562 vs control 0.2567, f 0.39 / 0.39); paired-only gives robustness back on OAA.
+eq3dio; so the curve shifts on the sweep and floor axes, not uniformly on every probe.
+
+OAA, 3 seeds per arm (2026-12-06, `results/cycle19_oaa/`, aggregates `aggregate_c19oaa_<arm>_<split>.json`):
+
+| arm | clean test (vs control 0.2194) | clean val (vs control 0.2567) | sweep 0.5 ms f test / val | floor -30 f test / val |
+|---|---|---|---|---|
+| plain augmentation P 0.7 | 0.2274 (+0.008) | 0.2573 (+0.0006) | 0.33 / 0.38 | 0.38 / 0.38 |
+| paired | 0.2229 (+0.0035) | 0.2577 (+0.0010) | 0.41 / 0.47 | 0.41 / 0.41 |
+| paired + consistency | 0.2250 (+0.0056) | 0.2567 (+0.0000) | 0.36 / 0.40 | 0.38 / 0.39 |
+
+Neither OAA arm meets the pre-registered gate (val clean <= control + 0.005, sweep 0.5 ms f <= 0.40, floor -30 f <= 0.45):
+paired gives sweep robustness back (val f 0.47); paired + consistency sits on every bar without clearing it (val sweep f
+0.402, test clean +0.0056). The reason is that OAA has almost no clean cost to remove once it is measured away from the
+120-sample test slice: plain P 0.7 costs +0.0006 on the validation manifest and +0.0017 on the held-out 1080 test samples
+(control 0.2362 vs 0.2378), i.e. within one to two seed sd, so the three OAA arms coincide on clean and the anchored arms are
+equal or slightly worse on the probes. Clean-anchoring therefore pays off where the cost is large (BatVision, +0.014 on val
+-> 0) and is a no-op on OAA at 8 epochs; the extreme-defect probes (sweep 3 ms f 1.2-1.3, floor -20 f 1.2) are unchanged by
+anchoring on both architectures. Whether anchoring helps at the costly extreme-defect operating points (16 ep P 0.9, val cost
++0.010) is the next test (cycle 22, one OAA seed).
 
 OAA low-P transfer (cycle 18 T1-OAA, 3 seeds per P, 2026-12-06): P 0.1 clean 0.2201 (+0.0007 vs control), sweep 0.5 ms
 0.652 (f 0.76), floor -30 0.553 (f 0.59); P 0.2 clean 0.2208 (+0.0014), sweep 0.5 ms 0.597 (f 0.66), floor -30 0.519
