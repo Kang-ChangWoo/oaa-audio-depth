@@ -38,6 +38,10 @@ RUNS = {
         "8ep P 0.9": (OAA, "oaa_r8_augcap8p9_ft", 1),
         "16ep P 0.9": (OAA, "oaa_r8_augcap16_ft", 1),
         "40ep scratch": (SCRATCH, "oaa_r8_augcap40", 1),
+        "P 0.1": (OAA, "oaa_r8_augcap_p01_ft", 3),
+        "P 0.2": (OAA, "oaa_r8_augcap_p02_ft", 3),
+        "Paired": (OAA, "oaa_r8_augcap_paired_ft", 3),
+        "Paired+cons": (OAA, "oaa_r8_augcap_pairedcons_ft", 3),
     },
     "BatVision": {
         "Control": (BAT, "bat_r8_augcap_ctrl_ft", 3),
@@ -48,6 +52,8 @@ RUNS = {
         "P 0.7": (BAT, "bat_r8_augcap_ft", 3),
         "Sweep-only": (BAT, "bat_r8_augcap_sweeponly_ft", 3),
         "Floor-only": (BAT, "bat_r8_augcap_flooronly_ft", 3),
+        "Paired": (BAT, "bat_r8_augcap_paired_ft", 3),
+        "Paired+cons": (BAT, "bat_r8_augcap_pairedcons_ft", 3),
     },
 }
 BASE = {
