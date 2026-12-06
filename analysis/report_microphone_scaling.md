@@ -39,7 +39,7 @@ k = 4 reproduces exactly the released r8 input {0, 90, 180, 270}.
 | 16 | 0, 30, 90, 120, 180, 210, 270, 300 | 0.2822 | 0.2942 | pending |
 | 18 | 0, 30, 60, 90, 120, 180, 210, 270, 300 | 0.2579 | 0.2666 | pending |
 | 20 | 0, 30, 60, 90, 120, 180, 210, 240, 270, 300 | 0.2668 | 0.2738 | pending |
-| 22 | 0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300 | pending | 0.2895 | pending |
+| 22 | 0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300 | 0.2657 | 0.2895 | pending |
 | 24 | 0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330 | 0.2772 | 0.3042 | pending |
 
 ## Marginal gain per +2 microphones
@@ -55,9 +55,9 @@ k = 4 reproduces exactly the released r8 input {0, 90, 180, 270}.
 | 14 -> 16 | +0.0112 | pending |
 | 16 -> 18 | -0.0243 | pending |
 | 18 -> 20 | +0.0089 | pending |
-| 20 -> 22 | pending | pending |
-| 22 -> 24 | pending | pending |
+| 20 -> 22 | -0.0010 | pending |
+| 22 -> 24 | +0.0115 | pending |
 
-_status: Ours 11/12 cells evaluated, EchoDiffusion 0/12._
+_status: Ours 12/12 cells evaluated, EchoDiffusion 0/12._
 
 _Selection note: every row is the checkpoint with the lowest validation MAE over the full 40-epoch schedule (resumed runs m18/m20/m22 included, see `_selection` in compare.json). In both resumed runs the post-resume checkpoint had a worse validation but a better test MAE (m18 0.2579 vs 0.2536, m20 0.2668 vs 0.2612), so validation-based selection carries roughly +-0.005 m of noise on this split; differences between adjacent channel counts below that are not resolved._
