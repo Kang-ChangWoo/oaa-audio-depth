@@ -1101,8 +1101,12 @@ class OAAv2Depth(nn.Module):
                  pose_reinject=False, geo_ray_gain=False, value_moments=False,
                  tof_value_code=False, tof_tau_inject=False, cross_reread=False,
                  geo_key_coupling=False, enc_time_stride1=False, unshared_enc=False,
-                 fine_geo_fuse=False, range_bins=0, drop_path=0.0):
+                 fine_geo_fuse=False, range_bins=0, drop_path=0.0, inst_norm=False):
         super().__init__()
+        # inst_norm (cycle 23, 2026-12-06): per-observation, per-frequency standardisation of log1p(magnitude)
+        # over time (DCASE device-mismatch 'frequency-wise instance normalisation' baseline). No parameters,
+        # identical state_dict keys; False reproduces the reference exactly.
+        self.inst_norm = bool(inst_norm)
         assert ffn_swiglu in SWIGLU_MODES, f"ffn_swiglu {ffn_swiglu} not in {SWIGLU_MODES}"
         if value_moments and pose_reinject:
             raise ValueError("--value-moments and --pose-reinject change different parts of the "
@@ -1398,6 +1402,9 @@ class OAAv2Depth(nn.Module):
         when given, invalid observations are removed from the inter-observation keys, the ray-cross
         keys/values and the fine-skip mean. obs_valid=None reproduces the reference model exactly.
         Returns depth in [0,1] (multiply by max_depth for metres)."""
+        if self.inst_norm:
+            spec = torch.log1p(spec)
+            spec = (spec - spec.mean(-1, keepdim=True)) / spec.std(-1, keepdim=True).clamp_min(1e-3)   # zeroed (vdrop) observations stay 0
         B = spec.size(0); dev = spec.device; dir6 = self.dir6_buf.to(dev); dir3 = dir6[:, :3]
         if obs_valid is not None:
             assert obs_valid.shape == (B, self.nv), f"obs_valid must be ({B},{self.nv}), got {tuple(obs_valid.shape)}"

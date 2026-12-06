@@ -83,7 +83,8 @@ def make_parser():
     p.add_argument("--data-mode", default="")   # loader channel mode override (default derived from nviews)
     p.add_argument("--accum", type=int, default=1)   # grad-accumulation steps: effective batch = batch-size*accum
     p.add_argument("--paired-clean", action="store_true")   # cycle 19: GT loss on the clean view too (needs AUG_PAIRED=1 in the data module)
-    p.add_argument("--consist-w", type=float, default=0.0)  # cycle 19: w * masked L1(pred(aug), pred(clean).detach()); 0 = off
+    p.add_argument("--consist-w", type=float, default=0.0)
+    p.add_argument("--inst-norm", action="store_true")  # cycle 23: per-observation per-frequency standardisation of log1p|STFT| over time (train+eval, stored in args)  # cycle 19: w * masked L1(pred(aug), pred(clean).detach()); 0 = off
     p.add_argument("--lr", type=float, default=5e-4)
     p.add_argument("--wd", type=float, default=1e-4)
     # observation-token masking (used for nviews > 4)
@@ -325,7 +326,7 @@ def main():
                        cross_reread=a.cross_reread,
                        geo_key_coupling=a.geo_key_coupling,
                        enc_time_stride1=a.enc_time_stride1,
-                       unshared_enc=a.unshared_enc, fine_geo_fuse=a.fine_geo_fuse, range_bins=a.range_bins, drop_path=a.drop_path,
+                       unshared_enc=a.unshared_enc, fine_geo_fuse=a.fine_geo_fuse, range_bins=a.range_bins, drop_path=a.drop_path, inst_norm=a.inst_norm,
                        in_ch=pairfeat.in_ch(a.pair_feat, a.nviews)).to(device)
     # env-gated encoder chunking (ENC_CHUNK=<n>, default off). On the A6000s the shared encoder's
     # batched conv overflows (finite inputs -> ~1e37) once its effective batch B*nviews exceeds ~16

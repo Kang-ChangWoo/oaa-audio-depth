@@ -82,6 +82,8 @@ def build(args, DM):
                    # weight-sharing ablation (2026-11-06); absent in every earlier checkpoint and the
                    # default is the weight-shared reference encoder, so old args rebuild unchanged
                    unshared_enc=args.get("unshared_enc", False) or False,
+                   # input instance-normalisation baseline (cycle 23, 2026-12-06); absent in every earlier checkpoint
+                   inst_norm=args.get("inst_norm", False) or False,
                    # attention/fusion variants; absent in every pre-2026-10-13 checkpoint, and the
                    # defaults below are exactly the reference model, so old args rebuild unchanged
                    qk_norm=args.get("qk_norm", False) or False, ray_gate=args.get("ray_gate", False) or False,
