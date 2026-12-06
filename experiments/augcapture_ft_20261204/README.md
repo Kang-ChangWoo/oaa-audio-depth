@@ -213,6 +213,9 @@ from seed 2 alone; on the validation manifest the three seeds agree to 0.001. Ca
 single, seed-selected paper checkpoint (its from-scratch recipe has no other seeds; `comparison/nonselected/oaa_r8_fe_s*` use a
 different recipe), so two matched no-augmentation from-scratch seeds are queued (`ctrl40_s1/s2`) and the 40-epoch cost will be
 re-stated as mean(aug) - mean(control seeds) once they land.
+Held-out 1080 clean (all 3 test scenes, `tradeoff_40ep/heldout1080/`): 0.2610 +- 0.0077 over the 3 seeds (paper checkpoint 0.2380,
+seeds 0.2539 / 0.2600 / 0.2693), i.e. +0.023 against the single paper checkpoint; the pre-registered gate C bar (paper + 0.013)
+stays missed on every seed.
 
 ## Clean-anchored training (cycle 19), BatVision 3 seeds per arm, 2026-12-06 -- WIN 2
 
