@@ -201,6 +201,11 @@ OAA component test (seed 0, 8 ep, P 0.7): sweep-only clean 0.2230 (+0.004 vs con
 floor -30 0.649; floor-only clean 0.2236 (+0.004), sweep 0.5 ms 0.977, floor -30 0.433 (f 0.37); both together +0.008.
 The same 50/50 additive split as on BatVision; the band-based guess that the sweep would carry OAA's cost was wrong.
 
+16-epoch P 0.9 point, 3 seeds (2026-12-06, `tradeoff_16ep/`): test clean 0.2364 +- 0.0009 (+0.017 vs control), sweep 3 ms
+0.556 (f 0.59; seeds 0.517 / 0.550 / 0.601), floor -20 0.610 (f 0.69); validation clean 0.2674 (+0.011 vs control 0.2567),
+sweep 3 ms 0.549 +- 0.040 (f 0.58), floor -20 0.626 (f 0.74). The extreme-defect point of the curve is reproducible in clean
+cost and floor, with the largest seed spread of any operating point on the 3 ms sweep.
+
 ## Clean-anchored training (cycle 19), BatVision 3 seeds per arm, 2026-12-06 -- WIN 2
 
 `--paired-clean` adds the GT loss on the same item's clean view (AUG_PAIRED=1 emits it), `--consist-w 1.0` adds a masked
