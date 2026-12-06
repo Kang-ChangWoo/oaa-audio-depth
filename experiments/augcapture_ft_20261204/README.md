@@ -217,6 +217,22 @@ Held-out 1080 clean (all 3 test scenes, `tradeoff_40ep/heldout1080/`): 0.2610 +-
 seeds 0.2539 / 0.2600 / 0.2693), i.e. +0.023 against the single paper checkpoint; the pre-registered gate C bar (paper + 0.013)
 stays missed on every seed.
 
+## Clean-anchoring at the costly operating point (cycle 22), OAA 16 ep P 0.9, seed 0, 2026-12-07 -- Kill
+
+`--paired-clean --consist-w 1.0` on the 16-epoch P 0.9 recipe (`results/cycle22_anchored16/`), against the three unanchored
+16-epoch seeds and the fine-tune control (val clean 0.2567):
+
+| | clean val (cost) | sweep 3 ms val (f) | floor -20 val (f) | clean test (cost) | sweep 3 ms test (f) |
+|---|---|---|---|---|---|
+| 16 ep P 0.9, 3 seeds | 0.2674 (+0.0107) | 0.549 +- 0.040 (0.58) | 0.626 (0.74) | 0.2364 (+0.017) | 0.556 (0.59) |
+| + clean-anchored, seed 0 | 0.2646 (+0.0079) | 0.600 (0.69) | 0.616 (0.72) | 0.2301 (+0.011) | 0.610 (0.69) |
+
+Pre-registered Go needed val clean <= 0.2617 and sweep 3 ms f <= 0.6: both missed; the clean value sits on the Kill bar
+(>= 0.2642, i.e. the cost shrank by only 26 %) and the 3 ms sweep robustness moved back by 1.3 sd of the unanchored seeds.
+Reading: the clean cost of the extreme-defect operating point is a representation shift that scales with exposure (epochs x P)
+and is not the dilution of clean supervision that anchoring fixes at 8 epochs on BatVision. Clean-anchoring therefore stays a
+small-cost-regime tool (BatVision, 8 ep); the extreme-defect points are reported as a trade-off curve with their cost.
+
 ## Clean-anchored training (cycle 19), BatVision 3 seeds per arm, 2026-12-06 -- WIN 2
 
 `--paired-clean` adds the GT loss on the same item's clean view (AUG_PAIRED=1 emits it), `--consist-w 1.0` adds a masked
