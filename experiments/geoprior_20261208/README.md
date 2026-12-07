@@ -58,7 +58,9 @@ Seeds ≤ 2 throughout (directive). Stage-1 compute logged separately as the pri
 
 ## Closest prior (to verify before any claim)
 
-Beyond Image-to-Depth (already a baseline in `comparison/beyond_*`: transfers VISION-trained
+**V2E-CCL (CVPR 2026 Findings)** — RGB/material teacher distillation + cross-modal
+contrastive, echo-only inference: makes "visual knowledge, echo inference" non-novel; our prior
+must come from UNPAIRED geometry data alone. Beyond Image-to-Depth (already a baseline in `comparison/beyond_*`: transfers VISION-trained
 knowledge into audio depth — closest work; our prior uses no RGB, only depth statistics),
 cross-modal distillation, latent-space alignment, BatVision, EchoDiffusion. If Beyond-I2D's
 mechanism subsumes "depth-only prior", the contribution must be the separation analysis +
