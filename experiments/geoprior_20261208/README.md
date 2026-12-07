@@ -99,3 +99,8 @@ Implementation reuses existing machinery, no large new network:
 ~5.8k steps, same schedule shape). Equal-epoch at 0.1 pairs was a design error: 580 total steps
 leaves every arm near initialisation (a1 on n12 showed exactly the sigmoid-init signature,
 val 1.65 m / AbsRel 1.9 at nominal ep15 = 225 steps). Selection stays val-based (best.pth).
+
+**Prereg amendment 2 (2026-12-08, before any arm finished):** `--warmup-ep 80` (= 10× the
+reference oaa_r8_fin warmup 8; the first launch used 4×10 by mistake) and `--val-every 10`
+(40 val checks per run = the reference's 40; at pair-frac 0.1 the 1200-sample val pass costs more
+than the 480-sample train pass). Total optimizer steps and selection rule unchanged.

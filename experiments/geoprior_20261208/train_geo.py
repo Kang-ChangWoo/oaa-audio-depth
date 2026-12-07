@@ -225,6 +225,8 @@ def make_parser():
                    help="freeze up_stages/head (arm 2); requires --geo-dec-init")
     p.add_argument("--shuffled-echo", action="store_true",
                    help="control arm: per-batch roll(1) of the spec tensor breaks the echo<->depth pairing")
+    p.add_argument("--val-every", type=int, default=1,
+                   help="validate (+ best/last save) every N epochs and on the last epoch; 1 = reference")
     p.add_argument("--pair-frac", type=float, default=1.0,
                    help="fraction of the train split used (fixed permutation seed 12345, shared by every arm)")
     return p
@@ -620,7 +622,10 @@ def main():
                     for q, w in zip(ema.buffers(), raw_model.buffers()):
                         q.copy_(w)
         run /= max(nb, 1)
-        if is_main:
+        _do_val = ((ep + 1) % max(1, a.val_every) == 0) or (ep + 1 == a.epochs)
+        if is_main and not _do_val:
+            print(f"[ep {ep:02d}] {time.time()-t0:5.1f}s loss={run:.4f} (no val)", flush=True)
+        if is_main and _do_val:
             if a.dump_attn_stats and not a.no_cross:
                 ema.ray_mic.collect_stats = True        # sampled during val only; cannot touch training
             _vm = quick_val(ema, va, device, a.max_depth, wlat, a.nviews, vp, pf)
