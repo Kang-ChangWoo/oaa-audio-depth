@@ -8,7 +8,11 @@ if [ -d /root/local1/changwoo/replica_0422_lite/apartment_0/audio_wav ]; then
 else
   export REPLICA_ROOT=/root/storage/replica_0422
 fi
-[ -d "$REPLICA_ROOT/office_3/erp_depth" ] || { echo "REPLICA_ROOT broken: $REPLICA_ROOT"; exit 1; }
+# off3 needs all 18 scenes (train = 12 remainder, val/test = 3+3); a partial copy trains a
+# different split silently, so require one scene from each group: train room_2, val apartment_1, test office_4
+for _sc in room_2 apartment_1 office_4 office_3; do
+  [ -d "$REPLICA_ROOT/$_sc/erp_depth" ] || { echo "REPLICA_ROOT incomplete (missing $_sc): $REPLICA_ROOT"; exit 1; }
+done
 export DATA_MODULE=data_0422
 export OMP_NUM_THREADS=4
 # A6000 shared-encoder overflow guard at B*nviews>16 (bit-equivalent split+cat; see train_oaa.py ENC_CHUNK note)
