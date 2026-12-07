@@ -72,3 +72,24 @@ low-pair efficiency, not the idea of a prior per se.
   (cards 0–3 reassigned by 창우; 4·5 finish mgrep m18_s1/m20_s2 in ~1–2 days) — Phase A queued
   to start on the first freed card: stage-1 AE (~1–2 h), then A1..A4 at pair-frac 0.1
   (~2–3 h each, ~12–14 GPU-h total incl. stage 1).
+
+## D method design (V2, written 2026-12-08 before Phase A results)
+
+**Bottleneck = physically interpretable range support.** The acoustic side outputs, per coarse ray
+direction r (16×32 grid), a distribution over K log-spaced range bins: q_θ(d | r, e, p).
+Implementation reuses existing machinery, no large new network:
+
+- Evidence extraction: ViewEncoder + InterMicAttn unchanged; RayMicAttn's per-ray readout gets a
+  K-way linear head (the `range_bins` path of OAAv2Depth already defines log-spaced centers and
+  expectation decoding) → q as (B, K, 16, 32).
+- Geometry-constrained inference: a small evidence-to-latent conv maps q → (B, 256, 16, 32),
+  decoded by the **frozen stage-1 geometry decoder**. D differs from C exactly in the bottleneck:
+  C maps an unconstrained 256-dim latent, D forces all acoustic information through the
+  K-bin range support per direction (interpretable, low-dim).
+- Supervision: end-to-end depth loss only (reflection path length ≠ surface depth, so q is NOT
+  supervised with GT depth bins; it stays an uncertain observation). Diagnostics, not losses:
+  entropy of q vs per-ray error, and decisive-experiment-2 swaps.
+- Justification bar (prereg): D is only claimed if it (i) matches or beats B/C on the main
+  comparison AND (ii) passes the echo-swap/silence sensitivity tests AND (iii) q's uncertainty
+  correlates with error (otherwise the interpretable bottleneck bought nothing and D is reported
+  as a negative design result).
