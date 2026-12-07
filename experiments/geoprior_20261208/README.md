@@ -1,0 +1,72 @@
+# geoprior_20261208 — Vision/Geometry Prior feasibility (HQ directive 2026-12-08 §3)
+
+**Hypothesis (one):** learning spatial geometry structure and identifying that structure from
+acoustic observations are separable; a separately-learned geometry prior (decoder) improves the
+efficiency and generalisation of acoustic-to-depth learning. **No RGB or depth input at inference.**
+
+Session: n1-hera2 (HEAR360 Vision/Geometry Prior). Separate from the CDR line.
+
+## Design
+
+- **Stage 1** (`stage1_depth_ae.py`): depth autoencoder on the data_0422 **train-split depth maps
+  only** (scene-disjoint off3; no extra data). The decoder is byte-compatible with OAAv2Depth's
+  `up_stages`+`head` (built from the reference model). Writes `geo_dec.pth`.
+- **Stage 2** (`train_geo.py` = `train_oaa.py` + `train_geo.diff`): the reference r8 recipe with
+  - `--geo-dec-init <geo_dec.pth>`: decoder initialised from stage 1 (the acoustic fine-skip path
+    stays scratch in every arm — it is encoder-side),
+  - `--geo-dec-freeze`: arm 2,
+  - `--shuffled-echo`: per-batch `roll(1)` of the spec tensor (breaks echo↔depth pairing, keeps
+    marginal audio statistics),
+  - `--pair-frac F`: fixed train subset (permutation seed 12345, **shared by every arm and seed**).
+- Eval: unchanged `eval.py` (architecture and checkpoint contract untouched), Replica off3 test.
+
+## Arms (identical acoustic input recipe, scene-disjoint eval)
+
+| arm | decoder | pairing |
+|---|---|---|
+| A1 | scratch (reference) | true |
+| A2 | stage-1 init, frozen | true |
+| A3 | stage-1 init, fine-tuned | true |
+| A4 | stage-1 init, fine-tuned | **shuffled** (control) |
+
+A4 carries the same decoder treatment as A3, so A3−A4 isolates the acoustic-specific part of any
+gain; "average geometry generation" shows up in A4 too. A secondary free diagnostic: zero-spec
+inference of the trained A2/A3 checkpoints (audio-free floor), scored by a standalone script,
+not by retraining.
+
+## Pre-registration (2026-12-08; revised same day to 창우's HQ_QUEUE criteria BEFORE any run)
+
+Arm mapping to the HQ_QUEUE comparison: A1 = "A 기존", A3 = "B decoder pretraining + full FT",
+A2 = "C frozen decoder", A4 = control. "D Ours" (Acoustic Evidence-Guided Geometry Prior,
+q(d|r,e,p) + constrained reconstruction) is designed after Phase A establishes the B/C reference.
+
+**Phase A (decisive experiment 1, low-pair): `--pair-frac 0.1` (480 pairs), seed 0 first
+(2 seeds max), 40 ep, Replica off3 (unseen scenes by construction).**
+Selection on val only; test touched once for the final table. Criteria (창우 2026-12-08):
+
+- **GO**: best prior arm (A2 or A3) beats the strongest baseline (A1) by ≥ 5% relative MAE at the
+  10% budget with the paired per-image CI lower bound > 0, **and** A4 (shuffled echo) does not
+  retain that accuracy (echo-swap sensitivity).
+- **KILL**: no difference vs plain decoder pretraining at this scale is NOT itself a kill of the
+  research question — it kills the "B/C suffice" shortcut; the D method is still built if evidence
+  supports acoustic identification. The hypothesis-level KILL: accuracy retained under shuffled
+  echo / audio-free (the model never reads the acoustics).
+- Decisive experiment 2 (after Phase A, on the best checkpoint): correct echo / other echo from
+  the same room / silence / perturbed mic pose; improvement vs channel count 2/4/8.
+
+Seeds ≤ 2 throughout (directive). Stage-1 compute logged separately as the prior's cost.
+
+## Closest prior (to verify before any claim)
+
+Beyond Image-to-Depth (already a baseline in `comparison/beyond_*`: transfers VISION-trained
+knowledge into audio depth — closest work; our prior uses no RGB, only depth statistics),
+cross-modal distillation, latent-space alignment, BatVision, EchoDiffusion. If Beyond-I2D's
+mechanism subsumes "depth-only prior", the contribution must be the separation analysis +
+low-pair efficiency, not the idea of a prior per se.
+
+## Status
+
+- 2026-12-08: package written (stage1, train_geo + diff, this prereg). **No GPU free on n4**
+  (cards 0–3 reassigned by 창우; 4·5 finish mgrep m18_s1/m20_s2 in ~1–2 days) — Phase A queued
+  to start on the first freed card: stage-1 AE (~1–2 h), then A1..A4 at pair-frac 0.1
+  (~2–3 h each, ~12–14 GPU-h total incl. stage 1).

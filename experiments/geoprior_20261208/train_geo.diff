@@ -1,0 +1,76 @@
+--- train_oaa.py	2026-12-06 12:42:42.666237536 +0000
++++ experiments/geoprior_20261208/train_geo.py	2026-12-07 15:17:44.197078888 +0000
+@@ -15,6 +15,8 @@
+ See configs/ for the exact per-run settings behind every reported number.
+ """
+ import os, json, math, time, argparse, copy, random, shutil
++import sys
++sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+ import torch.distributed as dist
+ import numpy as np
+ import torch
+@@ -216,6 +218,15 @@
+     p.add_argument("--seed", type=int, default=0)
+     p.add_argument("--max-depth", type=float, default=10.0)
+     p.add_argument("--out-dir", default="out")
++    # geometry-prior feasibility (experiments/geoprior_20261208, HQ directive 2026-12-08 section 3)
++    p.add_argument("--geo-dec-init", default="",
++                   help="geo_dec.pth from stage1_depth_ae.py: load up_stages/head from the depth autoencoder")
++    p.add_argument("--geo-dec-freeze", action="store_true",
++                   help="freeze up_stages/head (arm 2); requires --geo-dec-init")
++    p.add_argument("--shuffled-echo", action="store_true",
++                   help="control arm: per-batch roll(1) of the spec tensor breaks the echo<->depth pairing")
++    p.add_argument("--pair-frac", type=float, default=1.0,
++                   help="fraction of the train split used (fixed permutation seed 12345, shared by every arm)")
+     return p
+ 
+ 
+@@ -284,7 +295,17 @@
+         if a.deterministic:      # seeded sampler permutation + seeded workers; OFF passes nothing extra
+             _g = torch.Generator(); _g.manual_seed(a.seed)
+             _ld_kw = dict(worker_init_fn=_seed_worker, generator=_g)
+-        tr = _ld("train", a.batch_size, True, a.num_workers, dmode, **_ld_kw)
++        if a.pair_frac < 1.0:
++            # deterministic subset, identical for every arm/seed: permutation drawn from a FIXED
++            # generator (12345), independent of --seed, so arms compare on the same pairs
++            from torch.utils.data import DataLoader as _DL, Subset as _Sub
++            _set = _DM.RotSet("train", dmode)
++            _g12 = torch.Generator(); _g12.manual_seed(12345)
++            _idx = torch.randperm(len(_set), generator=_g12)[: max(1, int(a.pair_frac * len(_set)))].tolist()
++            tr = _DL(_Sub(_set, _idx), batch_size=a.batch_size, shuffle=True,
++                     num_workers=a.num_workers, drop_last=True, pin_memory=True, **_ld_kw)
++        else:
++            tr = _ld("train", a.batch_size, True, a.num_workers, dmode, **_ld_kw)
+     # val batch follows the train micro-batch (capped at 32): with full_res_enc at 6/8ch a bs-32
+     # val forward spikes 6-8 GB above the training footprint and OOMs the epoch-0 validation.
+     va = _ld("val", min(32, max(a.batch_size, 4)), False, a.num_workers, dmode)
+@@ -328,6 +349,20 @@
+                        enc_time_stride1=a.enc_time_stride1,
+                        unshared_enc=a.unshared_enc, fine_geo_fuse=a.fine_geo_fuse, range_bins=a.range_bins, drop_path=a.drop_path, inst_norm=a.inst_norm,
+                        in_ch=pairfeat.in_ch(a.pair_feat, a.nviews)).to(device)
++    if a.geo_dec_init:                      # stage-1 geometry prior -> decoder weights
++        _gd = torch.load(a.geo_dec_init, map_location="cpu", weights_only=False)
++        _missing, _unexpected = model.load_state_dict(_gd["dec_state"], strict=False)
++        assert not _unexpected, f"geo-dec-init keys not in the model: {_unexpected[:4]}"
++        _nload = len(_gd["dec_state"])
++        print(f"[geo] decoder init from {a.geo_dec_init}: {_nload} tensors "
++              f"(ae_val {_gd.get('ae_val_mae_m'):.4f}m)", flush=True)
++    if a.geo_dec_freeze:
++        assert a.geo_dec_init, "--geo-dec-freeze without --geo-dec-init freezes random weights"
++        _nfroze = 0
++        for _n, _q in model.named_parameters():
++            if _n.startswith(("up_stages.", "head.")):
++                _q.requires_grad_(False); _nfroze += 1
++        print(f"[geo] decoder frozen: {_nfroze} tensors", flush=True)
+     # env-gated encoder chunking (ENC_CHUNK=<n>, default off). On the A6000s the shared encoder's
+     # batched conv overflows (finite inputs -> ~1e37) once its effective batch B*nviews exceeds ~16
+     # (traced 2026-11-07, experiments/rebuttal_C5WK_1_efficiency); training at batch 3 x nv 8 = 24 sits
+@@ -473,6 +508,8 @@
+         opt.zero_grad()
+         for i, b in enumerate(tr):
+             spec = b["spec"][:, :a.nviews].to(device, non_blocking=True)
++            if a.shuffled_echo and spec.shape[0] > 1:     # control: depth i gets sample i+1's echo
++                spec = spec.roll(1, 0)
+             gt = b["depth"].to(device); mask = b["mask"].to(device)
+             vp_in, spec_in, ov_in, _dropped = vp, spec, None, None
+             _paired_spec_c = None
