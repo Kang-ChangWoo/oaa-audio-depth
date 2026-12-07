@@ -15,8 +15,10 @@ case "$ARM" in
 esac
 case "$ARM" in a2|a3|a4) [ -f "$GEO" ] || { echo "missing $GEO - run stage1.sh first"; exit 1; } ;; esac
 RUN="geoA_${ARM}_p01_s${SEED}"
+# pair-frac 0.1 has 10x fewer optimizer steps per epoch, so the step budget is equalised to the
+# full-data 40-ep recipe by 10x the epochs (same LR schedule shape, same total steps ~5800).
 exec $PY experiments/geoprior_20261208/train_geo.py \
-  --run-name "$RUN" --nviews 8 --lr 5e-4 --warmup-ep 4 --epochs 40 \
+  --run-name "$RUN" --nviews 8 --lr 5e-4 --warmup-ep 40 --epochs 400 \
   --batch-size 3 --accum 11 --subset-aug --vdrop-kmax 4 \
   --pair-frac 0.1 --seed "$SEED" --out-dir comparison_geoprior $EXTRA \
   > "hq_launch/logs/${RUN}.log" 2>&1

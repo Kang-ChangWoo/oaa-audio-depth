@@ -93,3 +93,9 @@ Implementation reuses existing machinery, no large new network:
   comparison AND (ii) passes the echo-swap/silence sensitivity tests AND (iii) q's uncertainty
   correlates with error (otherwise the interpretable bottleneck bought nothing and D is reported
   as a negative design result).
+
+**Prereg amendment (2026-12-08, before any arm finished):** pair-frac 0.1 runs use
+`--epochs 400 --warmup-ep 40` (equal OPTIMIZER-STEP budget to the full-data 40-ep recipe,
+~5.8k steps, same schedule shape). Equal-epoch at 0.1 pairs was a design error: 580 total steps
+leaves every arm near initialisation (a1 on n12 showed exactly the sigmoid-init signature,
+val 1.65 m / AbsRel 1.9 at nominal ep15 = 225 steps). Selection stays val-based (best.pth).
