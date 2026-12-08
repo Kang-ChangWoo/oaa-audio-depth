@@ -1,36 +1,174 @@
 {
   "updated": "2026-12-08",
-  "metric": "MAE in metres, cos-latitude weighted, Replica off3. 'val' rows are EMA validation minima of runs still training; they are not test numbers and not verdicts.",
+  "metric": "MAE in metres, Replica off3. Each row states its aggregation: 'per_image' = table metric (per image cos-latitude x mask weighted MAE, mean over images; score_perimage.py / compare.json); 'pooled' = training-log val_MAE (all weighted pixels of the split pooled; quick_val). Rows with different aggregation or split must not be compared. Pooled val rows are interim values of runs still training and get replaced by per-image test and val scores from hq_launch/phaseA_post.sh.",
   "accuracy_vs_pairs": [
-    {"pairs_pct": 100, "run": "oaa_r8_fin", "split": "test", "mae_m": 0.23682, "decoder": "scratch", "source": "comparison/compare.json"},
-    {"pairs_pct": 10, "run": "geoA_a2_p01_det_s0", "split": "val", "mae_m": 0.3141, "decoder": "pretrained, frozen", "epoch": 219, "interim": true},
-    {"pairs_pct": 10, "run": "geoA_a3_p01_det_s0", "split": "val", "mae_m": 0.3362, "decoder": "pretrained, fine-tuned", "epoch": 229, "interim": true},
-    {"pairs_pct": 10, "run": "geoA_a1_p01_det_s0", "split": "val", "mae_m": 0.3520, "decoder": "scratch", "epoch": 229, "interim": true},
-    {"pairs_pct": 10, "run": "geoA_a4_p01_det_s0", "split": "val", "mae_m": 0.7296, "decoder": "pretrained, shuffled echo (control)", "epoch": 229, "interim": true},
-    {"pairs_pct": 5, "status": "prepared (hq_launch/phaseE.sh), not run"},
-    {"pairs_pct": 1, "status": "prepared (hq_launch/phaseE.sh), not run"}
+    {
+      "pairs_pct": 100,
+      "run": "oaa_r8_fin",
+      "split": "test",
+      "mae_m": 0.23682,
+      "decoder": "scratch",
+      "source": "comparison/compare.json",
+      "aggregation": "per_image"
+    },
+    {
+      "pairs_pct": 10,
+      "run": "geoA_a2_p01_det_s0",
+      "split": "val",
+      "mae_m": 0.3141,
+      "decoder": "pretrained, frozen",
+      "epoch": 219,
+      "interim": true,
+      "aggregation": "pooled"
+    },
+    {
+      "pairs_pct": 10,
+      "run": "geoA_a3_p01_det_s0",
+      "split": "val",
+      "mae_m": 0.3362,
+      "decoder": "pretrained, fine-tuned",
+      "epoch": 229,
+      "interim": true,
+      "aggregation": "pooled"
+    },
+    {
+      "pairs_pct": 10,
+      "run": "geoA_a1_p01_det_s0",
+      "split": "val",
+      "mae_m": 0.352,
+      "decoder": "scratch",
+      "epoch": 229,
+      "interim": true,
+      "aggregation": "pooled"
+    },
+    {
+      "pairs_pct": 10,
+      "run": "geoA_a4_p01_det_s0",
+      "split": "val",
+      "mae_m": 0.7296,
+      "decoder": "pretrained, shuffled echo (control)",
+      "epoch": 229,
+      "interim": true,
+      "aggregation": "pooled"
+    },
+    {
+      "pairs_pct": 5,
+      "status": "prepared (hq_launch/phaseE.sh), not run"
+    },
+    {
+      "pairs_pct": 1,
+      "status": "prepared (hq_launch/phaseE.sh), not run"
+    }
   ],
   "convergence_speed_10pct": {
-    "what": "first validation epoch (checks every 10 epochs, 15 optimizer steps per epoch) at which val MAE <= threshold",
+    "what": "first validation epoch (checks every 10 epochs, 15 optimizer steps per epoch) at which val MAE <= threshold (pooled val_MAE from the training log)",
     "rows": [
-      {"val_mae_le_m": 0.60, "scratch": 109, "frozen": 69, "finetuned": 89},
-      {"val_mae_le_m": 0.50, "scratch": 119, "frozen": 89, "finetuned": 99},
-      {"val_mae_le_m": 0.45, "scratch": 139, "frozen": 89, "finetuned": 109},
-      {"val_mae_le_m": 0.40, "scratch": 179, "frozen": 109, "finetuned": 129},
-      {"val_mae_le_m": 0.38, "scratch": 189, "frozen": 109, "finetuned": 139},
-      {"val_mae_le_m": 0.35, "scratch": null, "frozen": 129, "finetuned": 169}
+      {
+        "val_mae_le_m": 0.6,
+        "scratch": 109,
+        "frozen": 69,
+        "finetuned": 89
+      },
+      {
+        "val_mae_le_m": 0.5,
+        "scratch": 119,
+        "frozen": 89,
+        "finetuned": 99
+      },
+      {
+        "val_mae_le_m": 0.45,
+        "scratch": 139,
+        "frozen": 89,
+        "finetuned": 109
+      },
+      {
+        "val_mae_le_m": 0.4,
+        "scratch": 179,
+        "frozen": 109,
+        "finetuned": 129
+      },
+      {
+        "val_mae_le_m": 0.38,
+        "scratch": 189,
+        "frozen": 109,
+        "finetuned": 139
+      },
+      {
+        "val_mae_le_m": 0.35,
+        "scratch": null,
+        "frozen": 129,
+        "finetuned": 169
+      }
     ],
     "note": "null = not reached by epoch 229. Frozen reaches each level in 58-75% of the scratch epochs."
   },
-  "gap_scratch_vs_frozen_10pct_val": [
-    {"epoch": 99, "rel": 0.341}, {"epoch": 149, "rel": 0.223}, {"epoch": 189, "rel": 0.165},
-    {"epoch": 209, "rel": 0.135}, {"epoch": 229, "rel": 0.107}
-  ],
+  "gap_scratch_vs_frozen_10pct_val": {
+    "aggregation": "pooled",
+    "rows": [
+      {
+        "epoch": 99,
+        "rel": 0.341
+      },
+      {
+        "epoch": 149,
+        "rel": 0.223
+      },
+      {
+        "epoch": 189,
+        "rel": 0.165
+      },
+      {
+        "epoch": 209,
+        "rel": 0.135
+      },
+      {
+        "epoch": 229,
+        "rel": 0.107
+      }
+    ]
+  },
   "train_vs_val_epoch_229": [
-    {"arm": "scratch", "train_loss": 0.012, "val_mae_m": 0.3520},
-    {"arm": "frozen", "train_loss": 0.0096, "val_mae_m": 0.3142},
-    {"arm": "finetuned", "train_loss": 0.0077, "val_mae_m": 0.3362}
+    {
+      "arm": "scratch",
+      "train_loss": 0.012,
+      "val_mae_m": 0.352
+    },
+    {
+      "arm": "frozen",
+      "train_loss": 0.0096,
+      "val_mae_m": 0.3142
+    },
+    {
+      "arm": "finetuned",
+      "train_loss": 0.0077,
+      "val_mae_m": 0.3362
+    }
   ],
   "train_vs_val_note": "train_loss is the logged epoch loss in depth/max_depth units near epoch 235. Fine-tuned fits the 480 pairs best and validates worse than frozen: freezing acts as a regulariser.",
-  "cost": {"phaseA_arm_gpu_h": 7.5, "stage1_gpu_h": "< 1"}
+  "cost": {
+    "phaseA_arm_gpu_h": 7.5,
+    "stage1_gpu_h": "< 1"
+  },
+  "prior_free_support_decoding_test": {
+    "aggregation": "per_image",
+    "split": "test",
+    "hist": {
+      "exact": 0.158,
+      "11deg": 0.276,
+      "22deg": 0.462,
+      "45deg": 0.713,
+      "90deg": 0.9,
+      "direction_free": 1.009
+    },
+    "onset": {
+      "exact": 0.331,
+      "11deg": 0.356,
+      "22deg": 0.477,
+      "45deg": 0.672,
+      "90deg": 0.845,
+      "direction_free": 0.958
+    },
+    "train_mean_map": 0.751,
+    "train_mean_scalar": 0.848
+  }
 }

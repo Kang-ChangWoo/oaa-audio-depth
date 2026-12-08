@@ -5,7 +5,7 @@ no model) placed as coarse sector support and scored with the prior-free range-s
 Per val clip: 4 headings x (L, R) waveforms -> per-heading distribution over range, three label-free
 variants: "energy" (tail energy per STFT hop, B's 18 bins, L/R mean), "energy_r2" (same times r^2,
 spherical-spreading compensation), "onset" (one-hot at B's first-reflection onset, -20 dB / skip 96,
-nearer ear). B's bins are moved onto A's K=16 delay-uniform centres (nearest centre). The four
+nearer ear). B's bins are moved onto A's K=16 delay-uniform bins by overlap fraction (area preserving). The four
 distributions are laid over the 16x32 direction grid: "sector" = each azimuth takes its nearest
 heading (+-45 deg), "hemi" = cos-weighted mix of headings within +-90 deg. Decoding = expectation per
 cell + bilinear upsampling (support_baseline.py). Yaw sign = -1, fixed from B's TRAIN-split ILD check.
@@ -18,7 +18,7 @@ the val-mean echo profile (label-free constant).
 import os, sys, json, math, argparse
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, REPO); sys.path.insert(0, HERE); os.chdir(REPO)
-os.environ.setdefault("DATA_MODULE", "data_0422")
+os.environ.setdefault("DATA_MODULE", "data_0422"); os.environ["CUDA_VISIBLE_DEVICES"] = ""      # CPU only: never open a GPU context
 import numpy as np, torch, torch.nn.functional as F
 from torch.utils.data import DataLoader, Subset
 import data_0422 as D
@@ -43,8 +43,14 @@ def echo_q(w):
     seg = F.pad(seg, (0, NBIN * HOP - seg.shape[-1])).view(B, 8, NBIN, HOP).sum(-1)       # (B,8,18)
     r = (SKIP + (torch.arange(NBIN) + 0.5) * HOP) * CS / SR / 2.0                           # one-way m
     cK = centers(K, spacing="tof") * 10.0
-    to = (r.view(-1, 1) - cK.view(1, -1)).abs().argmin(1)                                   # 18 -> K
-    M = F.one_hot(to, K).double()                                                           # (18,K)
+    # 18 hop bins -> K bins by overlap fraction (area preserving). Nearest-centre assignment put two
+    # hop bins into bins 8 and 15 and none into the last one (comb artefact, fixed 2026-12-08).
+    be = (SKIP + torch.arange(NBIN + 1) * HOP).double() * CS / SR / 2.0                     # hop-bin edges, m
+    st = float(cK[1] - cK[0]); ke = torch.cat([cK - st / 2, cK[-1:] + st / 2]).double()     # K-bin edges, m
+    ke[0] = min(float(ke[0]), float(be[0])); ke[-1] = max(float(ke[-1]), float(be[-1]))     # nothing falls outside
+    ov = (torch.minimum(be[1:].view(-1, 1), ke[1:].view(1, -1)) - torch.maximum(be[:-1].view(-1, 1), ke[:-1].view(1, -1))).clamp_min(0)
+    M = ov / (be[1:] - be[:-1]).view(-1, 1)                                                 # (18,K), rows sum to 1
+    assert torch.allclose(M.sum(1), torch.ones(NBIN, dtype=M.dtype))
     en = seg.view(B, 4, 2, NBIN).mean(2)
     out = {"energy": en @ M, "energy_r2": (en * r.double() ** 2) @ M}
     env = F.avg_pool1d(F.pad(e.view(B * 8, 1, -1), (24, 23), mode="constant"), 48, 1).view(B, 8, -1)

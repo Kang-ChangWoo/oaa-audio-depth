@@ -30,17 +30,18 @@ Root H: geometry-prior learning (stage 1, no audio) and acoustic->geometry ident
     (`phaseD.sh d/dshuf`) are held as the in-simulation reference for that operator, launched
     only on HQ's call; cheapest experiment now = `stage1_sup.sh` (no audio, one card, ~1 h).
   - **sharpened question (2026-12-08, from `support_baseline.py`):** without a prior, range
-    support only reaches the reference model's accuracy class (0.237 m test at 100% pairs) if it
-    is known at ~11 deg (0.275 m val); at the hemisphere scale the physics check found (90 deg)
-    it gives 0.912 m, worse than the mean depth map (0.751 m). So either a geometry prior closes
-    0.91 -> ~0.24, or the echo carries much finer direction than ILD shows. The stage-1 ceiling
+    support only reaches the reference model's accuracy class (0.237 m at 100% pairs) if it
+    is known at ~11 deg (0.276 m); at the hemisphere scale the physics check found (90 deg)
+    it gives 0.900 m, worse than the mean depth map (0.751 m). All four numbers: test split,
+    per-image cos-weighted MAE (rewritten 2026-12-08; the first version set a val number beside
+    the test reference). So either a geometry prior closes 0.90 -> ~0.24, or the echo carries much finer direction than ILD shows. The stage-1 ceiling
     at 90 deg decides which: ceiling(90 deg) <= ~0.35 m -> "coarse range evidence + prior"
     explains audio depth (the claim); ceiling(90 deg) >= ~0.6 m -> the prior cannot do it and the
     acoustic side must be resolving direction finely (interface too lossy as designed).
   - **counter-evidence to the support definition (2026-12-08, `evidence_profile_check.py`):** the
-    energy envelope of a clean simulated echo is further from the depth histogram (W1 0.98 m)
+    energy envelope of a clean simulated echo is further from the depth histogram (W1 0.82 m; origin-corrected 2026-12-08, first version 0.98)
     than the dataset-mean histogram is (0.38 m); the noise floor alone flattens it (mass beyond
-    6 m 0.09 -> 0.42). So "q = depth histogram" is not what echo ENERGY delivers; the verified
+    6 m 0.08 -> 0.40). So "q = depth histogram" is not what echo ENERGY delivers; the verified
     acoustic observable is arrival TIME (first-echo onset vs nearest surface, 0.976). The depth
     histogram stays valid only as a target for a learned reader. Cheapest next step on the prior
     side: add a stage-1 variant conditioned on first-arrival range per coarse direction
@@ -54,10 +55,10 @@ Root H: geometry-prior learning (stage 1, no audio) and acoustic->geometry ident
     (0.846 m); (iii) otherwise the profile needs a learned reader. Variants (energy, r^2-compensated
     energy, onset one-hot) and both layouts are all reported. Expected from the earlier energy
     counter-evidence: raw energy fails (ii).
-    **Result (val 1200): reading (iii).** Energy 1.10 m, onset 1.10 m, r^2-compensated 3.31 m vs
-    oracle 0.71-0.73 m and mean scalar 0.846 m; no better than the mean echo profile (1.11 m).
+    **Result (val 1200): reading (iii).** Energy 1.13 m, onset 1.10 m, r^2-compensated 3.29 m (area-preserving rebinning, recomputed) vs
+    oracle 0.71-0.73 m and mean scalar 0.846 m; no better than the mean echo profile (1.14 m).
     Kept: the profile is weakly directional (within-clip Spearman 0.16-0.23, energy only) and
-    clip-specific (shuffled 1.15 m). Even the oracle only matches the mean map (0.751 m), so a
+    clip-specific (shuffled 1.17 m). Even the oracle only matches the mean map (0.751 m), so a
     model-free reader plus prior-free decoder is closed; the open form is learned reader + prior.
   - fallback L2b if echo -> q fails while the ceiling holds: per-observation range profile +
     first-harmonic direction as the evidence object.

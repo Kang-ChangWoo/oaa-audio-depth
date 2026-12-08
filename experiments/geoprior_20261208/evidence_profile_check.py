@@ -14,6 +14,7 @@ import numpy as np, soundfile as sf
 from scipy.signal import hilbert, fftconvolve, chirp
 
 R = os.environ["REPLICA_ROOT"]; SR = 48000; C = 343.0; K = 16; N = 2799; DIRECT_END = 97
+DIRECT = 49      # sample of the direct arrival = range origin (emitter and receiver are co-located)
 SCENES = ["apartment_0", "frl_apartment_0", "office_0", "room_0"]          # train scenes only
 edges = np.linspace(0.4 - 0.32, 10.0 + 0.32, K + 1); cen = (edges[1:] + edges[:-1]) / 2
 rng = np.random.default_rng(0)
@@ -26,17 +27,21 @@ def sweep(ms):
 
 
 def defect(y, sw_ms=0.0, floor_db=None, tail_db=0.0):
-    y = y.copy(); y[DIRECT_END:] *= 10 ** (tail_db / 20); skip = 120
+    y = y.copy(); y[DIRECT_END:] *= 10 ** (tail_db / 20); skip = 120; delay = 0.0
     if sw_ms > 0:
         s = sweep(sw_ms); y = np.stack([fftconvolve(c, s)[:N] for c in y.T], 1); skip += len(s)
+        delay = float((np.arange(len(s)) * s ** 2).sum() / (s ** 2).sum())      # energy centroid of the excitation
     if floor_db is not None:
         nz = rng.standard_normal(y.shape) * 10 ** (floor_db / 20) * np.abs(y).max(); nz[:DIRECT_END] = 0; y = y + nz
-    return y, skip
+    return y, skip, delay
 
 
-def profile(y, skip):
+def profile(y, skip, delay=0.0):
+    """Range origin = the direct arrival (sample DIRECT), shifted by the excitation's delay when the
+    response is convolved with a sweep. (Before 2026-12-08 the origin was sample 0 and the sweep
+    delay was ignored: every profile sat 0.18 m too far, the sweep conditions a further ~0.26 m.)"""
     e = (np.abs(hilbert(y, axis=0)) ** 2).mean(1); e[:skip] = 0
-    r = np.arange(N) / SR * C / 2
+    r = (np.arange(N) - DIRECT - delay) / SR * C / 2
     h, _ = np.histogram(r, edges, weights=e); return h / max(h.sum(), 1e-12)
 
 
