@@ -1,0 +1,51 @@
+{
+ "updated_utc": "2026-12-08T10:46Z",
+ "lineage": "HEAR360 Developer B -- acoustic prior from unpaired echoes (branch devB/acoustic-prior)",
+ "status": "no final stage-2 number yet; provisional best = early read (interim validation, not a verdict)",
+ "best_config": {
+  "stage1_ssl": {
+   "run": "ssl_b1_s0",
+   "objective": "T1 masked-heading + T2 masked-patch + T3 arrival-structure, pose queries",
+   "pool": "Replica train 4800 + MP3D train 28800 unpaired echoes (no depth)",
+   "recipe": "6 ep, bs4 x accum4, lr 3e-4, bf16, seed 0",
+   "code_sha": "5fd1322",
+   "checkpoint_used_so_far": {
+    "node_path": "devB_acoustic_prior/runs/ssl_b1_s0/ep00.pth (epoch-1)",
+    "bytes": 69497178,
+    "md5": "e38caa9575e2e852810fc4ce1c8f0951"
+   },
+   "epoch_mean_T1": {
+    "ep0": 0.27,
+    "ep1": 0.151,
+    "copy_baseline": 0.356
+   }
+  },
+  "stage2": {
+   "run": "devB_B1e1_p10_s0",
+   "recipe": "reference r8 recipe, --pair-frac 0.1 (seed 12345), 400 ep, warmup 40, --deterministic --seed-python-rng, --init-encoder-only --enc-lr-mult 0.1, seed 0",
+   "interim_val_MAE_m": {
+    "epoch": 80,
+    "value": 0.7737
+   }
+  }
+ },
+ "matched_baselines_interim": {
+  "devB_S_p10_s0": {
+   "epoch": 140,
+   "val_MAE_m": 0.5273
+  },
+  "devB_S_p10_s1": {
+   "epoch": 140,
+   "val_MAE_m": 0.7046
+  },
+  "note": "scratch seeds diverge strongly at 10 % pairs; compare at matched epoch and at the end with paired per-image CI on TEST"
+ },
+ "other_lineage_best_cdr": {
+  "run": "oaa_r8_augcap40 (CDR from scratch, 40 ep, P 0.7, seeds 0-2)",
+  "test120_clean_mean": 0.2497,
+  "matched_control_mean_incl_paper": 0.2517,
+  "sweep3ms_f": 0.13,
+  "floor20_f": 0.59,
+  "source": "branch cdr/results-20261208, experiments/augcapture_ft_20261204/results/tradeoff_40ep/best_ckpt/"
+ }
+}

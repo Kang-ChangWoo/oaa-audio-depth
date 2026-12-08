@@ -1,0 +1,13 @@
+# NEXT_TARGET — one bottleneck (updated 2026-12-08T10:46Z)
+
+**Bottleneck:** does the self-supervised acoustic encoder beat training from scratch at 10 % pairs at the END of the equal-step
+schedule, and under which condition (scene / depth range / defect) does it help most?
+
+Why this and nothing else now: every other question (pool size, pose-shuffle, time-scramble, budget curve) only matters if the
+end-of-schedule gain exists. Interim: B1 from the epoch-1 encoder is at val 0.7737 m (epoch 80) vs scratch 0.803 / 0.827 at the
+same epoch -- a lead, but the scratch seeds themselves diverge (0.527 vs 0.705 at epoch 140), so the paired per-image test CI is the arbiter.
+
+Plan from BEST_MODEL: (1) finish B1e1, S s0/s1 (today), then B0/B1/B2 from the 6-epoch encoders; (2) `post_stage2.sh` -> per-image
+test scores -> `paired_ci.py` B1 vs S; (3) if positive on either seed, split the per-image deltas by scene and by mean depth to find
+*where* the prior helps and maximise there (encoder lr, freeze schedule, SSL length) before any new hypothesis; (4) if not, apply
+the pre-committed V2 by failure signature (DESIGN §7d).
