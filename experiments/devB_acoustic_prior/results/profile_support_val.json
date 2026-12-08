@@ -1,0 +1,24 @@
+{
+ "split": "val",
+ "n": 1200,
+ "K": 16,
+ "spacing": "tof",
+ "primary": "sign-1_a1.0_g0",
+ "mae_m": {
+  "sign-1_a1.0_g0": 1.0839487491051356,
+  "sign-1_a1.0_g2": 3.298036216199398,
+  "sign-1_a0.5_g0": 1.8534671823183695,
+  "sign-1_a0.5_g2": 4.732607683738073,
+  "sign+1_a1.0_g0": 1.0963614754875501,
+  "sign+1_a1.0_g2": 3.300317484041055,
+  "sign+1_a0.5_g0": 1.8577124167482058,
+  "sign+1_a0.5_g2": 4.733101382056872,
+  "direction_free_a1_g0": 1.0856968251864116
+ },
+ "references_from_A_VERIFIED_KNOWLEDGE": {
+  "gt_support_90deg": 0.912,
+  "gt_support_direction_free": 1.023,
+  "gt_support_exact": 0.158,
+  "train_mean_map": 0.751
+ }
+}
