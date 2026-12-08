@@ -156,6 +156,28 @@ threads. Every run records git SHA, args, step count and wall-clock in `experime
 | T1 copy shortcuts (L1 on the 64 x 128 log1p grid) | pool mean 0.072, mirror heading 0.074, +-90 deg heading 0.117; target std 0.21 | copying another heading is no better than the pool mean: the task is not solvable by copying; the SSL T1 loss must fall well below 0.072 to show learning |
 | yaw sign convention of the ERP | sign -1 fits onset and ILD better | used only in the checks; the model keeps the dataset's pose list |
 
+## 7c. PREREG — budget justification before any large run (HQ rule 10a, 2026-12-08)
+
+**M1 SSL pilot = 6 epochs over 33 600 clips (≈ 200 k clip passes, bs 4 x accum 4 = 16 clips per optimizer step, ≈ 12 600 steps).**
+- Why this budget: it equals the exposure of the reference 100 % run (40 ep x 4 800 = 192 k clip passes), so the pretrained encoder
+  has seen as many echoes as the fully supervised encoder — a like-for-like "unpaired instead of paired" comparison. Masked
+  modelling literature trains far longer (Audio-MAE 32 ep on 2 M clips), so 6 epochs is the *lower* end, not a generous budget.
+- Cheaper alternatives considered: (i) a 1-epoch pilot (33 k passes, ~1.3 h) with a convergence curve logged every 50 steps —
+  **adopted as the first stop**: if T1 has not dropped below the copy baseline (0.072 in log1p units, M0) by the end of epoch 1,
+  the run is stopped and the task mix is revisited before spending the remaining 5 epochs; (ii) early stop when the T1+T3 loss
+  improves < 1 % over an epoch; (iii) Replica-only pool (4 800 clips, 40 ep) as the small variant — kept as the pool-size
+  control, not as the pilot, because it answers a different question.
+- Convergence evidence to be recorded: loss curves (T1, T2, T3) per 50 steps in `log.txt`, the epoch-1 vs epoch-6 encoder both
+  saved, so stage 2 can be run from the epoch-1 checkpoint if the curve is flat.
+
+**M2 stage 2 = 400 epochs at 10 % pairs (480 items) = 192 k clip passes = the reference optimizer-step count.**
+- Why: the protocol (VERIFIED_KNOWLEDGE: equal epochs at 10 % under-trains, val 1.65 m at 225 steps) and comparability with
+  Developer A's arms, which use the same step count. Deviating would make the two developers' tables incomparable.
+- Cheaper alternative adopted for ordering: a 25 %-step pilot (100 ep) on seed 0 for S and B1 first; only if B1 < S on
+  validation at 100 ep do both seeds run the full schedule. A 25 % pilot that already shows B1 ≥ S (worse) on validation stops the
+  arm (PIVOT per §5) before 3 x 7.5 h are spent.
+- Per-arm cost recorded in `experiments/devB_acoustic_prior/RUNS.md` (steps, wall-clock, GPU, SHA).
+
 ## 8. Risks and how they are caught
 
 - *Shortcut: predicting a heading from its mirror heading.* Masks drop whole headings and their mirrors are different headings;
