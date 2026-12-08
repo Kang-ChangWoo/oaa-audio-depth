@@ -265,7 +265,11 @@ Pre-registered rule (2026-12-07): cost = mean(CDR seeds) - mean(control seeds in
 (0.2543) is ordinary among the control seeds (0.2466 / 0.2613). Consequence for the trade-off curve: the "40-ep clean cost
 +0.015 to +0.026" measured against the single paper checkpoint was a seed-selection artefact; against matched controls the
 full-recipe CDR point absorbs the extreme defects (sweep 3 ms f 0.13, floor -20 f 0.59) at no measurable clean cost. The gate-C
-verdict is restated once the control seeds' held-out 1080 clean lands (running).
+verdict is restated here with the control seeds' held-out 1080 clean (last.pth for every from-scratch run except the paper
+checkpoint, which only exists as best.pth): paper 0.2380, control seeds 0.2698 / 0.2797, CDR seeds 0.2539 / 0.2600 / 0.2693.
+Gate C as pre-registered (CDR <= paper + 0.013 = 0.251) stays missed (CDR mean 0.2610); against the matched control mean
+including the paper checkpoint (0.2625) the cost is -0.0015, and against the unselected control seeds alone
+(0.2747) the CDR seeds are 0.014 m better. Held-out numbers are in `tradeoff_40ep/heldout1080/`.
 
 ## 40-epoch point: matched no-augmentation control seeds (pre-registered 2026-12-07) -- interim with last.pth
 
