@@ -170,6 +170,11 @@ threads. Every run records git SHA, args, step count and wall-clock in `experime
 - Convergence evidence to be recorded: loss curves (T1, T2, T3) per 50 steps in `log.txt`, the epoch-1 vs epoch-6 encoder both
   saved, so stage 2 can be run from the epoch-1 checkpoint if the curve is flat.
 
+**Control 4 (pool size), moved forward (HQ 2026-12-08: run independent controls in parallel):** SSL B1 objective on Replica train
+echoes only (4 800 clips), 40 epochs = 192 k clip passes = the same exposure as the Replica+MP3D pilot, seed 0, one card
+(`launch_n12_poolctrl.sh`, intended for n12 where Replica is local). Budget ≈ 8 h; the comparison is B1(Replica-only) vs
+B1(Replica+MP3D) at 10 % pairs: if the larger unpaired pool does not help, the gain is an initialisation effect, not a prior.
+
 **M2 stage 2 = 400 epochs at 10 % pairs (480 items) = 192 k clip passes = the reference optimizer-step count.**
 - Why: the protocol (VERIFIED_KNOWLEDGE: equal epochs at 10 % under-trains, val 1.65 m at 225 steps) and comparability with
   Developer A's arms, which use the same step count. Deviating would make the two developers' tables incomparable.
