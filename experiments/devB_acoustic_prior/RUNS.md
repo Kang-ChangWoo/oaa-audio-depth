@@ -21,7 +21,7 @@ is not better than S on validation at epoch 100, that arm is stopped (PIVOT) and
 Post-processing of every finished arm: `post_stage2.sh <run_dir>` (val + test per-image scores of best.pth, decisive probe).
 | devB_B1_p10_s1 | M2 B1 seed 1 | f5da809 | S recipe (--seed 1) + --init ssl_b1_s1/last.pth --init-encoder-only --enc-lr-mult 0.1 | 6 000 | 1x3090 | queued (guard: ssl_b1_s1) |
 | devB_B2_p10_s1 | M2 B2 seed 1 | f5da809 | as B1 s1 + --freeze-enc-frac 0.5 | 6 000 | 1x3090 | queued (guard: ssl_b1_s1) |
-| ssl_b1_replica_s0 | control 4: pool size (Replica-only SSL, 40 ep = equal exposure) | f5da809 | launch_n12_poolctrl.sh on n12 (pending HQ access) | 12 000 | 1x3090 (n12) | prepared |
+| ssl_b1_replica_s0 | control 4: pool size (Replica-only SSL, 40 ep = equal exposure) | f5da809 | n1 queue (GPU5), same recipe as launch_n12_poolctrl.sh | 12 000 | 1x3090 (n1) | queued 2026-12-08 ~09:50 UTC |
 
 SSL epoch-1 stop rule (read at step 1000 of 2100, per-window means recovered from the cumulative log): B1 s0 T1 0.233, B1 s1 0.235 vs copy/pool-mean baseline 0.356 -> rule met, pretraining continues to 6 epochs. B0 (T1 not optimised) 0.67. T3 fell 2.4 -> 0.92 (sum of three z-scored L1 terms).
 
