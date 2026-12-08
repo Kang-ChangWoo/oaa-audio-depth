@@ -73,6 +73,7 @@ opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=a.wd, betas=(0.9, 0.95))
 steps_per_ep = len(ld) // a.accum; total = a.epochs * steps_per_ep; warm = max(1, int(a.warmup_ep * steps_per_ep))
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / warm) * 0.5 * (1 + math.cos(math.pi * min(1.0, max(0, s - warm) / max(1, total - warm)))))
 log(f"[sched] steps/ep {steps_per_ep} total {total} warm {warm}; trainable tensors {len(params)}")
+log(f"[baseline] T1 copy/pool-mean baseline in standardised units = {0.072 / float(st['tok_std']):.3f} (M0: 0.072 log1p-L1 / tok_std); T1 must go well below it")
 k_set = [int(x) for x in a.k_hidden.split(",")]
 amp = dict(device_type="cuda", dtype=torch.bfloat16, enabled=(a.amp == "bf16" and dev.type == "cuda"))
 gen = torch.Generator().manual_seed(a.seed + 1)
@@ -132,6 +133,8 @@ for ep in range(a.epochs):
           "ssl": {"args": vars(a), "stats": {k: v.cpu() for k, v in st.items()}, "hist": hist, "heads_state": model.heads.state_dict(),
                   "sources": ds.counts(), "view_pose": ds.view_pose}}
     torch.save(ck, os.path.join(out, "last.pth"))
+    if ep == 0 or (ep + 1) % 2 == 0:
+        torch.save(ck, os.path.join(out, f"ep{ep:02d}.pth"))          # epoch-1 checkpoint = the pre-registered first stop (DESIGN §7c)
     if a.max_steps and step >= a.max_steps:
         break
 json.dump({"args": vars(a), "hist": hist, "sources": ds.counts(), "n_items": len(ds), "steps": step, "sec": time.time() - t0},
