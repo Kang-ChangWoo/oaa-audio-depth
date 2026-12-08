@@ -1,5 +1,7 @@
 # PAPER_STATUS — oaa-audio-depth / HEAR360 (갱신 2026-12-07 04:00 KST)
 
+**Method Figure 변화 (Geometry Prior 계보, 12/08 밤, 발견 중심 전환)**: 그림의 주장이 "q 인터페이스"(근거 없음)에서 **"depth만으로 사전학습해 고정한 decoder → 적은 짝에서 더 빨리, 더 안정적으로 학습"**(근거 있음: 10% 짝 val, 단일 시드, 진행 중)으로 돌아갔다. 근거: 같은 정확도에 scratch의 58~75% epoch로 도달, fine-tune보다 고정이 val에서 낫다(0.314 vs 0.336 m), 에코를 섞으면 이득이 사라진다(0.730 m). 아직 없는 근거: 수렴 후 격차(현재 10.7%, 축소 중)와 짝 예산별 추세(Phase E 준비됨). q 인터페이스(방법 D)는 보류. `BEST_MODEL.json`·`NEXT_TARGET.md`.
+
 **Method Figure 변화 (Geometry Prior 계보, 12/08)**: 전날 그림 = "음향 encoder → 256차원 latent → decoder(가중치만 depth로 사전학습)". 오늘 그림 = "음향 encoder → **방향별 거리 지지 q(16 bin × 16×32 방향)** → 오디오 없이 depth만으로 학습해 고정한 decoder". 바뀐 것은 주장(사전지식의 입력이 물리량으로 정의됨)과 이유(항등 오토인코더가 구조적으로 불가능)이고, 근거는 아직 없다(D 미실행, Phase A 진행 중). 물리 점검으로 한계도 그림에 들어간다: 입력은 방향을 반구 수준으로만 가른다. 상세 `experiments/geoprior_20261208/README.md` "D method V3", `RESEARCH_GOAL.md`·`HYPOTHESIS_TREE.md`·`VERIFIED_KNOWLEDGE.md`.
 
 **Method Figure 변화(사이클 22, 12/07 04:00 KST)**: 그림 = 캡처 결함 세 축(여기 길이·백색 바닥·꼬리 이득)의 파형 단계 랜덤화 + 캡처 수용 검사기 + 강건성↔clean 트레이드오프 곡선(두 아키텍처, 8/16/40 ep·P 스캔, 전 시드). 사이클 22 Kill로 확정된 변화: clean-anchored 손실 상자는 **BatVision·소비용 영역에만** 남고, 극단 결함 작동점(16/40 ep)은 비용을 지불하는 점으로 곡선에 둔다(배포용 vs 벤치마크 작동점 두 체크포인트). 더 이상 anchoring 변형 없음.

@@ -12,6 +12,10 @@ Root H: geometry-prior learning (stage 1, no audio) and acoustic->geometry ident
     Interim (epoch 99 of 400, val, not a verdict): A1 0.609, A2 0.401, A3 0.472, A4 0.753 (flat
     since epoch ~50). The initialisation speeds up learning and only with true pairing; A1 is
     falling about twice as fast as A2, so "faster" vs "better" is undecided until the curves flatten.
+    Epoch 229 (val): A1 0.352, A2 0.314 (flat), A3 0.336, A4 0.730. Frozen reaches each level in
+    58-75% of the scratch epochs; fine-tuned fits train better and validates worse than frozen.
+    **Now the main line (discovery-first, 2026-12-08):** split the gain into speed / pair
+    efficiency / stability with Phase E (scratch vs frozen at 5% and 1% pairs). See NEXT_TARGET.md.
   - L1c input-patch masking (standard MAE) — implemented, not run; run only if L1b shows a
     decoder effect.
 - **L2 range support as the interface (method D V3)** — implemented, not run

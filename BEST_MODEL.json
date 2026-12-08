@@ -1,0 +1,21 @@
+{
+  "updated": "2026-12-08",
+  "lineage": "HEAR360 Developer A, geometry prior",
+  "reference_full_pairs": {
+    "run": "oaa_r8_fin", "pairs": "100% (4800)", "test_mae_m": 0.23682,
+    "source": "comparison/compare.json", "config": "configs/replica/oaa_r8_fin.json"
+  },
+  "best_low_pair": {
+    "status": "INTERIM: run still training (epoch 239 of 400); validation only, single seed, no test score yet",
+    "run": "geoA_a2_p01_det_s0",
+    "what": "OAA r8, decoder (up_stages + head) initialised from the depth-only stage 1 (geo_ae_m75_s0) and frozen; 10% pairs (480), 400 epochs",
+    "code_sha": "197326c",
+    "launcher": "hq_launch/phaseA.sh <card> a2 0",
+    "checkpoint": "comparison_geoprior/geoA_a2_p01_det_s0/best.pth (node A; 61,520,213 B; md5 filled when the run ends)",
+    "stage1_checkpoint": "comparison_geoprior/geo_ae_m75_s0/geo_dec.pth (md5 1467a5769f43298ce25df03171abc405)",
+    "val_mae_m_best": 0.3141, "val_best_epoch": 219,
+    "same_recipe_scratch_val_mae_m": 0.3520, "scratch_epoch": 229,
+    "source": "hq_launch/logs/geoA_a{1,2}_p01_det_s0.log"
+  },
+  "start_next_work_from": "best_low_pair (frozen pretrained decoder), not from the scratch recipe"
+}

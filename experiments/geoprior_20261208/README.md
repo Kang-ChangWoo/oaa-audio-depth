@@ -220,3 +220,40 @@ baseline (Nishimura et al. 2020): if it matches the ceiling at 90 deg, direction
 nothing over a global range profile and D is reported as such. Wording limits adopted from
 RELATED_WORK.md "Claims we must not make" (no "first histogram-to-depth with a prior", no
 "posterior/uncertainty" language for a deterministic decoder, no identifiability claim).
+
+## Phase E: pair-budget sweep of the frozen-decoder finding (prereg 2026-12-08, before any Phase E run and before any Phase A arm finished)
+
+**Question.** Phase A (10% pairs) shows the frozen pretrained decoder learning faster than the
+scratch decoder, with the gap closing as scratch catches up (34% at epoch 99, 11% at epoch 229).
+Which of three things does the pretrained decoder actually improve: convergence speed, pair
+efficiency, or training stability?
+
+**Runs.** `hq_launch/phaseE.sh <card> <a1|a2> <1|5> 0`: scratch (a1) and frozen (a2) at 5% (240
+pairs) and 1% (48 pairs), seed 0, four runs. Pairs are nested prefixes of the Phase A permutation
+(1% in 5% in 10%). The fine-tuned arm is not repeated (it trails frozen at 10%). Stage-1 weights
+are the Phase A ones (trained on depth maps of all 4800 train images, no audio): the premise is
+that depth without paired echo is the cheap resource.
+
+**Measured quantities (all three reported whatever the outcome).**
+1. Speed: first validation check at which val MAE falls below fixed levels, per arm and budget.
+2. Pair efficiency: test MAE of `best.pth` (validation-selected), scratch vs frozen, with the
+   paired per-image bootstrap CI (`score_perimage.py`, `paired_ci.py`), at 1 / 5 / 10%.
+3. Stability: number and size of validation increases, and train loss vs val MAE at the end.
+
+**Reading (fixed now).** Relative gap (scratch - frozen) / scratch on test after the full budget:
+grows as pairs shrink (1% > 5% > 10%) and CI lower bound > 0 at 1% and 5% -> pair-efficiency gain.
+Near zero at all budgets while the speed ratio holds -> speed-only gain, reported as
+steps-to-accuracy and not as an accuracy claim. Frozen worse than scratch at some budget -> the
+budget where the prior stops helping is reported, not dropped.
+
+**Budget (HQ_ORG_V8 section 10 a).** Each run sees 192,000 training samples (= 40 full-data
+epochs), like every Phase A arm: 5% = 800 epochs (6400 optimizer steps), 1% = 4000 epochs (8000
+steps, because 16 micro-batches per epoch round up to 2 steps, the second from 5 micro-batches;
+same for both arms). Expected ~7.5 GPU-h per run, 30 GPU-h total, four cards in parallel.
+Why not shorter: at 10% the scratch arm was still improving 1.5% per 10 epochs at 57% of the
+budget, so halving the budget would measure speed only and hand the frozen arm an accuracy win
+it may not have; the question here is the converged gap. Cheaper alternatives considered:
+(i) read the answer from Phase A alone: gives one budget, cannot show a trend in pairs;
+(ii) half budget for both arms: rejected for the reason above; (iii) 5% only: two budgets give
+a line with no check, so 1% is kept. Early stop: amendment 4 applies unchanged (report-only
+checker; stopping goes through HQ). A second seed is run only for a budget whose CI straddles 0.
