@@ -13,3 +13,5 @@ test scores -> `paired_ci.py` B1 vs S; (3) if positive on either seed, split the
 the pre-committed V2 by failure signature (DESIGN §7d).
 
 Update 2026-12-08T10:56Z: J1 (joint test) showed waveform energy profiles alone decode to 1.084 m (worse than the mean map), so the only candidate carrier of the prior is the cross-heading task T1. The pose-shuffled SSL control (`ssl_b1_poseshuf_s0`) is therefore queued now rather than after GO: if B1's stage-2 gain survives pose shuffling, the gain is generic masked modelling, not geometry.
+
+Update 2026-12-08T12:38Z (HQ 21:00 KST): no gain-magnitude claim before convergence (epoch 400) and the paired per-image test CI -- A's decoder-init gain shrank from 44 % at epoch 89 to about 5 % at epoch 319. The 3 % pair-budget point (S and B1, seed 0) is moved to the head of the queue to measure the gain that remains at low data.

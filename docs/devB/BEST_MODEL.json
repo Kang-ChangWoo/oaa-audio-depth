@@ -1,7 +1,7 @@
 {
- "updated_utc": "2026-12-08T11:04Z",
+ "updated_utc": "2026-12-08T12:38Z",
  "lineage": "HEAR360 Developer B -- acoustic prior from unpaired echoes (branch devB/acoustic-prior)",
- "status": "early read positive (epoch 100): B1(ep-1 encoder) val 0.623 vs scratch 0.741/0.714; final verdict = end-of-schedule test paired CI",
+ "status": "interim only: early read positive at epochs 100-150 (0.623 / 0.425 vs scratch 0.741-0.714 / 0.497-0.703); NO magnitude claim until epoch 400 + paired test CI (HQ 2026-12-08 21:00 KST); 3 % budget point prioritised",
  "best_config": {
   "stage1_ssl": {
    "run": "ssl_b1_s0",
