@@ -7,11 +7,14 @@ run=$1; here=$(cd "$(dirname "$0")/../.." && pwd); cd "$here"; source env.local.
 export DATA_MODULE=data_0422 AUG_CAPTURE=0 EVAL_BS=8 PYTHONDONTWRITEBYTECODE=1
 # device: a FREE card locked in the shared n1 ledger under a non-runner prefix (so the queue runner treats it as busy), else CPU
 LOCKDIR=/root/local1/changwoo/gpulock_n1; G=""
-for c in 0 1 2 3 4 5 6 7; do
+for attempt in $(seq 1 40); do   # wait up to ~20 min for a free card (GPU3 is reserved for evaluation), then fall back to CPU
+for c in 3 0 1 2 4 5 6 7; do
   [[ -z $(nvidia-smi -i $c --query-compute-apps=pid --format=csv,noheader 2>/dev/null) ]] || continue
   ( set -o noclobber; printf 'post-n1-hera:%s %s\n' "$(basename "$run")" "$(date -u +%FT%TZ)" > "$LOCKDIR/$c" ) 2>/dev/null && { G=$c; break; }
 done
-if [[ -n $G ]]; then export CUDA_VISIBLE_DEVICES=$G; trap 'rm -f "$LOCKDIR/$G"' EXIT; echo "post on GPU$G"; else export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=8; echo "post on CPU"; fi
+[[ -n $G ]] && break; sleep 30
+done
+if [[ -n $G ]]; then export CUDA_VISIBLE_DEVICES=$G; trap 'rm -f "$LOCKDIR/$G"' EXIT; echo "post on GPU$G"; else export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=16; echo "post on CPU"; fi
 [[ -s "$run/best.pth" ]] || { echo "no best.pth in $run" >&2; exit 1; }
 PY=/opt/conda/envs/shared_audio/bin/python
 $PY experiments/geoprior_20261208/score_perimage.py "$run" --ckpt best --split val  > "$run/post_val.log" 2>&1
