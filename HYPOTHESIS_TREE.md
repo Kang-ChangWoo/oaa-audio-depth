@@ -45,6 +45,15 @@ Root H: geometry-prior learning (stage 1, no audio) and acoustic->geometry ident
     histogram stays valid only as a target for a learned reader. Cheapest next step on the prior
     side: add a stage-1 variant conditioned on first-arrival range per coarse direction
     (min depth per cell, low-passed) and compare ceilings at equal angular resolution.
+  - **L2c A x B joint check (HQ conference 2026-12-08), registered before running:** Developer B's
+    label-free per-heading range-energy profile (4 headings x 18 hop bins, no model) placed as
+    coarse sector support and scored by this lineage's prior-free scorer
+    (`profile_as_support.py`, val, CPU). Reading fixed in advance: (i) informative = MAE clearly
+    below the shuffled-clip control; (ii) supports the joint hypothesis = best label-free variant
+    within 20% of the GT-histogram oracle at the same layout and below the mean-scalar constant
+    (0.846 m); (iii) otherwise the profile needs a learned reader. Variants (energy, r^2-compensated
+    energy, onset one-hot) and both layouts are all reported. Expected from the earlier energy
+    counter-evidence: raw energy fails (ii).
   - fallback L2b if echo -> q fails while the ceiling holds: per-observation range profile +
     first-harmonic direction as the evidence object.
 - **Process failures (not hypothesis failures), fixed:** equal epochs at 10% pairs = 10x fewer
