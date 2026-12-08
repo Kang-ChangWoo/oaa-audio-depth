@@ -1,0 +1,53 @@
+"""Per-image test MAE for one or more runs -> <run>/perimage_<split>_<ckpt>.json.
+
+Metric = the table metric (core.metrics conventions): per image, cos-latitude x valid-mask weighted
+mean |pred - gt| in metres; the run MAE is the mean over images. Order = data-module test order, so
+files from different runs are paired by index (paired_ci.py checks n and the sample ids).
+
+  DATA_MODULE=data_0422 EVAL_BS=8 CUDA_VISIBLE_DEVICES=<n> python \
+      experiments/geoprior_20261208/score_perimage.py comparison_geoprior/geoA_a1_p01_det_s0 [...] \
+      [--ckpt best] [--split test]
+"""
+import os, sys, json, argparse
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, REPO); os.chdir(REPO)
+import torch
+from core.data import get_data_module
+from core.ckpt import load_run
+from core.metrics import cos_lat
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("runs", nargs="+")
+    ap.add_argument("--ckpt", default="best")
+    ap.add_argument("--split", default="test", choices=["val", "test"])
+    a = ap.parse_args()
+    DM = get_data_module()
+    bs = int(os.environ.get("EVAL_BS", 8))
+    for rd in a.runs:
+        model, dmode, nch, kind, poses, ck = load_run(rd, DM, a.ckpt, "cuda")
+        md = ck["args"].get("max_depth", 10.0)
+        ld = DM.loader(a.split, bs, False, 5, dmode)
+        per, ids = [], []
+        with torch.no_grad():
+            for b in ld:
+                x = b["spec"][:, :nch].cuda()
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    P = (model(x, view_poses=poses) if poses is not None else model(x)).float() * md
+                w = cos_lat(P.shape[-2], "cuda").view(1, 1, -1, 1) * b["mask"].cuda()
+                err = (P - b["depth"].cuda() * md).abs()
+                per += ((err * w).flatten(1).sum(1) / w.flatten(1).sum(1).clamp_min(1e-6)).tolist()
+                ids += [int(i) for i in b["idx"]]
+        out = {"run": rd, "ckpt": a.ckpt, "split": a.split, "n": len(per),
+               "mae_m": sum(per) / len(per), "idx": ids, "per_image_mae_m": per,
+               "data_module": os.environ.get("DATA_MODULE")}
+        dst = os.path.join(rd, f"perimage_{a.split}_{a.ckpt}.json")
+        json.dump(out, open(dst, "w"))
+        print(f"{rd}: n={len(per)} MAE={out['mae_m']:.4f} m -> {dst}", flush=True)
+        del model; torch.cuda.empty_cache()
+
+
+if __name__ == "__main__":
+    main()

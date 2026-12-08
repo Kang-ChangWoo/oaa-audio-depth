@@ -104,3 +104,12 @@ val 1.65 m / AbsRel 1.9 at nominal ep15 = 225 steps). Selection stays val-based 
 reference oaa_r8_fin warmup 8; the first launch used 4×10 by mistake) and `--val-every 10`
 (40 val checks per run = the reference's 40; at pair-frac 0.1 the 1200-sample val pass costs more
 than the 480-sample train pass). Total optimizer steps and selection rule unchanged.
+
+**Prereg amendment 3 (창우 2026-12-08, before any arm finished):**
+- Stage 1 latent masking `--mask-frac 0.75` (run `geo_ae_m75_s0`; val is scored under the same
+  fixed-seed mask). Plain AE latent 256×16×32 = depth map size (ratio 1.0) → identity map
+  (ae_val 0.039/0.049 m), not a prior. Phase A loads `geo_ae_m75_s0/geo_dec.pth`.
+- Phase A runs `--deterministic --seed-python-rng` (run names `geoA_<arm>_p01_det_s<seed>`):
+  measured run-to-run spread 9.26% (detcheck 2026-10-18) > the 5% GO bar.
+- GO test: `score_perimage.py` (per-image test MAE json, best.pth) → `paired_ci.py A1 vs best of
+  A2/A3` (paired bootstrap 10k, GO = rel ≥ 5% and CI lower > 0); same script for A3 vs A4.

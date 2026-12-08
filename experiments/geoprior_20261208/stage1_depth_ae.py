@@ -81,13 +81,21 @@ def main():
         return torch.sigmoid(dec_head(x))
 
     def run_val():
+        # same latent masking as training, from a FIXED generator, so the selection metric measures
+        # completion from partial structure (the prior), not the identity map; mask_frac 0 = plain AE
         enc.eval(); dec_up.eval(); dec_head.eval()
         se = n = 0.0
+        gval = torch.Generator(device=device); gval.manual_seed(1234)
         with torch.no_grad():
             for b in va:
                 gt = b["depth"].to(device); m = b["mask"].to(device) * wlat
                 with torch.autocast("cuda", dtype=torch.bfloat16):
-                    D = decode(enc(gt))
+                    z = enc(gt)
+                    if a.mask_frac > 0:
+                        keep = (torch.rand(z.shape[0], 1, z.shape[2], z.shape[3], device=device,
+                                           generator=gval) >= a.mask_frac)
+                        z = z * keep
+                    D = decode(z)
                 se += float(((D.float() - gt).abs() * m).sum()) * a.max_depth
                 n += float(m.sum())
         return se / max(n, 1e-6)
