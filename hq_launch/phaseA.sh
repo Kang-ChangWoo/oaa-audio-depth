@@ -5,6 +5,8 @@
 # a5 = decoder frozen at RANDOM init (control for a2: pretrained content vs merely not training the decoder)
 source "$(dirname "$0")/_env_geoprior.sh" "$1" || exit 1
 ARM="${2:?usage: phaseA.sh <gpu-index> <a1|a2|a3|a4> [seed]}"; SEED="${3:-0}"
+# J2 (A x B): ENC_INIT=<path to B's SSL checkpoint> [ENC_LR_MULT=0.1] TAG=ssl adds encoder-only init
+# (B's flags: --init <ckpt> --init-encoder-only --enc-lr-mult), e.g. ENC_INIT=.../ssl_b1_s0/last.pth TAG=ssl ... a2 0
 # GEO_RUN=<stage-1 run> TAG=<suffix> selects another stage 1 (e.g. GEO_RUN=geo_ae_in75_s0 TAG=in75);
 # the default is the Phase A stage 1 and an empty tag, so the original run names are unchanged.
 GEO="comparison_geoprior/${GEO_RUN:-geo_ae_m${MASK_PCT:-75}_s0}/geo_dec.pth"
@@ -29,5 +31,6 @@ RUN="geoA_${ARM}${TAG:-}_p01_det_s${SEED}"
 exec $PY experiments/geoprior_20261208/train_geo.py \
   --run-name "$RUN" --nviews 8 --lr 5e-4 --warmup-ep 80 --epochs 400 --val-every 10 --num-workers ${NW:-6} \
   --batch-size 3 --accum 11 --subset-aug --vdrop-kmax 4 \
+  ${ENC_INIT:+--init $ENC_INIT --init-encoder-only --enc-lr-mult ${ENC_LR_MULT:-0.1}} \
   --pair-frac 0.1 --seed "$SEED" --deterministic --seed-python-rng --out-dir comparison_geoprior $EXTRA \
   > "hq_launch/logs/${RUN}.log" 2>&1

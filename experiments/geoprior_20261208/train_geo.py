@@ -221,6 +221,11 @@ def make_parser():
     # geometry-prior feasibility (experiments/geoprior_20261208, HQ directive 2026-12-08 section 3)
     p.add_argument("--geo-dec-init", default="",
                    help="geo_dec.pth from stage1_depth_ae.py: load up_stages/head from the depth autoencoder")
+    # J2 (A x B): encoder-only initialisation from Developer B's SSL checkpoint. Same flag names and
+    # semantics as devB's train_oaa.py (--init <ckpt> --init-encoder-only [--enc-lr-mult m]).
+    p.add_argument("--init-encoder-only", action="store_true",
+                   help="with --init: load only the encoder-path tensors (enc/enc_extra/tf_pe/pose_emb/intra/inter); the decoder keeps what it has (seeded init or --geo-dec-init)")
+    p.add_argument("--enc-lr-mult", type=float, default=1.0, help="LR multiplier for the encoder-path tensors")
     p.add_argument("--geo-dec-freeze-random", action="store_true",
                    help="control: freeze the decoder at its RANDOM init (no stage-1 weights); separates the effect of the pretrained content from the effect of not training the decoder")
     p.add_argument("--geo-dec-freeze", action="store_true",
@@ -450,9 +455,17 @@ def main():
         model = torch.nn.parallel.DistributedDataParallel(model, device_ids=[int(os.environ["LOCAL_RANK"])],
                                                           find_unused_parameters=True)  # aux_head is not in the loss
 
-    if a.param_lr_mult == 1.0:
+    _ENC_PREFIX = ("enc.", "enc_extra.", "tf_pe", "pose_emb.", "intra.", "inter.")
+    if a.param_lr_mult == 1.0 and a.enc_lr_mult == 1.0:
         opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd)   # reference path
+    elif a.param_lr_mult == 1.0:
+        _encp = [q for n, q in raw_model.named_parameters() if n.startswith(_ENC_PREFIX)]
+        _rest = [q for n, q in raw_model.named_parameters() if not n.startswith(_ENC_PREFIX)]
+        opt = torch.optim.AdamW([{"params": _rest, "lr": a.lr}, {"params": _encp, "lr": a.lr * a.enc_lr_mult}], weight_decay=a.wd)
+        if is_main:
+            print(f"[enc-lr] {len(_encp)} encoder-path tensors at lr x{a.enc_lr_mult}, {len(_rest)} others at lr {a.lr}", flush=True)
     else:
+        assert a.enc_lr_mult == 1.0, "--enc-lr-mult and --param-lr-mult are not combined"
         # one parameter group for the zero/identity-initialised set, one for everything else. The
         # LambdaLR below scales both groups by the same factor, so the ratio is held all the way
         # through warmup and cosine decay.
@@ -479,9 +492,20 @@ def main():
 
     if a.init:                                       # fine-tune: load weights only (EMA state_dict), fresh opt/schedule
         ck = torch.load(a.init, map_location="cpu", weights_only=False)
-        raw_model.load_state_dict(ck["state_dict"]); ema.load_state_dict(ck["state_dict"])
-        if is_main:
-            print(f"[init] weights from {a.init} (fresh optimizer/schedule)", flush=True)
+        if a.init_encoder_only:
+            _keys = ck.get("encoder_keys") or [k for k in ck["state_dict"] if k.startswith(_ENC_PREFIX)]
+            _sd = {k: ck["state_dict"][k] for k in _keys}
+            assert all(k.startswith(_ENC_PREFIX) for k in _sd), "encoder-only init would overwrite non-encoder tensors"
+            _missing = raw_model.load_state_dict(_sd, strict=False).missing_keys
+            ema.load_state_dict(_sd, strict=False)
+            assert not [k for k in _missing if k.startswith(_ENC_PREFIX)], "encoder-only init: encoder keys missing in the checkpoint"
+            if is_main:
+                print(f"[init] encoder-path only: {len(_sd)} tensors from {a.init}; {len(_missing)} other tensors untouched "
+                      f"(decoder = {'stage-1 weights' if a.geo_dec_init else 'seeded init'})", flush=True)
+        else:
+            raw_model.load_state_dict(ck["state_dict"]); ema.load_state_dict(ck["state_dict"])
+            if is_main:
+                print(f"[init] weights from {a.init} (fresh optimizer/schedule)", flush=True)
 
     start_ep = 0
     if a.resume:                                     # continue training: restore model/EMA/opt, fast-forward the schedule
