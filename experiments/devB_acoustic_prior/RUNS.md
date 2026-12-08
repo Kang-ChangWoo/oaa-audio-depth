@@ -25,6 +25,7 @@ Post-processing of every finished arm: `post_stage2.sh <run_dir>` (val + test pe
 | ssl_b1_poseshuf_s0 | control 2: pose-shuffled SSL (B1 objective, poses permuted per sample) | 744a87c | pooled, 6 ep, same recipe as ssl_b1_s0 + --pose-shuffle | 12 600 | 1x3090 | queued (after the stage-2 seed arms) |
 | devB_S_p03_s0 | budget curve: scratch @3 % pairs (144 items) | 075dfad | --pair-frac 0.03, 1200 ep x 5 steps = 6000 (equal steps), warmup 120 ep, val every 30 | 6 000 | 1x3090 | queued (end of queue; justified by the positive epoch-100 early read) |
 | devB_B1_p03_s0 | budget curve: B1 (6-ep SSL encoder) @3 % pairs | 075dfad | as S p03 + --init ssl_b1_s0/last.pth --init-encoder-only --enc-lr-mult 0.1 | 6 000 | 1x3090 | queued (guard: ssl_b1_s0) |
+| devB_B1rep_p10_s0 | control 4 stage 2: B1 from the Replica-only SSL encoder @10 % | 387b384 | S recipe + --init ssl_b1_replica_s0/last.pth --init-encoder-only --enc-lr-mult 0.1 | 6 000 | 1x3090 | queued (guard: ssl_b1_replica_s0) |
 
 SSL epoch-1 stop rule (read at step 1000 of 2100, per-window means recovered from the cumulative log): B1 s0 T1 0.233, B1 s1 0.235 vs copy/pool-mean baseline 0.356 -> rule met, pretraining continues to 6 epochs. B0 (T1 not optimised) 0.67. T3 fell 2.4 -> 0.92 (sum of three z-scored L1 terms).
 
