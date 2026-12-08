@@ -11,9 +11,13 @@ for a in a1 a2 a3 a4 a5; do
   [ -f $r/train_done.json ] && RUNS="$RUNS $r" || echo "[skip] $r has no train_done.json"
 done
 EVAL_BS=8 $PY $X/score_perimage.py $RUNS --ckpt best --split test
+EVAL_BS=8 $PY $X/score_perimage.py $RUNS --ckpt best --split val
 P() { [ -f $C/geoA_$1_p01_det_s0/perimage_test_best.json ] && [ -f $C/geoA_$2_p01_det_s0/perimage_test_best.json ] && \
       { echo "== base $1 vs treat $2"; $PY $X/paired_ci.py $C/geoA_$1_p01_det_s0/perimage_test_best.json $C/geoA_$2_p01_det_s0/perimage_test_best.json; }; }
 P a1 a2; P a1 a3; P a3 a2; P a4 a3; P a5 a2; P a1 a5
+W() { [ -f $C/geoA_$1_p01_det_s0/perimage_val_best.json ] && [ -f $C/geoA_$2_p01_det_s0/perimage_val_best.json ] && \
+      { echo "== where (val): base $1 vs treat $2"; $PY $X/perimage_where.py $C/geoA_$1_p01_det_s0/perimage_val_best.json $C/geoA_$2_p01_det_s0/perimage_val_best.json; }; }
+W a1 a2; W a3 a2; W a5 a2
 for a in a1 a2; do
   echo "== probe $a"; EVAL_BS=8 $PY $X/decisive2_probe.py --run $C/geoA_${a}_p01_det_s0 --ckpt best --out $C/geoA_${a}_p01_det_s0/probe_test_best.json
 done

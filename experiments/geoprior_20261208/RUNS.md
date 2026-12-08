@@ -57,3 +57,9 @@ stop epoch, best-val epoch, `best.pth` size + md5, test MAE (`score_perimage.py`
 | simulated echo-energy profile vs depth histogram, clean and with capture defects | `evidence_profile_check.py` | W1 clean 0.98 m (mean-profile baseline 0.38); floor -20 dB 3.39; all three 2.38; mass beyond 6 m 0.086 / 0.42 / 0.27 | VERIFIED_KNOWLEDGE.md |
 | prior-free decoding of FIRST-ARRIVAL support, val 1200 | `support_baseline.py --kind onset` | exact 0.339 / 11 deg 0.360 / 22 deg 0.481 / 45 deg 0.678 / 90 deg 0.854 / direction-free 0.967 m | this file; coarser than 22 deg it is no worse than the histogram input |
 | A x B joint check: label-free heading profiles as sector support, val 1200 | `profile_as_support.py --n 1200` (code `bd38386`, registered before running; CPU, ~1 min) | energy 1.10 / onset 1.10 / energy x r^2 3.31 m; oracle 0.71-0.73; shuffled-clip 1.15; mean profile 1.11 | reading (iii): needs a learned reader. Result json off-repo: `results/profile_as_support_val1200.json`, 3206 B, md5 `70df64841ad4717df400f4e608eab4b2`; VERIFIED_KNOWLEDGE.md |
+
+## Invalid / stopped
+
+| what | when | reason |
+|---|---|---|
+| CPU per-image val scoring of a1 / a2 / a3 on the analysis node (3 processes) | 2026-12-08, stopped after ~10 min on HQ's request, no output written | **invalid: opened a GPU context (254 MiB each) on a card reserved for another researcher, without a ledger lock.** Compute was on CPU, but the pin-memory DataLoader initialised CUDA. Fixed: `SCORE_DEVICE=cpu` now hides all cards; val scoring moved into `hq_launch/phaseA_post.sh` (locked card on node A) |
