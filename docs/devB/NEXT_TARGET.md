@@ -11,3 +11,5 @@ Plan from BEST_MODEL: (1) finish B1e1, S s0/s1 (today), then B0/B1/B2 from the 6
 test scores -> `paired_ci.py` B1 vs S; (3) if positive on either seed, split the per-image deltas by scene and by mean depth to find
 *where* the prior helps and maximise there (encoder lr, freeze schedule, SSL length) before any new hypothesis; (4) if not, apply
 the pre-committed V2 by failure signature (DESIGN §7d).
+
+Update 2026-12-08T10:56Z: J1 (joint test) showed waveform energy profiles alone decode to 1.084 m (worse than the mean map), so the only candidate carrier of the prior is the cross-heading task T1. The pose-shuffled SSL control (`ssl_b1_poseshuf_s0`) is therefore queued now rather than after GO: if B1's stage-2 gain survives pose shuffling, the gain is generic masked modelling, not geometry.

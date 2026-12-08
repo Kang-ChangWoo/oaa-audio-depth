@@ -11,3 +11,4 @@ Each entry: what, the fair-experiment evidence, why it failed (implementation / 
 | E2 tail + sweep augmentation as one deployment recipe | cycle 17 E2: tail f 0.05, sweep 3 ms f 0.22, but floor -20 f 0.84 (bar 0.75) | method (interference) | the two augmentations trade one axis; report both operating points |
 | 40-ep CDR "clean cost" vs the single paper checkpoint | cost +0.015-0.026 was a seed-selection artefact; vs matched controls -0.002 | measurement | never compare against one selected seed at 100 % |
 | instance-norm input baseline (cycle 23) | withdrawn before running (HQ v4 role split) | scope | normalisation is l2re / Echo Hearing's topic |
+| J1: label-free range-energy profiles as A's range support (joint test) | val 1.084 m vs mean map 0.751; sector = direction-free | hypothesis (evidence content) | raw energy profiles carry no decodable range evidence without a prior; B's value must come from cross-heading prediction (T1) |
