@@ -70,6 +70,7 @@ stop epoch, best-val epoch, `best.pth` size + md5, test MAE (`score_perimage.py`
 | after a5: score a5 against a2 and a1 (`hq_launch/score_pair.sh 5 ...`), then `geoA_a2_p01_det_s1` (`hq_launch/phaseA.sh 5 a2 1`) | this commit | chained on card 5 | 400 ep ~7.5 GPU-h | a5 scoring skipped (run stopped); `geoA_a2_p01_det_s1` running since 2026-12-09 |
 | `geoA_a1_p01_det_s1` (`hq_launch/phaseA.sh 4 a1 1`) on node C card 4, this session's other card, once its mic-count run `0820_mgrep_m20_s2` exits | this commit | chained on card 4 | 400 ep ~7.5 GPU-h | queued behind the mic-count run |
 | seed-1 pair scoring (`hq_launch/score_pair.sh <card> geoA_a1_p01_det_s1 geoA_a2_p01_det_s1`) | this commit | by whichever chain ends last | eval ~10 min | queued |
+| queue change 2026-12-09: the mic-count run on card 4 is at epoch 34 of 40 (~2 h per epoch), so card 4 frees ~12 h from now. Both cards now run one shared ordered queue, each taking the first run that does not exist yet when it is free: `geoA_a1_p01_det_s1` (`phaseA.sh <card> a1 1`), then Phase E `geoE_a2_p001`, `geoE_a1_p001`, `geoE_a2_p005`, `geoE_a1_p005` (`phaseE.sh <card> <arm> <pct> 0`); after each run, any complete pair is scored with `score_pair.sh` | this commit | node C cards 4 and 5 | ~7.5 GPU-h per run (Phase E prereg) | queued; replaces the two fixed chains above |
 
 ## Invalid / stopped
 
