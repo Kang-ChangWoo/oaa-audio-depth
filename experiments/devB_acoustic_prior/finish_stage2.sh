@@ -8,6 +8,7 @@ export DATA_MODULE=data_0422 PYTHONDONTWRITEBYTECODE=1; PY=/opt/conda/envs/share
 pj() { ls "$1"/perimage_test*.json 2>/dev/null | head -1; }
 BS=$(pj "$S"); BT=$(pj "$T"); [[ -s $BS && -s $BT ]] || { echo "missing per-image test json: S=$BS T=$BT" >&2; exit 1; }
 echo "== paired CI (base = scratch $S, treat = $T)"; $PY experiments/geoprior_20261208/paired_ci.py "$BS" "$BT"
+echo "== unselected last-checkpoint test (no val selection)"; LS=$(ls "$S"/perimage_test*last*.json 2>/dev/null | head -1); LT=$(ls "$T"/perimage_test*last*.json 2>/dev/null | head -1); [[ -s $LS && -s $LT ]] && $PY experiments/geoprior_20261208/paired_ci.py "$LS" "$LT" || echo "no last-ckpt per-image files"
 echo "== validation (selection split, reference only)"; for d in "$S" "$T"; do v=$(ls "$d"/perimage_val*.json 2>/dev/null | head -1); [[ -s $v ]] && $PY -c "import json,sys;j=json.load(open('$v'));import statistics;print('$d', round(statistics.mean(j['per_image_mae_m']),4))"; done
 echo "== decisive probe (treatment)"; [[ -s "$T/probe_test.json" ]] && $PY -c "import json;j=json.load(open('$T/probe_test.json'));print(json.dumps({k:(round(v,4) if isinstance(v,float) else v) for k,v in j.items()}, indent=1))" || echo "no probe json"
 echo "== where does it help"; $PY experiments/devB_acoustic_prior/perimage_split.py "$BS" "$BT" --out "$T/perimage_split_vs_scratch.json"
