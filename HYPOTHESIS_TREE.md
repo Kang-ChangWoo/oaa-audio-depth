@@ -85,3 +85,4 @@ Closed: AFM / backbone swaps (no further repeats).
   Prediction: dssl below d -> the acoustic prior carries cross-heading geometry usable by A's interface (combine lineages);
   equal -> redundant with the interface (keep lineages separate). Launch: `hq_launch/j2.sh <gpu> <d|dssl> [seed]` on n11
   HEAR360 cards after locking (HQ runs it).
+  **Superseded (HQ 2026-12-09):** replaced by the additivity arm — B's SSL encoder + A's FROZEN depth-pretrained decoder on A's harness (`geoA_a2ssl_p01_det_s0`, `ENC_INIT=... TAG=ssl phaseA.sh <card> a2 0`, running on n1 GPU7 since 2026-12-08 21:44 UTC). Read against A's a2 (0.3024) and a1 (0.3149) per-image test with paired CI; additive ≈ 7–8 % over a1, redundant ≈ 4 %. Scratch reference = A's harness value; B's own scratch (0.3599) differs by recipe (warm-up 80 vs 40 ep, harness defaults).
