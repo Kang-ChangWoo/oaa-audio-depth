@@ -5,7 +5,9 @@
 # a5 = decoder frozen at RANDOM init (control for a2: pretrained content vs merely not training the decoder)
 source "$(dirname "$0")/_env_geoprior.sh" "$1" || exit 1
 ARM="${2:?usage: phaseA.sh <gpu-index> <a1|a2|a3|a4> [seed]}"; SEED="${3:-0}"
-GEO="comparison_geoprior/geo_ae_m${MASK_PCT:-75}_s0/geo_dec.pth"
+# GEO_RUN=<stage-1 run> TAG=<suffix> selects another stage 1 (e.g. GEO_RUN=geo_ae_in75_s0 TAG=in75);
+# the default is the Phase A stage 1 and an empty tag, so the original run names are unchanged.
+GEO="comparison_geoprior/${GEO_RUN:-geo_ae_m${MASK_PCT:-75}_s0}/geo_dec.pth"
 EXTRA=""
 case "$ARM" in
   a1) ;;
@@ -16,7 +18,7 @@ case "$ARM" in
   *) echo "unknown arm $ARM"; exit 1 ;;
 esac
 case "$ARM" in a2|a3|a4) [ -f "$GEO" ] || { echo "missing $GEO - run stage1.sh first"; exit 1; } ;; esac
-RUN="geoA_${ARM}_p01_det_s${SEED}"
+RUN="geoA_${ARM}${TAG:-}_p01_det_s${SEED}"
 # pair-frac 0.1 has 10x fewer optimizer steps per epoch, so the step budget is equalised to the
 # full-data 40-ep recipe by 10x the epochs (same LR schedule shape, same total steps ~5800).
 # warmup 80 = 10x the reference oaa_r8_fin warmup_ep 8 (configs/replica/oaa_r8_fin.json).

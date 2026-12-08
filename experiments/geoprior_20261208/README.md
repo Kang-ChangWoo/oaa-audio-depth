@@ -268,3 +268,16 @@ as far as the scratch decoder's 0.30). a5 = decoder frozen at its random init
 converged a2). Reading fixed now: a5 within 5% of a2 on val best -> (R), the "pretrained"
 part is not what helps and the claim becomes "freeze the decoder at low pair budgets";
 a5 clearly worse than a1 -> (P); in between -> both contribute, reported as such.
+
+**Phase A arm a2in75 (prereg 2026-12-09, before the run and before any test score).** Dose test
+of the prior's quality, the complement of a5. Stage 1 V2 (`hq_launch/stage1_v2.sh`, input-patch
+masking 0.75, standard MAE: the encoder never sees 75% of the depth map, so the decoder must
+complete geometry; ~1 GPU-h) then
+`GEO_RUN=geo_ae_in75_s0 TAG=in75 bash hq_launch/phaseA.sh <card> a2 0` (frozen, same recipe,
+400 epochs, ~7.5 GPU-h, one seed; same budget because it is compared with the converged a2).
+Reading fixed now, on per-image val of best.pth and the unselected last epoch: a2in75 better
+than a2 by >= 3% -> the content of the stage-1 weights matters and a stronger prior is the way
+to enlarge the gain (method V2); within 3% -> prior quality is not the lever at this pair
+budget; worse -> completion-trained decoders transfer worse than reconstruction-trained ones,
+reported as such. Read together with a5 (random frozen decoder): a5 ~ a2 ~ a2in75 means the
+gain is regularisation only.
