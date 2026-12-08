@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-08",
-  "metric": "MAE in metres, Replica off3. Each row states its aggregation: 'per_image' = table metric (per image cos-latitude x mask weighted MAE, mean over images; score_perimage.py / compare.json); 'pooled' = training-log val_MAE (all weighted pixels of the split pooled; quick_val). Rows with different aggregation or split must not be compared. Pooled val rows are interim values of runs still training and get replaced by per-image test and val scores from hq_launch/phaseA_post.sh.",
+  "metric": "MAE in metres, Replica off3. Each row states its aggregation: 'per_image' = table metric (per image cos-latitude x mask weighted MAE, mean over images; score_perimage.py / compare.json); 'pooled' = training-log val_MAE (all weighted pixels of the split pooled; quick_val). Rows with different aggregation or split must not be compared.",
   "accuracy_vs_pairs": [
     {
       "pairs_pct": 100,
@@ -13,47 +13,39 @@
     },
     {
       "pairs_pct": 10,
+      "run": "geoA_a1_p01_det_s0",
+      "split": "test",
+      "aggregation": "per_image",
+      "mae_m": 0.3149,
+      "decoder": "scratch",
+      "val_per_image_mae_m": 0.3548
+    },
+    {
+      "pairs_pct": 10,
       "run": "geoA_a2_p01_det_s0",
-      "split": "val",
-      "mae_m": 0.3141,
+      "split": "test",
+      "aggregation": "per_image",
+      "mae_m": 0.3024,
       "decoder": "pretrained, frozen",
-      "epoch": 219,
-      "interim": false,
-      "aggregation": "pooled",
-      "note": "final best of the 400-epoch run; pooled val, per-image scores pending"
+      "val_per_image_mae_m": 0.3282
     },
     {
       "pairs_pct": 10,
       "run": "geoA_a3_p01_det_s0",
-      "split": "val",
-      "mae_m": 0.3358,
+      "split": "test",
+      "aggregation": "per_image",
+      "mae_m": 0.3036,
       "decoder": "pretrained, fine-tuned",
-      "epoch": 239,
-      "interim": false,
-      "aggregation": "pooled",
-      "note": "final best of the 400-epoch run; pooled val, per-image scores pending"
-    },
-    {
-      "pairs_pct": 10,
-      "run": "geoA_a1_p01_det_s0",
-      "split": "val",
-      "mae_m": 0.3395,
-      "decoder": "scratch",
-      "epoch": 289,
-      "interim": false,
-      "aggregation": "pooled",
-      "note": "final best of the 400-epoch run; pooled val, per-image scores pending"
+      "val_per_image_mae_m": 0.3479
     },
     {
       "pairs_pct": 10,
       "run": "geoA_a4_p01_det_s0",
-      "split": "val",
-      "mae_m": 0.7241,
+      "split": "test",
+      "aggregation": "per_image",
+      "mae_m": 0.7476,
       "decoder": "pretrained, shuffled echo (control)",
-      "epoch": 399,
-      "interim": false,
-      "aggregation": "pooled",
-      "note": "final best of the 400-epoch run; pooled val, per-image scores pending"
+      "val_per_image_mae_m": 0.7503
     },
     {
       "pairs_pct": 5,
@@ -201,5 +193,65 @@
         "last": 0.3458
       }
     ]
+  },
+  "paired_ci_test_10pct": [
+    {
+      "base": "scratch",
+      "treat": "frozen",
+      "mean_diff_m": 0.0125,
+      "ci95_m": [
+        0.0082,
+        0.0169
+      ],
+      "rel": 0.04,
+      "treat_better_frac": 0.62
+    },
+    {
+      "base": "scratch",
+      "treat": "finetuned",
+      "mean_diff_m": 0.0113,
+      "ci95_m": [
+        0.0075,
+        0.0153
+      ],
+      "rel": 0.036,
+      "treat_better_frac": 0.5675
+    },
+    {
+      "base": "finetuned",
+      "treat": "frozen",
+      "mean_diff_m": 0.0012,
+      "ci95_m": [
+        -0.0032,
+        0.0053
+      ],
+      "rel": 0.004
+    },
+    {
+      "base": "shuffled",
+      "treat": "finetuned",
+      "mean_diff_m": 0.444,
+      "ci95_m": [
+        0.4329,
+        0.4555
+      ],
+      "rel": 0.594
+    }
+  ],
+  "where_val_scratch_vs_frozen": {
+    "note": "per-image val (selection split, so optimistic for every arm)",
+    "all_rel": 0.075,
+    "by_scene_rel": {
+      "apartment_1": 0.047,
+      "frl_apartment_4": 0.112,
+      "office_3": 0.05
+    },
+    "by_gt_mean_depth_quartile_rel": [
+      0.04,
+      0.103,
+      0.096,
+      0.061
+    ],
+    "corr_diff_vs_scratch_error": 0.515
   }
 }

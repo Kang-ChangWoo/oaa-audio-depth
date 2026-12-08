@@ -10,20 +10,40 @@
     "aggregation": "per_image, test"
   },
   "best_low_pair": {
-    "status": "training finished (400 epochs); validation only, single seed; per-image test score and paired CI pending (hq_launch/phaseA_post.sh)",
+    "status": "scored (per-image, test, validation-selected best.pth, bf16 GPU); single seed",
     "run": "geoA_a2_p01_det_s0",
     "what": "OAA r8, decoder (up_stages + head) initialised from the depth-only stage 1 (geo_ae_m75_s0) and frozen; 10% pairs (480), 400 epochs",
     "code_sha": "197326c",
     "launcher": "hq_launch/phaseA.sh <card> a2 0",
     "checkpoint": "comparison_geoprior/geoA_a2_p01_det_s0/best.pth (node A; 61,520,213 B; md5 5482ead1ab74c70eaf8841926d7b420d)",
     "stage1_checkpoint": "comparison_geoprior/geo_ae_m75_s0/geo_dec.pth (md5 1467a5769f43298ce25df03171abc405)",
-    "val_mae_m_best": 0.3141,
-    "val_best_epoch": 219,
-    "same_recipe_scratch_val_mae_m": 0.3395,
-    "scratch_epoch": 289,
-    "source": "hq_launch/logs/geoA_a{1,2}_p01_det_s0.log",
-    "aggregation": "pooled val_MAE from the training log; NOT the per-image table metric of reference_full_pairs (per_image, test). Not comparable until phaseA_post.sh scores it.",
-    "rel_gap_vs_scratch_pooled_val": 0.075
+    "source": "hq_launch/logs/phaseA_post.log (6125 B, md5 7a3d8244b6f8504f00386813661f915f), comparison_geoprior/<run>/perimage_*_best.json",
+    "aggregation": "per_image; same metric and split as reference_full_pairs",
+    "test_mae_m": 0.3024,
+    "val_mae_m_per_image": 0.3282,
+    "vs_scratch_same_recipe": {
+      "scratch_test_mae_m": 0.3149,
+      "mean_diff_m": 0.0125,
+      "ci95_m": [
+        0.0082,
+        0.0169
+      ],
+      "rel_improvement": 0.04,
+      "prereg_go_bar": "rel >= 5% and CI lower > 0",
+      "passed": false,
+      "reading": "gain is positive with CI above 0 but 4.0% < 5% bar; one seed"
+    },
+    "tie": "fine-tuned decoder (geoA_a3) scores 0.3036 on test; frozen vs fine-tuned differ by 0.0012 m, CI [-0.0032, 0.0053]",
+    "echo_dependence_probe_test": {
+      "correct": 0.3024,
+      "same_scene_other_echo": 0.9496,
+      "silence": 0.7575,
+      "pose_plus_15deg": 0.3248
+    },
+    "pooled_val_best": {
+      "mae_m": 0.3141,
+      "epoch": 219
+    }
   },
   "start_next_work_from": "best_low_pair (frozen pretrained decoder), not from the scratch recipe"
 }
