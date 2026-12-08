@@ -1,7 +1,7 @@
 {
- "updated_utc": "2026-12-08T17:39Z",
+ "updated_utc": "2026-12-08T23:00Z",
  "lineage": "HEAR360 Developer B -- acoustic prior from unpaired echoes (branch devB/acoustic-prior)",
- "status": "verdict 1 (epoch-1 encoder, one seed): per-image test 0.3478 vs scratch 0.3599 (+3.4 %, CI [1.6, 5.1] %) -> PIVOT band, CI > 0; main verdict with 6-epoch encoders ~21:50 UTC",
+ "status": "verdict 2 (seed 0): B1 (6-epoch SSL) per-image test 0.3459 vs scratch 0.3599 = +3.9 % [2.0, 5.8]; PIVOT band; gain = geometric pretext tasks (B0 plain MAE gives none); scene-dependent (+0.086 frl_apartment_5, -0.032 apartment_2); seed-1 arms pending",
  "best_config": {
   "stage1_ssl": {
    "run": "ssl_b1_s0",
@@ -25,10 +25,11 @@
     "bytes": 69497562,
     "md5": "034dec9880ca44309ca7640d4bc1b2b8"
    },
-   "seed1_final_T1": 0.0991
+   "seed1_final_T1": 0.0991,
+   "checkpoint_used": "last.pth (6 epochs); the epoch-1 checkpoint gives the same stage-2 result"
   },
   "stage2": {
-   "run": "devB_B1e1_p10_s0",
+   "run": "devB_B1_p10_s0",
    "recipe": "reference r8 recipe, --pair-frac 0.1 (seed 12345), 400 ep, warmup 40, --deterministic --seed-python-rng, --init-encoder-only --enc-lr-mult 0.1, seed 0",
    "interim_val_MAE_m": {
     "epoch": 100,
@@ -40,15 +41,15 @@
     "note": "pre-registered early read (25 % of steps): B1 from the epoch-1 SSL encoder beats both scratch seeds by 0.09-0.12 m on validation; one seed; not a verdict"
    },
    "per_image_test_MAE_m": {
-    "best_ckpt": 0.3478,
-    "last_ckpt": 0.3488,
+    "best_ckpt": 0.3459,
+    "last_ckpt": 0.3506,
     "scratch_s0": 0.3599,
     "scratch_s1": 0.5981,
     "paired_diff_vs_s0": [
-     0.0121,
+     0.014,
      [
-      0.0057,
-      0.0183
+      0.0072,
+      0.021
      ]
     ]
    },

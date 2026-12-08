@@ -13,3 +13,5 @@ Each entry: what, the fair-experiment evidence, why it failed (implementation / 
 | instance-norm input baseline (cycle 23) | withdrawn before running (HQ v4 role split) | scope | normalisation is l2re / Echo Hearing's topic |
 | J1: label-free range-energy profiles as A's range support (joint test) | val 1.084 m vs mean map 0.751; sector = direction-free | hypothesis (evidence content) | raw energy profiles carry no decodable range evidence without a prior; B's value must come from cross-heading prediction (T1) |
 | B1 at 3 % pairs with encoder lr x 0.1 | PIVOT at 25 %: val 0.779 vs scratch 0.519 (epoch 300 of 1200) | method (optimisation) | at 144 pairs the pinned encoder does not adapt; V2a (lr x 1.0) tests the signature |
+| B2: SSL encoder frozen for the first half of stage 2 | -30.6 % vs scratch (0.470 vs 0.360), seed 0 | method | the encoder must adapt from step 0 when the decoder is scratch |
+| B0: plain multichannel MAE (T2 only) as the acoustic prior | -1.3 % [-2.6, +0.1] vs scratch; B1 - B0 = +0.0185 [+0.0119,+0.0251] rel 5.1% | method (objective) | masked modelling alone carries no geometry; the cross-heading / arrival tasks do |
