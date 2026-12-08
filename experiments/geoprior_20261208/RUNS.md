@@ -31,7 +31,7 @@ Sizes / md5 of the kept directories: to be filled by HQ (not reachable from the 
 | `geoA_a3_p01_det_s0` (decoder init, fine-tuned) | `197326c` | node A, card 6 | `... 6 a3 0` | same | running, ep 100: val 0.472 m | same pattern |
 | `geoA_a4_p01_det_s0` (a3 + shuffled echo) | `197326c` | node A, card 7 | `... 7 a4 0` | same; early-stop eligible from ep 130 (amendment 4) | running, ep 100: best val 0.745 m, flat | same pattern |
 
-Interim values are validation MAE of the EMA weights, not verdicts. On completion this table gets:
+Interim values are validation MAE of the EMA weights, not verdicts. Epoch 190 (val best): A1 0.379, A2 0.317, A3 0.340, A4 0.734; the A1-A2 gap shrank from 34% (epoch 100) to 16%, A1 still falling 0.010 m per 10 epochs vs 0.002 for A2/A3. On completion this table gets:
 stop epoch, best-val epoch, `best.pth` size + md5, test MAE (`score_perimage.py`), the
 `paired_ci.py` outputs and the decision.
 
@@ -42,6 +42,7 @@ stop epoch, best-val epoch, `best.pth` size + md5, test MAE (`score_perimage.py`
 | stage 1 V2, input-patch mask | `hq_launch/stage1_v2.sh` | `8fb91bb` | ~1 GPU-h | deprioritised (HYPOTHESIS_TREE L1c) |
 | stage 1 for D, range support -> depth | `hq_launch/stage1_sup.sh` | this commit (depth-only loader) | 20 ep; loader measured 3.2 s per 40 batches of 16 (CPU), so GPU-bound, est. <= 1 GPU-h | requested; gives the ceiling curve; runs on any node holding the depth maps of the 12 train + 3 val scenes |
 | stage 1 for D, bin-count control (K 32, log bins) | `K=32 SPACING=log hq_launch/stage1_sup.sh <card>` | `f4444ab` or later | same, <= 1 GPU-h | parallel with the K 16 run: does the prior need finer range than the input resolves (0.57 m/hop)? Reading: ceiling(K32) within 5% of ceiling(K16) at 90 deg -> keep K 16 |
+| stage 1 for D, first-arrival support | `KIND=onset hq_launch/stage1_sup.sh <card>` | this commit | <= 1 GPU-h | parallel with the two above. Input = nearest range per direction (what an onset measures). Reading: at 90 deg, ceiling(onset) <= ceiling(hist) -> the prior loses nothing by taking the acoustically observable input, and D switches to it |
 | D arms d / dshuf / dscr / dft | `hq_launch/phaseD.sh` | `5e74f8e` | 7.5 GPU-h per arm, early-stop rule | held: evidence operator owned by another line (HYPOTHESIS_TREE L2) |
 
 ## CPU-only checks already run
@@ -52,3 +53,4 @@ stop epoch, best-val epoch, `best.pth` size + md5, test MAE (`score_perimage.py`
 | `depth_to_support`, D forward, stage-1 weight load | inline smoke tests (not kept as files) | pass | commit messages `57da2ba`, `5e74f8e` |
 | prior-free support decoding + constant baselines, val 1200 | `support_baseline.py` | mean map 0.751 m; support exact 0.158 / 11 deg 0.275 / 22 deg 0.464 / 45 deg 0.721 / 90 deg 0.912 / direction-free 1.023 m | VERIFIED_KNOWLEDGE.md |
 | simulated echo-energy profile vs depth histogram, clean and with capture defects | `evidence_profile_check.py` | W1 clean 0.98 m (mean-profile baseline 0.38); floor -20 dB 3.39; all three 2.38; mass beyond 6 m 0.086 / 0.42 / 0.27 | VERIFIED_KNOWLEDGE.md |
+| prior-free decoding of FIRST-ARRIVAL support, val 1200 | `support_baseline.py --kind onset` | exact 0.339 / 11 deg 0.360 / 22 deg 0.481 / 45 deg 0.678 / 90 deg 0.854 / direction-free 0.967 m | this file; coarser than 22 deg it is no worse than the histogram input |

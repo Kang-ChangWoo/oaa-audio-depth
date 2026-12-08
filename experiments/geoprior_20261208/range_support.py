@@ -20,11 +20,22 @@ def centers(K, lo=0.02, device=None, spacing="log"):
     return torch.logspace(math.log10(lo), 0.0, K, device=device)
 
 
-def depth_to_support(d, m, K, cell=16, lo=0.02, spacing="log"):
+def depth_to_support(d, m, K, cell=16, lo=0.02, spacing="log", kind="hist"):
     """d, m: (B,1,H,W) depth/max_depth and valid mask -> q (B,K,H/cell,W/cell), sums to 1 over K.
-    A cell with no valid pixel gets the uniform distribution (no evidence)."""
+    A cell with no valid pixel gets the uniform distribution (no evidence).
+    kind "hist": histogram of all depths in the direction cell.
+    kind "onset": one-hot at the NEAREST depth in the cell = the first-arrival range of that
+    direction, the quantity an echo onset measures (energy does not follow the depth histogram:
+    evidence_profile_check.py). After angular blur it is the distribution of first-arrival ranges."""
     c = centers(K, lo, d.device, spacing)
     c = c.log() if spacing == "log" else c
+    if kind == "onset":
+        near = -F.max_pool2d(-torch.where(m > 0, d, torch.full_like(d, 2.0)), cell)     # min valid depth per cell
+        ok = (near < 1.5).to(d.dtype)
+        x = near.clamp(1e-4, 1.0).squeeze(1)
+        idx = torch.bucketize(x.log() if spacing == "log" else x, (c[1:] + c[:-1]) / 2)
+        oh = F.one_hot(idx, K).permute(0, 3, 1, 2).to(d.dtype)
+        return torch.where(ok > 0, oh, torch.full_like(oh, 1.0 / K))
     x = d.clamp_min(1e-4).squeeze(1)
     idx = torch.bucketize(x.log() if spacing == "log" else x, (c[1:] + c[:-1]) / 2)     # nearest centre
     oh = F.one_hot(idx, K).permute(0, 3, 1, 2).to(d.dtype) * m

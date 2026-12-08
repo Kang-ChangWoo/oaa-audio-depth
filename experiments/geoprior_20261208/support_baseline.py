@@ -19,7 +19,7 @@ from range_support import depth_to_support, angular_blur, centers
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--K", type=int, default=16); ap.add_argument("--spacing", default="tof")
+    ap.add_argument("--K", type=int, default=16); ap.add_argument("--spacing", default="tof"); ap.add_argument("--kind", default="hist")
     ap.add_argument("--split", default="val"); ap.add_argument("--max-depth", type=float, default=10.0)
     a = ap.parse_args()
     DM = get_data_module()
@@ -41,14 +41,14 @@ def main():
         return (((P - d).abs() * w).flatten(1).sum(1) / w.flatten(1).sum(1).clamp_min(1e-6) * a.max_depth).tolist()
 
     for d, m in DataLoader(D(a.split, "r8"), batch_size=32, num_workers=8):
-        q = depth_to_support(d, m, a.K, spacing=a.spacing)
+        q = depth_to_support(d, m, a.K, spacing=a.spacing, kind=a.kind)
         for x in sigs:
             qq = q if x == 0 else angular_blur(q, *(torch.full((q.size(0),), float(x)),) * 2)
             e = (qq * c).sum(1, keepdim=True)
             per[f"support_sigma_{x:g}"] += mae(F.interpolate(e, size=(256, 512), mode="bilinear", align_corners=False), d, m)
         per["train_mean_map"] += mae(mean_map.expand_as(d), d, m)
         per["train_mean_scalar"] += mae(torch.full_like(d, mean_scalar), d, m)
-    out = {"split": a.split, "K": a.K, "spacing": a.spacing, "n": len(per["train_mean_map"]),
+    out = {"split": a.split, "kind": a.kind, "K": a.K, "spacing": a.spacing, "n": len(per["train_mean_map"]),
            "mae_m": {k: sum(v) / len(v) for k, v in per.items()}}
     print(json.dumps(out, indent=1))
 

@@ -44,6 +44,8 @@ def main():
     p.add_argument("--max-ang", type=float, default=8.0,
                    help="max angular blur sigma in cells (8 = 90 deg); the array resolves direction coarsely")
     p.add_argument("--spacing", default="tof", choices=["tof", "log"])
+    p.add_argument("--kind", default="hist", choices=["hist", "onset"],
+                   help="hist = depth histogram per direction; onset = first-arrival (nearest) range per direction")
     p.add_argument("--out-dir", default="comparison_geoprior")
     a = p.parse_args()
     torch.manual_seed(a.seed)
@@ -89,7 +91,7 @@ def main():
         with torch.no_grad():
             for b in va:
                 gt = b["depth"].to(device); mk = b["mask"].to(device)
-                q = depth_to_support(gt, mk, a.K, spacing=a.spacing)
+                q = depth_to_support(gt, mk, a.K, spacing=a.spacing, kind=a.kind)
                 if corrupt:
                     q = corrupt_support(q, g, **ckw)
                 if ang is not None:
@@ -109,7 +111,7 @@ def main():
         t0 = time.time(); run = 0.0; nb = 0
         for b in tr:
             gt = b["depth"].to(device, non_blocking=True); mk = b["mask"].to(device)
-            q = corrupt_support(depth_to_support(gt, mk, a.K, spacing=a.spacing), **ckw)
+            q = corrupt_support(depth_to_support(gt, mk, a.K, spacing=a.spacing, kind=a.kind), **ckw)
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 D = decode(q)
             w = mk * wlat
