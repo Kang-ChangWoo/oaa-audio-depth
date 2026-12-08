@@ -14,3 +14,14 @@
 | exact support vs cell-mean depth | 0.019 m (K 32 log), 4 val samples | smoke test | sanity of `depth_to_support` only |
 
 Not yet verified (do not cite): any Phase A or D test number; EchoDiffusion paper body.
+
+## Developer B (acoustic prior) — verified entries, branch devB/acoustic-prior
+
+| fact | value | source | scope / caveat |
+|---|---|---|---|
+| label-free first-reflection onset tracks the nearest surface | Spearman 0.93 (global nearest) / 0.79 (heading hemisphere) at -20 dB below the direct peak, skip 96 samples; -30 dB saturates at the skip boundary (0.35) | `experiments/devB_acoustic_prior/checks/onset_sweep_db-20_skip96.json` (b3cf026) | 200 Replica TRAIN clips x 4 headings; own detector, independent of A's physcheck |
+| 18-bin log range-energy profile tracks the hemisphere depth histogram | mean per-clip Spearman 0.81 | `checks/targets_check_n200_s0.json` (b3cf026) | one hop = 0.57 m bins; hemisphere = +-90 deg about the heading |
+| broadband ILD vs left-right mean-depth asymmetry | rho -0.34 (physically expected sign), permutation null 95 % 0.06 | same file | hemisphere scale only; weaker than A's cosine-fit statistic (different measure) |
+| masked-heading target is not solvable by copying | L1 to pool mean 0.072, to mirror heading 0.074, to +-90 deg heading 0.117 (log1p units; target std 0.21) | same file | copy baselines = pool mean; the SSL T1 loss must fall well below 0.072 (0.356 standardised) |
+| SSL T1 learns beyond copying after one epoch | epoch-1 mean T1 0.270 (B1 s0) / 0.283 (B1 s1) vs 0.356 baseline; B0 (T1 not optimised) 0.684 | `experiments/devB_acoustic_prior/results/ssl_epoch1_losses.json` (runs off-repo) | loss-level only; no downstream number yet |
+| unselected from-scratch seeds of the paper recipe spread widely | val120 clean 0.2629 / 0.2882 (seeds 1, 2, last.pth) vs the paper checkpoint 0.2543 (best.pth); test slice 0.2613 / 0.2726 vs 0.2211 | branch `cdr/results-20261208`, `experiments/augcapture_ft_20261204/results/tradeoff_40ep/` | the 0.2368 reference is a SELECTED seed: single-checkpoint comparisons carry a 0.03-0.04 m seed term; best.pth re-scoring in progress |

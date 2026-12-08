@@ -1,0 +1,34 @@
+{
+ "ssl_b1_s0": {
+  "epoch0": {
+   "epoch": 0,
+   "t1": 0.26991717364816437,
+   "t2": 0.1642973773225787,
+   "t3": 1.0577491846680642,
+   "steps": 2100,
+   "sec": 3927.040444612503
+  }
+ },
+ "ssl_b1_s1": {
+  "epoch0": {
+   "epoch": 0,
+   "t1": 0.2826240329293623,
+   "t2": 0.17757961658140023,
+   "t3": 1.0656356383398884,
+   "steps": 2100,
+   "sec": 3904.253187894821
+  }
+ },
+ "ssl_b0_s0": {
+  "epoch0": {
+   "epoch": 0,
+   "t1": 0.6840814071113155,
+   "t2": 0.1032721906742968,
+   "t3": 2.3630373645964124,
+   "steps": 2100,
+   "sec": 3909.2284848690033
+  }
+ },
+ "t1_copy_baseline_standardised": 0.356,
+ "note": "epoch-mean losses in standardised units (targets z-scored with pool stats); T1 for B0 is logged but not optimised"
+}
