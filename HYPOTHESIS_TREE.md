@@ -54,6 +54,11 @@ Root H: geometry-prior learning (stage 1, no audio) and acoustic->geometry ident
     (0.846 m); (iii) otherwise the profile needs a learned reader. Variants (energy, r^2-compensated
     energy, onset one-hot) and both layouts are all reported. Expected from the earlier energy
     counter-evidence: raw energy fails (ii).
+    **Result (val 1200): reading (iii).** Energy 1.10 m, onset 1.10 m, r^2-compensated 3.31 m vs
+    oracle 0.71-0.73 m and mean scalar 0.846 m; no better than the mean echo profile (1.11 m).
+    Kept: the profile is weakly directional (within-clip Spearman 0.16-0.23, energy only) and
+    clip-specific (shuffled 1.15 m). Even the oracle only matches the mean map (0.751 m), so a
+    model-free reader plus prior-free decoder is closed; the open form is learned reader + prior.
   - fallback L2b if echo -> q fails while the ceiling holds: per-observation range profile +
     first-harmonic direction as the evidence object.
 - **Process failures (not hypothesis failures), fixed:** equal epochs at 10% pairs = 10x fewer
