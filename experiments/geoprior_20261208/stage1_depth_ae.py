@@ -38,6 +38,15 @@ class DepthEncoder(nn.Module):
         return self.net(d)
 
 
+def _mask_input(d, frac, gen=None, patch=16):
+    """Zero `frac` of non-overlapping patch x patch tiles of a (B,1,H,W) depth map."""
+    if frac <= 0:
+        return d
+    B, _, H, W = d.shape
+    keep = (torch.rand(B, 1, H // patch, W // patch, device=d.device, generator=gen) >= frac).to(d.dtype)
+    return d * keep.repeat_interleave(patch, 2).repeat_interleave(patch, 3)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--run-name", required=True)
@@ -51,6 +60,9 @@ def main():
     p.add_argument("--max-depth", type=float, default=10.0)
     p.add_argument("--mask-frac", type=float, default=0.0,
                    help="fraction of latent tokens zeroed per step (masked AE regulariser; 0 = plain AE)")
+    p.add_argument("--input-mask-frac", type=float, default=0.0,
+                   help="V2: zero this fraction of 16x16 INPUT depth patches (standard MAE masking; the "
+                        "encoder never sees them, so the decoder must complete geometry); 0 = off")
     p.add_argument("--out-dir", default="comparison_geoprior")
     a = p.parse_args()
     torch.manual_seed(a.seed)
@@ -90,7 +102,7 @@ def main():
             for b in va:
                 gt = b["depth"].to(device); m = b["mask"].to(device) * wlat
                 with torch.autocast("cuda", dtype=torch.bfloat16):
-                    z = enc(gt)
+                    z = enc(_mask_input(gt, a.input_mask_frac, gval))
                     if a.mask_frac > 0:
                         keep = (torch.rand(z.shape[0], 1, z.shape[2], z.shape[3], device=device,
                                            generator=gval) >= a.mask_frac)
@@ -111,7 +123,7 @@ def main():
             m = (b["mask"].to(device) * wlat)
             z = None
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                z = enc(gt)
+                z = enc(_mask_input(gt, a.input_mask_frac))
                 if a.mask_frac > 0:
                     keep = (torch.rand(z.shape[0], 1, z.shape[2], z.shape[3], device=device) >= a.mask_frac)
                     z = z * keep
