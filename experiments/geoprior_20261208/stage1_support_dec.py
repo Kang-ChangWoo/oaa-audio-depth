@@ -54,8 +54,19 @@ def main():
     del ref
     params = [q for m in mods.values() for q in m.parameters()]
     opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=a.wd)
-    tr = DM.loader("train", a.batch_size, True, a.num_workers, "r8")
-    va = DM.loader("val", 32, False, a.num_workers, "r8")
+    # depth-only items: stage 1 never touches audio, so skip the wav decode + STFT (the CPU cost
+    # that dominates an epoch on slow nodes). Same index, order and depth loader as DM.RotSet.
+    from torch.utils.data import DataLoader
+
+    class _DepthOnly(DM._Base):
+        def __getitem__(self, i):
+            sc, front = self.samples[i]
+            depth, mask = self._depth(sc, front)
+            return {"depth": depth, "mask": mask, "idx": i}
+
+    tr = DataLoader(_DepthOnly("train", "r8"), batch_size=a.batch_size, shuffle=True,
+                    num_workers=a.num_workers, drop_last=True, pin_memory=True)
+    va = DataLoader(_DepthOnly("val", "r8"), batch_size=32, shuffle=False, num_workers=a.num_workers)
     steps = a.epochs * len(tr); warm = max(1, int(a.warmup_ep * len(tr)))
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, steps - warm))))
