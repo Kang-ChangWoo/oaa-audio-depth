@@ -10,6 +10,12 @@ LOCKDIR=/root/local1/changwoo/gpulock_n1; G=""
 while :; do   # the scorers need CUDA (no CPU path): wait for a free card (GPU3 is reserved for evaluation)
 for c in 3 0 1 2 4 5 6 7; do
   [[ -z $(nvidia-smi -i $c --query-compute-apps=pid --format=csv,noheader 2>/dev/null) ]] || continue
+  # a stale runner lock naming a FINISHED run (its lane is gone, nothing will release it) may be taken over
+  if [[ -f $LOCKDIR/$c ]]; then
+    own=$(cut -d' ' -f1 "$LOCKDIR/$c"); [[ $own == n1-hera:* ]] || continue
+    fr=${own#n1-hera:}; [[ -s $(dirname "$run")/$fr/train_done.json || -s $(dirname "$run")/$fr/ssl_done.json ]] || continue
+    rm -f "$LOCKDIR/$c"
+  fi
   ( set -o noclobber; printf 'post-n1-hera:%s %s\n' "$(basename "$run")" "$(date -u +%FT%TZ)" > "$LOCKDIR/$c" ) 2>/dev/null && { G=$c; break; }
 done
 [[ -n $G ]] && break; sleep 30
