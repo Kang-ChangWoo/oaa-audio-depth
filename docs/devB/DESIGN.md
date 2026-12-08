@@ -73,6 +73,7 @@ seeds 0 and 1 only, Replica off3, `--nviews 8 --data-mode r8`, validation-only s
 | arm | encoder init | encoder during stage 2 | decoder |
 |---|---|---|---|
 | S  (scratch, protocol baseline) | random | trained | scratch |
+| B0 | SSL, T2 only (plain multichannel MAE, no pose query, no T3) | fine-tuned, lr x 0.1 | scratch |
 | B1 | SSL (T1+T2+T3) | fine-tuned, lr x 0.1 | scratch |
 | B2 | SSL | frozen for the first half of the steps, then lr x 0.1 | scratch |
 | R  (reference) | 100 % pairs, 40 ep | — | — (0.2368 m, VERIFIED) |
@@ -110,16 +111,27 @@ Expected magnitude (prior, not a result): self-supervised audio pretraining typi
 labels in classification; for metric depth regression there is no published number for echoes, so 5 % is the floor we commit to,
 and anything below is reported as such.
 
-## 6. Nearest prior work and the exact difference (to be completed from the literature check, subagent running)
+## 6. Nearest prior work and the exact difference (literature check 2026-12-08, subagent with web verification)
 
-- Visual–echo pretraining (VisualEchoes, ECCV 2020; Beyond-Image-to-Depth, CVPR 2021): need RGB (and depth) at pretraining;
-  the pretext is audio–visual correspondence. Ours needs **audio only**.
-- Masked audio modelling (Audio-MAE, M2D, BEATs): mono clips, no microphone pose, no multi-channel structure; targets are the
-  masked input itself. Ours predicts **other microphones' observations given pose** and **arrival-time quantities**.
-- Spatial audio representation learning (BAT / Spatial-AST / SELD pretraining): binaural or array input, but supervised by
-  localisation labels or synthetic source positions. Ours has **no labels**, only geometry-induced consistency.
-- Visual-teacher distillation (V2E-CCL, CVPR 2026 Findings): visual knowledge at training time. Ours uses **no visual signal**.
-- Decoder-side depth prior (Developer A, this project): depth without audio. Ours is the orthogonal half: **echoes without depth**.
+| work | what is pretrained / learned, from what | gap to ours |
+|---|---|---|
+| VisualEchoes (Gao et al., ECCV 2020) | an *image* encoder, pretext = which of 4 headings an echo came from, needs paired RGB + echo (Replica, SoundSpaces); RGB-only depth RMSE 0.332 vs 0.360 scratch | audio is the supervisor, never the pretrained modality; single heading; no label-budget curve |
+| SSL-SAR (Yang & Li, arXiv 2312.00476 / TASLP 2024) | cross-channel STFT reconstruction: mask 50 % of frames of one mic, reconstruct from the other; passive speech through simulated/real RIRs; few labelled rooms beat scratch on TDOA/T60 | **closest objective** (cross-channel masked reconstruction) but passive sources, 2 mics at one pose, scalar room parameters, no depth maps, no emitter |
+| GRAM (van der Heijden group, arXiv 2506.00934) / AudioSphere (NeurIPS 2026) | multichannel MAE on spatialised AudioSet (binaural / FOA), mask 0.8, reconstructs ILD cues; strong SELD transfer | passive source localisation, single pose, no active echo, no depth |
+| Audio-MAE (NeurIPS 2022), M2D, BEATs | mono masked spectrogram / latent prediction on AudioSet | mono, semantic events; room-level factors decode poorly (Chen et al., Interspeech 2026 probe) |
+| Beyond Image to Depth (CVPR 2021), BatVision (ICRA 2020), Zhu et al. 4-heading RGB+echo (2022/23), PANO-ECHO (2024) | fully supervised echo(+RGB) → depth | no pretraining, no label-efficiency study |
+| SAGENet (IROS 2025) | supervised echo-only depth with GCC-PHAT angular-spectrum cues as *inputs* and a cue-consistency loss | physics cues are inputs, not self-supervised targets; no pretraining |
+| EchoDiffusion (AAAI 2025) | supervised diffusion conditioned on a *speech* Wav2Vec encoder | off-the-shelf speech SSL, not echo-domain |
+| V2E-CCL (Ismail et al., CVPR 2026 Findings) | echo student distilled from a frozen RGB teacher + contrastive + material heads | the visual-teacher contrast; prior comes from RGB |
+| Developer A (this project) | depth decoder pretrained on depth without audio | the orthogonal half; ours is echoes without depth |
+
+What has not been done (and is therefore the claim surface, if the experiments support it): (1) pretraining an *echo* encoder on
+unpaired echoes with no depth and no RGB, then aligning to depth; (2) a label-efficiency (pair-budget) curve for echo-to-depth;
+(3) pose-conditioned cross-heading masked modelling for active echolocation; (4) first-arrival / range-profile / ILD structure as
+*pretraining targets* rather than hand-crafted inputs; (5) any pretraining for multi-heading panoramic echo-only depth.
+SSL-SAR and GRAM are the baselines-in-spirit: if asked "is this just multichannel MAE", the pose-shuffled and time-scrambled
+controls (§4) are the answer, and a plain multichannel-MAE arm (T2 only, no pose conditioning, no T3) is added as **B0** so the
+difference is measured, not argued.
 
 ## 7. Resources, milestones, cost accounting
 
