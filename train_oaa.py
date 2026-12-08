@@ -84,7 +84,15 @@ def make_parser():
     p.add_argument("--accum", type=int, default=1)   # grad-accumulation steps: effective batch = batch-size*accum
     p.add_argument("--paired-clean", action="store_true")   # cycle 19: GT loss on the clean view too (needs AUG_PAIRED=1 in the data module)
     p.add_argument("--consist-w", type=float, default=0.0)
-    p.add_argument("--inst-norm", action="store_true")  # cycle 23: per-observation per-frequency standardisation of log1p|STFT| over time (train+eval, stored in args)  # cycle 19: w * masked L1(pred(aug), pred(clean).detach()); 0 = off
+    p.add_argument("--inst-norm", action="store_true")
+    # Developer B (devB/acoustic-prior): pair-budget protocol + encoder-only initialisation from an SSL checkpoint
+    p.add_argument("--pair-frac", type=float, default=1.0,
+                   help="fraction of the train split used (fixed permutation seed 12345, shared by every arm)")
+    p.add_argument("--init-encoder-only", action="store_true",
+                   help="with --init: load only the encoder-path tensors (enc/tf_pe/pose_emb/intra/inter); decoder keeps its seeded init")
+    p.add_argument("--enc-lr-mult", type=float, default=1.0, help="LR multiplier for the encoder-path tensors (stage-2 fine-tuning)")
+    p.add_argument("--freeze-enc-frac", type=float, default=0.0,
+                   help="freeze the encoder path for this fraction of the optimizer steps, then train it at --enc-lr-mult")  # cycle 23: per-observation per-frequency standardisation of log1p|STFT| over time (train+eval, stored in args)  # cycle 19: w * masked L1(pred(aug), pred(clean).detach()); 0 = off
     p.add_argument("--lr", type=float, default=5e-4)
     p.add_argument("--wd", type=float, default=1e-4)
     # observation-token masking (used for nviews > 4)
@@ -285,6 +293,16 @@ def main():
             _g = torch.Generator(); _g.manual_seed(a.seed)
             _ld_kw = dict(worker_init_fn=_seed_worker, generator=_g)
         tr = _ld("train", a.batch_size, True, a.num_workers, dmode, **_ld_kw)
+        if a.pair_frac < 1.0:
+            # deterministic subset, identical for every arm/seed: permutation drawn from a FIXED generator (12345),
+            # not from the run seed, so arms at the same budget see the same pairs
+            from torch.utils.data import DataLoader as _DL, Subset as _Sub
+            _set = tr.dataset; _g12 = torch.Generator(); _g12.manual_seed(12345)
+            _idx = torch.randperm(len(_set), generator=_g12)[: max(1, int(a.pair_frac * len(_set)))].tolist()
+            tr = _DL(_Sub(_set, _idx), batch_size=a.batch_size, shuffle=True, num_workers=a.num_workers,
+                     drop_last=True, pin_memory=True, **_ld_kw)
+            if is_main:
+                print(f"[pair-frac] {a.pair_frac}: {len(_idx)} of {len(_set)} train items (permutation seed 12345)", flush=True)
     # val batch follows the train micro-batch (capped at 32): with full_res_enc at 6/8ch a bs-32
     # val forward spikes 6-8 GB above the training footprint and OOMs the epoch-0 validation.
     va = _ld("val", min(32, max(a.batch_size, 4)), False, a.num_workers, dmode)
@@ -405,8 +423,16 @@ def main():
         model = torch.nn.parallel.DistributedDataParallel(model, device_ids=[int(os.environ["LOCAL_RANK"])],
                                                           find_unused_parameters=True)  # aux_head is not in the loss
 
-    if a.param_lr_mult == 1.0:
+    _ENC_PREFIX = ("enc.", "enc_extra.", "tf_pe", "pose_emb.", "intra.", "inter.")
+    _enc_params = [q for n, q in raw_model.named_parameters() if n.startswith(_ENC_PREFIX)]
+    if a.param_lr_mult == 1.0 and a.enc_lr_mult == 1.0:
         opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd)   # reference path
+    elif a.param_lr_mult == 1.0:
+        # devB stage 2: encoder path at lr x enc_lr_mult, everything else at lr (same LambdaLR factor for both)
+        _rest = [q for n, q in raw_model.named_parameters() if not n.startswith(_ENC_PREFIX)]
+        opt = torch.optim.AdamW([{"params": _rest, "lr": a.lr}, {"params": _enc_params, "lr": a.lr * a.enc_lr_mult}], weight_decay=a.wd)
+        if is_main:
+            print(f"[enc-lr] {len(_enc_params)} encoder-path tensors at lr x{a.enc_lr_mult}, {len(_rest)} others at lr {a.lr}", flush=True)
     else:
         # one parameter group for the zero/identity-initialised set, one for everything else. The
         # LambdaLR below scales both groups by the same factor, so the ratio is held all the way
@@ -419,6 +445,11 @@ def main():
         if is_main:
             print(f"[param-lr] {len(idm)} identity-init tensors at lr x{a.param_lr_mult}, "
                   f"{len(rest)} others at lr {a.lr}", flush=True)
+    _enc_frozen = False
+    if a.freeze_enc_frac > 0:                        # devB stage-2 arm B2: encoder path frozen for the first fraction of the steps
+        for q in _enc_params:
+            q.requires_grad_(False)
+        _enc_frozen = True
     accum = max(1, a.accum)
     steps_per_ep = math.ceil(len(tr) / accum)        # optimizer steps (schedule counts these, not micro-batches)
     total = a.epochs * steps_per_ep; warm = max(1, int(a.warmup_ep * steps_per_ep))
@@ -434,7 +465,16 @@ def main():
 
     if a.init:                                       # fine-tune: load weights only (EMA state_dict), fresh opt/schedule
         ck = torch.load(a.init, map_location="cpu", weights_only=False)
-        raw_model.load_state_dict(ck["state_dict"]); ema.load_state_dict(ck["state_dict"])
+        if a.init_encoder_only:
+            _keys = ck.get("encoder_keys") or [k for k in ck["state_dict"] if k.startswith(_ENC_PREFIX)]
+            _sd = {k: ck["state_dict"][k] for k in _keys}
+            _missing = raw_model.load_state_dict(_sd, strict=False).missing_keys
+            ema.load_state_dict(_sd, strict=False)
+            assert not [k for k in _missing if k.startswith(_ENC_PREFIX)], "encoder-only init: encoder keys missing in the checkpoint"
+            if is_main:
+                print(f"[init] encoder-path only: {len(_sd)} tensors from {a.init}; {len(_missing)} decoder tensors keep the seeded init", flush=True)
+        else:
+            raw_model.load_state_dict(ck["state_dict"]); ema.load_state_dict(ck["state_dict"])
         if is_main:
             print(f"[init] weights from {a.init} (fresh optimizer/schedule)", flush=True)
 
@@ -577,6 +617,12 @@ def main():
                     opt.zero_grad(); sched.step()
                     continue
                 opt.step(); sched.step(); opt.zero_grad()
+                if _enc_frozen and sched.last_epoch >= int(a.freeze_enc_frac * total):
+                    for q in _enc_params:
+                        q.requires_grad_(True)
+                    _enc_frozen = False
+                    if is_main:
+                        print(f"[freeze-enc] encoder path unfrozen at optimizer step {sched.last_epoch}/{total}", flush=True)
                 with torch.no_grad():
                     for q, w in zip(ema.parameters(), raw_model.parameters()):
                         q.mul_(0.999).add_(w, alpha=0.001)
