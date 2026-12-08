@@ -246,6 +246,27 @@ Floor robustness transfers (-0.42 in f at -30 dB, -0.38 at -20 dB) and the 3 ms 
 floor and 3 ms better). Single seed, 4 epochs. Verdict: Kill for "the augmentation effect is dataset-general" as pre-registered;
 the floor axis generalises, the short-sweep axis does not at this budget, and the cost is larger on MP3D. Recorded as a scope limit.
 
+## 40-epoch point: matched no-augmentation control seeds -- best.pth re-scoring (2026-12-08, `results/tradeoff_40ep/best_ckpt/`)
+
+All five from-scratch runs re-scored with their within-run validation-selected `best.pth` (the paper checkpoint's policy). The
+validation-120 numbers of best.pth are optimistic for every from-scratch run (best.pth is selected on the full validation split,
+which contains the 120 validation items), so the matched comparison is read on the test slice, which no selection touched.
+
+| run (40 ep from scratch, paper recipe) | clean test | sweep 0.5 ms | sweep 3 ms | floor -30 | floor -20 | clean val-120 (selection-biased) |
+|---|---|---|---|---|---|---|
+| paper checkpoint (seed 0, selected) | 0.2211 | 0.972 | 1.127 | 0.758 | 1.082 | 0.2543 |
+| control seed 1 | 0.2613 | 0.941 | 1.168 | 0.840 | 1.091 | 0.2466 |
+| control seed 2 | 0.2726 | 0.883 | 1.211 | 0.788 | 1.266 | 0.2613 |
+| CDR seeds 0 / 1 / 2 | 0.2440 / 0.2458 / 0.2593 | 0.270 (f 0.09) | 0.294 (f 0.13) | 0.342 (f 0.21) | 0.553 (f 0.59) | 0.2310 / 0.2340 / 0.2407 |
+
+Pre-registered rule (2026-12-07): cost = mean(CDR seeds) - mean(control seeds incl. the paper checkpoint). Test slice:
+0.2497 - 0.2517 = -0.002 (none); against the two unselected control seeds alone the CDR seeds are 0.017 better (0.2497 vs
+0.2669, pooled sd 0.008). The paper checkpoint's test value (0.2211) is a favourable seed on this slice: its validation value
+(0.2543) is ordinary among the control seeds (0.2466 / 0.2613). Consequence for the trade-off curve: the "40-ep clean cost
++0.015 to +0.026" measured against the single paper checkpoint was a seed-selection artefact; against matched controls the
+full-recipe CDR point absorbs the extreme defects (sweep 3 ms f 0.13, floor -20 f 0.59) at no measurable clean cost. The gate-C
+verdict is restated once the control seeds' held-out 1080 clean lands (running).
+
 ## 40-epoch point: matched no-augmentation control seeds (pre-registered 2026-12-07) -- interim with last.pth
 
 `ctrl40_s1/s2` = the paper recipe from scratch, AUG_CAPTURE=0, seeds 1-2 (seed 0 = the paper checkpoint). Test clean 0.2613 / 0.2726,
