@@ -91,6 +91,8 @@ def make_parser():
     p.add_argument("--init-encoder-only", action="store_true",
                    help="with --init: load only the encoder-path tensors (enc/tf_pe/pose_emb/intra/inter); decoder keeps its seeded init")
     p.add_argument("--enc-lr-mult", type=float, default=1.0, help="LR multiplier for the encoder-path tensors (stage-2 fine-tuning)")
+    p.add_argument("--val-every", type=int, default=1,
+                   help="validate (and update best.pth) every N epochs, plus the last epoch; 1 = reference behaviour")
     p.add_argument("--freeze-enc-frac", type=float, default=0.0,
                    help="freeze the encoder path for this fraction of the optimizer steps, then train it at --enc-lr-mult")  # cycle 23: per-observation per-frequency standardisation of log1p|STFT| over time (train+eval, stored in args)  # cycle 19: w * masked L1(pred(aug), pred(clean).detach()); 0 = off
     p.add_argument("--lr", type=float, default=5e-4)
@@ -632,12 +634,16 @@ def main():
         if is_main:
             if a.dump_attn_stats and not a.no_cross:
                 ema.ray_mic.collect_stats = True        # sampled during val only; cannot touch training
-            _vm = quick_val(ema, va, device, a.max_depth, wlat, a.nviews, vp, pf)
+            _do_val = a.val_every <= 1 or (ep + 1) % a.val_every == 0 or (ep + 1) == a.epochs
+            if _do_val:
+                _vm = quick_val(ema, va, device, a.max_depth, wlat, a.nviews, vp, pf)
+            else:                                    # --val-every N: skip validation this epoch (best.pth unchanged)
+                _vm = {"val_mae_m": float("inf"), "val_mse_m2": float("inf"), "val_rmse": float("nan"), "val_absrel": float("nan")}
             vmae, vmse = _vm["val_mae_m"], _vm["val_mse_m2"]
-            hist.append({"epoch": ep, "loss": run, "val_mae_m": vmae, "nan_steps_skipped": nskip,
-                         "val_mse_m2": vmse, "val_rmse": _vm["val_rmse"], "val_absrel": _vm["val_absrel"]})
-            print(f"[ep {ep:02d}] {time.time()-t0:5.1f}s loss={run:.4f} val_MAE={vmae:.4f}m"
-                  f" val_RMSE={_vm['val_rmse']:.4f}m val_AbsRel={_vm['val_absrel']:.4f}"
+            hist.append({"epoch": ep, "loss": run, "val_mae_m": vmae if _do_val else None, "nan_steps_skipped": nskip,
+                         "val_mse_m2": vmse if _do_val else None, "val_rmse": _vm["val_rmse"], "val_absrel": _vm["val_absrel"]})
+            print(f"[ep {ep:02d}] {time.time()-t0:5.1f}s loss={run:.4f}" + (f" val_MAE={vmae:.4f}m"
+                  f" val_RMSE={_vm['val_rmse']:.4f}m val_AbsRel={_vm['val_absrel']:.4f}" if _do_val else " (no val this epoch)")
                   + (f" nanskip={nskip}" if nskip else ""), flush=True)
             if a.dump_attn_stats and not a.no_cross:
                 ema.ray_mic.collect_stats = False
