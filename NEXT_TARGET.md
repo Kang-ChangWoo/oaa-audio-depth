@@ -7,6 +7,8 @@ every accuracy level in 58-75% of the scratch epochs and has flattened at 0.314 
 0.352 m and still falling about 0.005 m per 10 epochs. Fine-tuning the same decoder fits the
 training pairs better and validates worse (0.336 m).
 
+Update (Phase A training finished): at each arm's best, frozen 0.3141 (epoch 219) vs scratch 0.3395 (epoch 289), 7.5% on pooled val, one seed. The gain did not vanish at convergence; whether it clears a paired CI on test is the open item.
+
 What decides it:
 1. Phase A to epoch 400, then paired per-image CI on test (scratch vs frozen).
 2. Phase E (`hq_launch/phaseE.sh`): scratch vs frozen at 5% and 1% pairs, same samples seen.

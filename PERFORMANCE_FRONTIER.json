@@ -18,38 +18,42 @@
       "mae_m": 0.3141,
       "decoder": "pretrained, frozen",
       "epoch": 219,
-      "interim": true,
-      "aggregation": "pooled"
+      "interim": false,
+      "aggregation": "pooled",
+      "note": "final best of the 400-epoch run; pooled val, per-image scores pending"
     },
     {
       "pairs_pct": 10,
       "run": "geoA_a3_p01_det_s0",
       "split": "val",
-      "mae_m": 0.3362,
+      "mae_m": 0.3358,
       "decoder": "pretrained, fine-tuned",
-      "epoch": 229,
-      "interim": true,
-      "aggregation": "pooled"
+      "epoch": 239,
+      "interim": false,
+      "aggregation": "pooled",
+      "note": "final best of the 400-epoch run; pooled val, per-image scores pending"
     },
     {
       "pairs_pct": 10,
       "run": "geoA_a1_p01_det_s0",
       "split": "val",
-      "mae_m": 0.352,
+      "mae_m": 0.3395,
       "decoder": "scratch",
-      "epoch": 229,
-      "interim": true,
-      "aggregation": "pooled"
+      "epoch": 289,
+      "interim": false,
+      "aggregation": "pooled",
+      "note": "final best of the 400-epoch run; pooled val, per-image scores pending"
     },
     {
       "pairs_pct": 10,
       "run": "geoA_a4_p01_det_s0",
       "split": "val",
-      "mae_m": 0.7296,
+      "mae_m": 0.7241,
       "decoder": "pretrained, shuffled echo (control)",
-      "epoch": 229,
-      "interim": true,
-      "aggregation": "pooled"
+      "epoch": 399,
+      "interim": false,
+      "aggregation": "pooled",
+      "note": "final best of the 400-epoch run; pooled val, per-image scores pending"
     },
     {
       "pairs_pct": 5,
@@ -124,6 +128,10 @@
       {
         "epoch": 229,
         "rel": 0.107
+      },
+      {
+        "epoch": "final (each arm's best)",
+        "rel": 0.075
       }
     ]
   },
@@ -170,5 +178,28 @@
     },
     "train_mean_map": 0.751,
     "train_mean_scalar": 0.848
+  },
+  "overfit_after_best_10pct": {
+    "aggregation": "pooled",
+    "rows": [
+      {
+        "arm": "scratch",
+        "best": 0.3395,
+        "best_epoch": 289,
+        "last": 0.3466
+      },
+      {
+        "arm": "frozen",
+        "best": 0.3141,
+        "best_epoch": 219,
+        "last": 0.3274
+      },
+      {
+        "arm": "finetuned",
+        "best": 0.3358,
+        "best_epoch": 239,
+        "last": 0.3458
+      }
+    ]
   }
 }
