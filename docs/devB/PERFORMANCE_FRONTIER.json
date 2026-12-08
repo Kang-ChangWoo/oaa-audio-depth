@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-08T10:46Z",
+ "updated_utc": "2026-12-08T11:04Z",
  "metric": "cos-lat weighted per-image MAE (m), Replica off3; test = 120 yaw-stratified slice unless noted; interim = validation during training (not a result)",
  "points": [
   {
@@ -42,13 +42,20 @@
    "method": "scratch S, seeds 0/1",
    "val_interim": {
     "epoch": [
-     140,
-     140
+     100,
+     100
     ],
     "val_MAE": [
-     0.5273,
-     0.7046
-    ]
+     0.7407,
+     0.7139
+    ],
+    "later": {
+     "epoch": 150,
+     "val_MAE": [
+      0.4974,
+      0.7025
+     ]
+    }
    },
    "status": "running"
   },
@@ -56,8 +63,8 @@
    "pairs": "10 %",
    "method": "B1 from epoch-1 SSL encoder (seed 0)",
    "val_interim": {
-    "epoch": 80,
-    "val_MAE": 0.7737
+    "epoch": 100,
+    "val_MAE": 0.6226
    },
    "status": "running"
   },

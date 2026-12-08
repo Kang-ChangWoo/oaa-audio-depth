@@ -1,7 +1,7 @@
 {
- "updated_utc": "2026-12-08T10:46Z",
+ "updated_utc": "2026-12-08T11:04Z",
  "lineage": "HEAR360 Developer B -- acoustic prior from unpaired echoes (branch devB/acoustic-prior)",
- "status": "no final stage-2 number yet; provisional best = early read (interim validation, not a verdict)",
+ "status": "early read positive (epoch 100): B1(ep-1 encoder) val 0.623 vs scratch 0.741/0.714; final verdict = end-of-schedule test paired CI",
  "best_config": {
   "stage1_ssl": {
    "run": "ssl_b1_s0",
@@ -24,8 +24,13 @@
    "run": "devB_B1e1_p10_s0",
    "recipe": "reference r8 recipe, --pair-frac 0.1 (seed 12345), 400 ep, warmup 40, --deterministic --seed-python-rng, --init-encoder-only --enc-lr-mult 0.1, seed 0",
    "interim_val_MAE_m": {
-    "epoch": 80,
-    "value": 0.7737
+    "epoch": 100,
+    "value": 0.6226,
+    "scratch_same_epoch": [
+     0.7407,
+     0.7139
+    ],
+    "note": "pre-registered early read (25 % of steps): B1 from the epoch-1 SSL encoder beats both scratch seeds by 0.09-0.12 m on validation; one seed; not a verdict"
    }
   }
  },

@@ -29,3 +29,5 @@ SSL epoch-1 stop rule (read at step 1000 of 2100, per-window means recovered fro
 Invalid/aborted entries (HQ rule 13: never delete, record with reason):
 - 2026-12-08 09:17 UTC `devB_B1_p10_s0` lane dispatched on GPU5 while its guard (ssl_b1_s0/ssl_done.json) was still unmet, so it would have held an idle card for ~5 h; the idle lane was killed before any training step (no checkpoint, no result) and the line re-queued. The runner now skips guarded lines until their file exists (`runner.sh` dispatch patch).
 - 2026-12-08 `score_best` first two launches of the 40-ep best.pth re-scoring produced no output: (1) nested quoting dropped the `$R` variable, (2) the worktree lacked the untracked `cw_realdata/*.npy|npz|json` reference files (copied from the main checkout). Third launch valid.
+
+Early read (2026-12-08T11:04Z, pre-registered at 25 % of the steps): devB_B1e1_p10_s0 val MAE 0.6226 m at epoch 100 vs scratch S s0 0.7407 / s1 0.7139 at epoch 100 -> the arm continues (rule: stop only if not better than S). Train loss 0.0196 vs 0.045 / 0.028.
