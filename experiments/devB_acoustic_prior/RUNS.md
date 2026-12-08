@@ -24,3 +24,7 @@ Post-processing of every finished arm: `post_stage2.sh <run_dir>` (val + test pe
 | ssl_b1_replica_s0 | control 4: pool size (Replica-only SSL, 40 ep = equal exposure) | f5da809 | launch_n12_poolctrl.sh on n12 (pending HQ access) | 12 000 | 1x3090 (n12) | prepared |
 
 SSL epoch-1 stop rule (read at step 1000 of 2100, per-window means recovered from the cumulative log): B1 s0 T1 0.233, B1 s1 0.235 vs copy/pool-mean baseline 0.356 -> rule met, pretraining continues to 6 epochs. B0 (T1 not optimised) 0.67. T3 fell 2.4 -> 0.92 (sum of three z-scored L1 terms).
+
+Invalid/aborted entries (HQ rule 13: never delete, record with reason):
+- 2026-12-08 09:17 UTC `devB_B1_p10_s0` lane dispatched on GPU5 while its guard (ssl_b1_s0/ssl_done.json) was still unmet, so it would have held an idle card for ~5 h; the idle lane was killed before any training step (no checkpoint, no result) and the line re-queued. The runner now skips guarded lines until their file exists (`runner.sh` dispatch patch).
+- 2026-12-08 `score_best` first two launches of the 40-ep best.pth re-scoring produced no output: (1) nested quoting dropped the `$R` variable, (2) the worktree lacked the untracked `cw_realdata/*.npy|npz|json` reference files (copied from the main checkout). Third launch valid.
