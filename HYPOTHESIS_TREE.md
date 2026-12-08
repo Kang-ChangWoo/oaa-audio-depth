@@ -9,6 +9,9 @@ Root H: geometry-prior learning (stage 1, no audio) and acoustic->geometry ident
   - L1b latent masking 0.75 — WEAK: ae_val 0.052 m, still near identity (encoder spreads
     information over latent positions). Used by the running Phase A; its result is read as
     "decoder initialisation", not "geometry prior".
+    Interim (epoch 99 of 400, val, not a verdict): A1 0.609, A2 0.401, A3 0.472, A4 0.753 (flat
+    since epoch ~50). The initialisation speeds up learning and only with true pairing; A1 is
+    falling about twice as fast as A2, so "faster" vs "better" is undecided until the curves flatten.
   - L1c input-patch masking (standard MAE) — implemented, not run; run only if L1b shows a
     decoder effect.
 - **L2 range support as the interface (method D V3)** — implemented, not run
@@ -16,6 +19,12 @@ Root H: geometry-prior learning (stage 1, no audio) and acoustic->geometry ident
     stage 2: echo -> q with the decoder frozen. Arms d / dshuf / dscr / dft.
   - known risk (physics check): the magnitude input resolves direction at hemisphere scale, so
     per-cell q is mostly prior-filled.
+  - **ownership (HQ 2026-12-08):** the acoustic evidence operator echo -> q(d|r) is owned and
+    validated on real recordings by the Echo Hearing line. This lineage keeps the PRIOR side:
+    the interface definition (`range_support.py`: K 16 delay-uniform bins, 16x32 directions,
+    corruption model), the depth-only decoder and its ceiling curve. The learned echo -> q arms
+    (`phaseD.sh d/dshuf`) are held as the in-simulation reference for that operator, launched
+    only on HQ's call; cheapest experiment now = `stage1_sup.sh` (no audio, one card, ~1 h).
   - fallback L2b if echo -> q fails while the ceiling holds: per-observation range profile +
     first-harmonic direction as the evidence object.
 - **Process failures (not hypothesis failures), fixed:** equal epochs at 10% pairs = 10x fewer
