@@ -212,3 +212,11 @@ the true-pair arms are not expected to be eligible before ~epoch 250.
 **Phase D budget:** same recipe and the same rule (the D-vs-A paired test needs an identical
 schedule). Launch `d` and `dshuf` first (<= 15 GPU-h, `dshuf` likely stops by epoch ~130);
 `dscr`/`dft` only if `d` passes its first reading. Full-budget cost for reference: 7.5 GPU-h/arm.
+
+**Amendment 5 (2026-12-08, before any D or stage-1-support run; from RELATED_WORK.md).**
+Corruption model gains a solid-angle-weighted leak, per-bin gain and a spurious longer-range
+mode. The stage-1 ceiling at "direction-free" support is read as the global-histogram + prior
+baseline (Nishimura et al. 2020): if it matches the ceiling at 90 deg, direction-wise q adds
+nothing over a global range profile and D is reported as such. Wording limits adopted from
+RELATED_WORK.md "Claims we must not make" (no "first histogram-to-depth with a prior", no
+"posterior/uncertainty" language for a deterministic decoder, no identifiability claim).

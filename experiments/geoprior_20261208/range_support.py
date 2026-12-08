@@ -47,13 +47,16 @@ def angular_blur(q, sig_az, sig_el):
     return torch.einsum("bkhw,bhg->bkgw", q, kh / kh.sum(1, keepdim=True))
 
 
-def corrupt_support(q, gen=None, p_drop=0.5, max_blur=2.0, max_leak=0.5, max_ang=0.0):
+def corrupt_support(q, gen=None, p_drop=0.5, max_blur=2.0, max_leak=0.5, max_ang=0.0, max_gain=0.5, p_far=0.5):
     """Make the support an UNCERTAIN observation, the way an echo delivers it (per sample):
       - cell dropout: a U[0,p_drop] fraction of directions carries no evidence (uniform);
       - range blur: Gaussian over the bin axis, sigma U[0,max_blur] bins (finite delay resolution);
       - leak: mix U[0,max_leak] of the sample's direction-averaged support into every direction
         (range energy that the array cannot attribute to a direction; false modes from multipath);
-      - angular blur: Gaussian over direction, sigma U[0,max_ang] cells in azimuth and elevation.
+      - angular blur: Gaussian over direction, sigma U[0,max_ang] cells in azimuth and elevation;
+      - per-bin gain exp(U[-max_gain,max_gain]) and, with prob p_far, a copy of the support shifted
+        to a longer range (after Nishimura 2020 / Jungerman 2022 measurement models and
+        image-source multipath; see RELATED_WORK.md).
     """
     B, K, h, w = q.shape; dev = q.device
     r = lambda *s: torch.rand(*s, device=dev, generator=gen)
@@ -64,8 +67,17 @@ def corrupt_support(q, gen=None, p_drop=0.5, max_blur=2.0, max_leak=0.5, max_ang
     q = torch.einsum("bjk,bkhw->bjhw", ker, q)
     if max_ang > 0:
         q = angular_blur(q, r(B) * max_ang, r(B) * max_ang)
+    # direction-averaged range profile, weighted by solid angle (cos latitude of the ERP row)
+    lat = (torch.arange(h, device=dev, dtype=q.dtype) + 0.5) / h * math.pi - math.pi / 2
+    wsa = lat.cos().view(1, 1, h, 1); prof = (q * wsa).sum((2, 3), keepdim=True) / (wsa.sum() * w)
     leak = (r(B) * max_leak).view(B, 1, 1, 1)
-    q = (1 - leak) * q + leak * q.mean((2, 3), keepdim=True)
+    q = (1 - leak) * q + leak * prof
+    if max_gain > 0:      # per-bin gain: echo energy per range depends on reflectance and falloff, not pixel count
+        q = q * torch.exp((r(B, K, 1, 1) * 2 - 1) * max_gain)
+    if p_far > 0:         # spurious later mode: a higher-order echo puts support at a longer range
+        sh = torch.randint(1, max(2, K // 3), (1,), device=dev, generator=gen).item()
+        far = torch.cat([torch.zeros_like(q[:, :sh]), q[:, :-sh]], 1)
+        q = q + (r(B, 1, 1, 1) < p_far) * r(B, 1, 1, 1) * 0.5 * far
     drop = r(B, 1, h, w) < (r(B) * p_drop).view(B, 1, 1, 1)
     q = torch.where(drop, torch.full_like(q, 1.0 / K), q)
     return q / q.sum(1, keepdim=True).clamp_min(1e-8)
