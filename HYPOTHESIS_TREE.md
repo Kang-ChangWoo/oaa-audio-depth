@@ -68,7 +68,7 @@ Separate lineage, not mixed in: CDR (capture-defect randomisation) = robustness 
 Closed: AFM / backbone swaps (no further repeats).
 
 ## Joint A x B (Research Conference decision, HQ 2026-12-08)
-- **J1 label-free acoustic range profiles as A's range support** — registered 2026-12-08, running (CPU, < 1 h).
+- **J1 label-free acoustic range profiles as A's range support** — registered 2026-12-08; RESULT the same day: val 1.084 m (sector) vs 1.086 (direction-free) vs mean map 0.751 -> no usable range evidence without a prior; the sector assignment adds nothing. Consequence: B's claim, if any, must rest on the cross-heading task T1 (pose-shuffled control decides); A's interface needs a learned acoustic operator, not raw energy profiles.
   B's per-heading 18-bin echo-tail energy profiles (no model, no depth) are mapped onto A's K 16 tof support as 90-degree
   sectors and decoded with A's prior-free expectation decoder (`support_baseline.py`) on the validation split.
   Prediction from A's ceiling table: about 0.9 m (GT support at 90 deg decodes to 0.912 m, the train-mean map is 0.751 m).
