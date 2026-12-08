@@ -1,0 +1,65 @@
+{
+ "ssl_b1_s0": {
+  "final_epoch": {
+   "epoch": 5,
+   "t1": 0.09536855330513347,
+   "t2": 0.06419016362833126,
+   "t3": 0.4285939640250234,
+   "steps": 12600,
+   "sec": 23496.915143489838
+  },
+  "steps": 12600,
+  "sec": 23497,
+  "checkpoint": {
+   "node_path": "devB_acoustic_prior/runs/ssl_b1_s0/last.pth",
+   "bytes": 69497562,
+   "md5": "034dec9880ca44309ca7640d4bc1b2b8"
+  },
+  "sources": {
+   "replica": 4800,
+   "mp3d": 28800
+  }
+ },
+ "ssl_b1_s1": {
+  "final_epoch": {
+   "epoch": 5,
+   "t1": 0.09906364115664647,
+   "t2": 0.06546324534740831,
+   "t3": 0.43376047372463206,
+   "steps": 12600,
+   "sec": 23316.602561712265
+  },
+  "steps": 12600,
+  "sec": 23317,
+  "checkpoint": {
+   "node_path": "devB_acoustic_prior/runs/ssl_b1_s1/last.pth",
+   "bytes": 69497562,
+   "md5": "ba38e6fb86bd39dc8af08aef608c3614"
+  },
+  "sources": {
+   "replica": 4800,
+   "mp3d": 28800
+  }
+ },
+ "ssl_b0_s0": {
+  "final_epoch": {
+   "epoch": 5,
+   "t1": 0.731741063935416,
+   "t2": 0.022738793055926052,
+   "t3": 2.1809069963580088,
+   "steps": 12600,
+   "sec": 23355.620439767838
+  },
+  "steps": 12600,
+  "sec": 23356,
+  "checkpoint": {
+   "node_path": "devB_acoustic_prior/runs/ssl_b0_s0/last.pth",
+   "bytes": 69497562,
+   "md5": "302d53c88d87810803b455a1b0761282"
+  },
+  "sources": {
+   "replica": 4800,
+   "mp3d": 28800
+  }
+ }
+}

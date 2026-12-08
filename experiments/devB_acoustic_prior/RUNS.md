@@ -33,3 +33,7 @@ Invalid/aborted entries (HQ rule 13: never delete, record with reason):
 - 2026-12-08 `score_best` first two launches of the 40-ep best.pth re-scoring produced no output: (1) nested quoting dropped the `$R` variable, (2) the worktree lacked the untracked `cw_realdata/*.npy|npz|json` reference files (copied from the main checkout). Third launch valid.
 
 Early read (2026-12-08T11:04Z, pre-registered at 25 % of the steps): devB_B1e1_p10_s0 val MAE 0.6226 m at epoch 100 vs scratch S s0 0.7407 / s1 0.7139 at epoch 100 -> the arm continues (rule: stop only if not better than S). Train loss 0.0196 vs 0.045 / 0.028.
+
+SSL completion (2026-12-08T14:20Z): ssl_b1_s0 final-epoch T1 0.0954 / T3 0.429; ssl_b1_s1 T1 0.0991; ssl_b0_s0 T2 0.0227 (T1 unoptimised 0.732); 12 600 steps, ~6.5 h each; checkpoints (bytes, md5) in `results/ssl_final.json`.
+Stage-2 launches 14:19 UTC: devB_B1_p03_s0 (GPU0), devB_B1_p10_s0 (GPU2), devB_B0_p10_s0 (GPU4), all with encoder-only init confirmed (125 tensors).
+- Invalid entry: 14:18:34 UTC a dispatch trace run by hand (debugging a suspected stall that was only the 5-min poll) dequeued devB_B1_p03_s0 and logged a launch on GPU4, but the lane failed to start (`setsid: failed to execute .../bash`); nothing ran; the line was re-queued and launched normally at 14:19:06 on GPU0. The stray RUNNING/DONE rows for GPU4 14:18:34 are void.
