@@ -1,0 +1,51 @@
+# RUNS — geoprior_20261208 run ledger (every launch, valid or not; nothing deleted)
+
+The repository is public, so machines are labelled, not named: **node A** = the node that holds
+the valid Phase A runs, **node B** = the node of the first attempts, **shared** = the shared
+filesystem checkout of this repo. The label -> machine mapping and absolute paths are in HQ's
+private notes. "HQ report" = stated by HQ, not re-read from disk by the developer session.
+Common to all Phase A launches: `hq_launch/phaseA.sh <card> <arm> 0`, data = Replica 0422 off3
+(12 / 3 / 3 scenes, 4800 / 1200 / 1200), `--pair-frac 0.1` (480 pairs, permutation seed 12345),
+r8 recipe (`configs/replica/oaa_r8_fin.json`) except where noted. Criteria: README prereg.
+
+## Invalid launches (kept on node B's local copy of the repo, under the directory named)
+
+| batch (directory) | code SHA | what ran | why invalid | source |
+|---|---|---|---|---|
+| `old_4scene_20261208/` | before `bd8c94c` | stage 1 (plain AE, ae_val 0.0491 m) + A1..A4 | node-local data copy had 4 of 18 scenes: off3 split broken (test empty, val/train scenes wrong). Also equal-epoch budget (40 ep = 580 steps): A1 val 1.65 m at ep 15 | HQ report; guard added in `bd8c94c` |
+| `old_slowval_20261208/` | `1587d3f` | stage 1 + A1..A4, 400 ep / warmup 40 | full 1200-sample val every epoch -> ~900 s/epoch (~100 h per arm); warmup 40 was a typo for 80 | HQ report; fixed in `d4afe78` |
+| `old_prefix_20261208/` | `d4afe78` | A1..A4 with the plain-AE decoder | stopped on the PI's three fixes: stage 1 was an identity map, runs were not deterministic (9.26% spread > 5% bar), no per-image CI | HQ report; fixed in `197326c` |
+| `old_n12slow_20261208/` | `197326c` | stage 1 `geo_ae_m75_s0` (valid, see below) + A1..A4 | CPU-bound node: ~710 s/epoch; A3/A4 died with CUDA OOM (cards shared with another job). Arms restarted from scratch on node A | HQ report |
+
+No number from these four batches is used anywhere. The one sentence in README that quotes the
+first batch (val 1.65 m) uses it only as the symptom that motivated the step-budget amendment.
+Sizes / md5 of the kept directories: to be filled by HQ (not reachable from the developer session).
+
+## Valid
+
+| run | code SHA | node, cards | command | budget | status | outputs (relative to shared checkout) |
+|---|---|---|---|---|---|---|
+| `geo_ae_m75_s0` (stage 1, latent mask 0.75) | `197326c` | trained on node B, copied to shared | `hq_launch/stage1.sh <card>` | 20 ep, < 1 GPU-h | done: ae_val 0.0520 m. **Judged near-identity** (plain AE 0.049 m): valid as a run, weak as a prior | `comparison_geoprior/geo_ae_m75_s0/geo_dec.pth` 15,710,539 B, md5 `1467a5769f43298ce25df03171abc405`; `train_done.json` |
+| `geoA_a1_p01_det_s0` (scratch decoder) | `197326c` | node A, card 2 | `hq_launch/phaseA.sh 2 a1 0` | 400 ep, ~7.5 GPU-h | running, ep 100: val 0.609 m | `comparison_geoprior/<run>/`, `hq_launch/logs/<run>.log` |
+| `geoA_a2_p01_det_s0` (decoder init, frozen) | `197326c` | node A, card 4 | `... 4 a2 0` | same | running, ep 100: val 0.401 m | same pattern |
+| `geoA_a3_p01_det_s0` (decoder init, fine-tuned) | `197326c` | node A, card 6 | `... 6 a3 0` | same | running, ep 100: val 0.472 m | same pattern |
+| `geoA_a4_p01_det_s0` (a3 + shuffled echo) | `197326c` | node A, card 7 | `... 7 a4 0` | same; early-stop eligible from ep 130 (amendment 4) | running, ep 100: best val 0.745 m, flat | same pattern |
+
+Interim values are validation MAE of the EMA weights, not verdicts. On completion this table gets:
+stop epoch, best-val epoch, `best.pth` size + md5, test MAE (`score_perimage.py`), the
+`paired_ci.py` outputs and the decision.
+
+## Prepared, not launched (code committed, no run exists)
+
+| what | launcher | code SHA | budget | note |
+|---|---|---|---|---|
+| stage 1 V2, input-patch mask | `hq_launch/stage1_v2.sh` | `8fb91bb` | ~1 GPU-h | deprioritised (HYPOTHESIS_TREE L1c) |
+| stage 1 for D, range support -> depth | `hq_launch/stage1_sup.sh` | `5e74f8e` | ~1 GPU-h (estimate) | requested; gives the ceiling curve |
+| D arms d / dshuf / dscr / dft | `hq_launch/phaseD.sh` | `5e74f8e` | 7.5 GPU-h per arm, early-stop rule | held: evidence operator owned by another line (HYPOTHESIS_TREE L2) |
+
+## CPU-only checks already run
+
+| what | script | result | where |
+|---|---|---|---|
+| onset / ILD physics check, 320 train-scene samples | `physcheck_onset_ild.py` | Spearman 0.976 (onset vs nearest depth); ILD peak rho 0.95, null 0.139 | VERIFIED_KNOWLEDGE.md |
+| `depth_to_support`, D forward, stage-1 weight load | inline smoke tests (not kept as files) | pass | commit messages `57da2ba`, `5e74f8e` |
