@@ -48,3 +48,13 @@ Stage-2 completions (training-log validation is pixel-pooled; the table metric c
 | devB_S_p10_s0 | finished 2026-12-08T17:17Z | best val (pooled) 0.3654 | last-epoch val 0.3793 (ep 400) | test per-image: pending post |
 | devB_S_p10_s1 | finished 2026-12-08T17:17Z | best val (pooled) 0.6030 | last-epoch val 0.6037 (ep 400) | test per-image: pending post |
 | devB_B1e1_p10_s0 | finished 2026-12-08T17:17Z | best val (pooled) 0.3633 | last-epoch val 0.3717 (ep 400) | test per-image: pending post |
+
+## Verdict 1 (2026-12-08T17:39Z) — B1e1 (epoch-1 SSL encoder, enc lr x 0.1) vs scratch at 10 % pairs, per-image TEST (n = 1200), `results/stage2/`
+| comparison | base MAE | treat MAE | paired diff [95 % CI] | relative | images better | GO (>= 5 %, CI > 0) |
+|---|---|---|---|---|---|---|
+| vs scratch seed 0 (best.pth) | 0.3599 | 0.3478 | +0.0121 [+0.0057, +0.0183] | 3.4 % | 56 % | no (CI > 0, below 5 %) |
+| vs scratch seed 0 (last.pth, unselected) | 0.3604 | 0.3488 | +0.0116 [+0.0052, +0.0182] | 3.2 % | 57 % | no |
+| vs scratch seed 1 (best.pth) | 0.5981 | 0.3478 | +0.2502 [+0.2391, +0.2616] | 41.8 % | 93 % | yes (but seed 1 is a failed scratch seed) |
+Decisive probe (test, best.pth): correct / same-scene swap / silence / pose +15 deg = scratch s0 0.360 / 0.922 / 0.934 / 0.387; B1e1 0.348 / 0.960 / 0.782 / 0.386 -> both arms collapse without their own echo (mean map 0.751), so the gain is acoustic, not a room prior.
+Where it helps (vs scratch s0, per-image split): frl_apartment_5 +0.056 [+0.042, +0.070] (69 % better), apartment_2 -0.014 [-0.023, -0.006], office_4 -0.006 [n.s.]; by mean depth: far quartile (1.8-3.3 m) +0.056, near quartile (0.8-1.4 m) -0.019; by near-pixel fraction: few near pixels +0.053, many near pixels -0.011. The acoustic prior helps on large/far scenes and slightly hurts near-cluttered ones.
+Reading (pre-registered §5): against the good scratch seed the arm sits in the PIVOT band (2-5 %, CI > 0); the main verdict is the 6-epoch-encoder arms (B1 s0/s1, B0, B2, B1rep) finishing ~21:50 UTC. The 0.25 m gap between the two scratch seeds is itself a finding: at 480 pairs a scratch run can fail outright, and the SSL-initialised arm did not.

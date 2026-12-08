@@ -1,7 +1,7 @@
 {
- "updated_utc": "2026-12-08T14:20Z",
+ "updated_utc": "2026-12-08T17:39Z",
  "lineage": "HEAR360 Developer B -- acoustic prior from unpaired echoes (branch devB/acoustic-prior)",
- "status": "interim only: early read positive at epochs 100-150 (0.623 / 0.425 vs scratch 0.741-0.714 / 0.497-0.703); NO magnitude claim until epoch 400 + paired test CI (HQ 2026-12-08 21:00 KST); 3 % budget point prioritised",
+ "status": "verdict 1 (epoch-1 encoder, one seed): per-image test 0.3478 vs scratch 0.3599 (+3.4 %, CI [1.6, 5.1] %) -> PIVOT band, CI > 0; main verdict with 6-epoch encoders ~21:50 UTC",
  "best_config": {
   "stage1_ssl": {
    "run": "ssl_b1_s0",
@@ -38,7 +38,21 @@
      0.7139
     ],
     "note": "pre-registered early read (25 % of steps): B1 from the epoch-1 SSL encoder beats both scratch seeds by 0.09-0.12 m on validation; one seed; not a verdict"
-   }
+   },
+   "per_image_test_MAE_m": {
+    "best_ckpt": 0.3478,
+    "last_ckpt": 0.3488,
+    "scratch_s0": 0.3599,
+    "scratch_s1": 0.5981,
+    "paired_diff_vs_s0": [
+     0.0121,
+     [
+      0.0057,
+      0.0183
+     ]
+    ]
+   },
+   "helps_where": "large/far scenes (frl_apartment_5 +0.056; far-depth quartile +0.056); slightly hurts near-cluttered (apartment_2 -0.014)"
   }
  },
  "matched_baselines_interim": {

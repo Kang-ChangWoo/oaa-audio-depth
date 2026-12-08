@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-08T11:04Z",
+ "updated_utc": "2026-12-08T17:39Z",
  "metric": "cos-lat weighted per-image MAE (m), Replica off3; test = 120 yaw-stratified slice unless noted; interim = validation during training (not a result)",
  "points": [
   {
@@ -39,39 +39,48 @@
   },
   {
    "pairs": "10 %",
-   "method": "scratch S, seeds 0/1",
-   "val_interim": {
-    "epoch": [
-     100,
-     100
-    ],
-    "val_MAE": [
-     0.7407,
-     0.7139
-    ],
-    "later": {
-     "epoch": 150,
-     "val_MAE": [
-      0.4974,
-      0.7025
-     ]
-    }
-   },
-   "status": "running"
-  },
-  {
-   "pairs": "10 %",
-   "method": "B1 from epoch-1 SSL encoder (seed 0)",
-   "val_interim": {
-    "epoch": 100,
-    "val_MAE": 0.6226
-   },
-   "status": "running"
-  },
-  {
-   "pairs": "10 %",
    "method": "B0 / B1 / B2 from 6-epoch SSL encoders",
    "status": "queued (SSL finishes ~14:00 UTC)"
+  },
+  {
+   "pairs": "10 %",
+   "method": "scratch S, seeds 0/1",
+   "test_perimage_best": [
+    0.3599,
+    0.5981
+   ],
+   "test_perimage_last": [
+    0.3604,
+    0.5979
+   ],
+   "status": "verified (results/stage2)"
+  },
+  {
+   "pairs": "10 %",
+   "method": "B1 from epoch-1 SSL encoder (seed 0), enc lr x0.1",
+   "test_perimage_best": 0.3478,
+   "test_perimage_last": 0.3488,
+   "paired_vs_scratch_s0": "+3.4 % [1.6, 5.1]",
+   "status": "verified (results/stage2)"
+  },
+  {
+   "pairs": "10 %",
+   "method": "B0 / B1 / B2 (6-epoch encoders), B1rep, B1 s1",
+   "status": "running, finish ~21:50 UTC"
+  },
+  {
+   "pairs": "3 %",
+   "method": "scratch S (seed 0)",
+   "val_interim": {
+    "epoch": 600,
+    "val_MAE": 0.438
+   },
+   "status": "running"
+  },
+  {
+   "pairs": "3 %",
+   "method": "B1 enc lr x0.1",
+   "status": "stopped at 25 % (0.779 vs 0.519) -> V2a enc lr x1.0 running"
   }
  ]
 }
