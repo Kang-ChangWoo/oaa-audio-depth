@@ -1,7 +1,8 @@
 #!/bin/bash
 # Phase A feasibility arm (prereg: experiments/geoprior_20261208/README.md).
-# usage: bash hq_launch/phaseA.sh <gpu-index> <a1|a2|a3|a4> [seed]      (~2-3 h per arm)
+# usage: bash hq_launch/phaseA.sh <gpu-index> <a1|a2|a3|a4|a5> [seed]      (~2-3 h per arm)
 # a1 = scratch decoder | a2 = geo-dec frozen | a3 = geo-dec fine-tuned | a4 = a3 + shuffled echo
+# a5 = decoder frozen at RANDOM init (control for a2: pretrained content vs merely not training the decoder)
 source "$(dirname "$0")/_env_geoprior.sh" "$1" || exit 1
 ARM="${2:?usage: phaseA.sh <gpu-index> <a1|a2|a3|a4> [seed]}"; SEED="${3:-0}"
 GEO="comparison_geoprior/geo_ae_m${MASK_PCT:-75}_s0/geo_dec.pth"
@@ -11,6 +12,7 @@ case "$ARM" in
   a2) EXTRA="--geo-dec-init $GEO --geo-dec-freeze" ;;
   a3) EXTRA="--geo-dec-init $GEO" ;;
   a4) EXTRA="--geo-dec-init $GEO --shuffled-echo" ;;
+  a5) EXTRA="--geo-dec-freeze-random" ;;
   *) echo "unknown arm $ARM"; exit 1 ;;
 esac
 case "$ARM" in a2|a3|a4) [ -f "$GEO" ] || { echo "missing $GEO - run stage1.sh first"; exit 1; } ;; esac

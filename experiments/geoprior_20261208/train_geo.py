@@ -221,6 +221,8 @@ def make_parser():
     # geometry-prior feasibility (experiments/geoprior_20261208, HQ directive 2026-12-08 section 3)
     p.add_argument("--geo-dec-init", default="",
                    help="geo_dec.pth from stage1_depth_ae.py: load up_stages/head from the depth autoencoder")
+    p.add_argument("--geo-dec-freeze-random", action="store_true",
+                   help="control: freeze the decoder at its RANDOM init (no stage-1 weights); separates the effect of the pretrained content from the effect of not training the decoder")
     p.add_argument("--geo-dec-freeze", action="store_true",
                    help="freeze up_stages/head (arm 2); requires --geo-dec-init")
     p.add_argument("--shuffled-echo", action="store_true",
@@ -362,8 +364,10 @@ def main():
         _nload = len(_gd["dec_state"])
         print(f"[geo] decoder init from {a.geo_dec_init}: {_nload} tensors "
               f"(ae_val {_gd.get('ae_val_mae_m'):.4f}m)", flush=True)
-    if a.geo_dec_freeze:
-        assert a.geo_dec_init, "--geo-dec-freeze without --geo-dec-init freezes random weights"
+    if a.geo_dec_freeze_random:
+        assert not a.geo_dec_init and not a.geo_dec_freeze, "--geo-dec-freeze-random is the no-init control"
+    if a.geo_dec_freeze or a.geo_dec_freeze_random:
+        assert a.geo_dec_init or a.geo_dec_freeze_random, "--geo-dec-freeze without --geo-dec-init freezes random weights"
         _nfroze = 0
         for _n, _q in model.named_parameters():
             if _n.startswith(("up_stages.", "head.", "ev_to_lat.")):

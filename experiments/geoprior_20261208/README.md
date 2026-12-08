@@ -257,3 +257,14 @@ it may not have; the question here is the converged gap. Cheaper alternatives co
 (ii) half budget for both arms: rejected for the reason above; (iii) 5% only: two budgets give
 a line with no check, so 1% is kept. Early stop: amendment 4 applies unchanged (report-only
 checker; stopping goes through HQ). A second seed is run only for a budget whose CI straddles 0.
+
+**Phase A control a5 (prereg 2026-12-08, Phase A at epoch ~260, before a5 exists).** Why does
+the frozen decoder help? Two readings: (P) the stage-1 weights carry usable depth structure;
+(R) not training the decoder is itself a regulariser at 480 pairs (fine-tuned a3 fits train
+better, validates worse, and its decoder ends 0.27 relative L2 from the stage-1 weights, nearly
+as far as the scratch decoder's 0.30). a5 = decoder frozen at its random init
+(`hq_launch/phaseA.sh <card> a5 0`, `--geo-dec-freeze-random`), same recipe and budget as a2
+(400 epochs, ~7.5 GPU-h, one seed; the budget cannot be cut because a5 is compared with the
+converged a2). Reading fixed now: a5 within 5% of a2 on val best -> (R), the "pretrained"
+part is not what helps and the claim becomes "freeze the decoder at low pair budgets";
+a5 clearly worse than a1 -> (P); in between -> both contribute, reported as such.

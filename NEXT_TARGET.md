@@ -14,3 +14,5 @@ What decides it:
    gap near zero at all three = speed-only gain (still reported, as steps-to-accuracy).
 
 Not the target now: method D (range-support interface), new stage-1 designs.
+3. Control a5 (`hq_launch/phaseA.sh <card> a5 0`): decoder frozen at random init. Decides whether the gain
+   comes from the pretrained weights or from not training the decoder at all.

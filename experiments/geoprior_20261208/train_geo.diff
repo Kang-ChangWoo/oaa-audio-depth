@@ -1,5 +1,5 @@
 --- train_oaa.py	2026-12-06 12:42:42.666237536 +0000
-+++ experiments/geoprior_20261208/train_geo.py	2026-12-08 07:11:35.716481848 +0000
++++ experiments/geoprior_20261208/train_geo.py	2026-12-08 11:17:25.695978188 +0000
 @@ -15,6 +15,8 @@
  See configs/ for the exact per-run settings behind every reported number.
  """
@@ -9,13 +9,15 @@
  import torch.distributed as dist
  import numpy as np
  import torch
-@@ -216,6 +218,20 @@
+@@ -216,6 +218,22 @@
      p.add_argument("--seed", type=int, default=0)
      p.add_argument("--max-depth", type=float, default=10.0)
      p.add_argument("--out-dir", default="out")
 +    # geometry-prior feasibility (experiments/geoprior_20261208, HQ directive 2026-12-08 section 3)
 +    p.add_argument("--geo-dec-init", default="",
 +                   help="geo_dec.pth from stage1_depth_ae.py: load up_stages/head from the depth autoencoder")
++    p.add_argument("--geo-dec-freeze-random", action="store_true",
++                   help="control: freeze the decoder at its RANDOM init (no stage-1 weights); separates the effect of the pretrained content from the effect of not training the decoder")
 +    p.add_argument("--geo-dec-freeze", action="store_true",
 +                   help="freeze up_stages/head (arm 2); requires --geo-dec-init")
 +    p.add_argument("--shuffled-echo", action="store_true",
@@ -30,7 +32,7 @@
      return p
  
  
-@@ -284,7 +300,17 @@
+@@ -284,7 +302,17 @@
          if a.deterministic:      # seeded sampler permutation + seeded workers; OFF passes nothing extra
              _g = torch.Generator(); _g.manual_seed(a.seed)
              _ld_kw = dict(worker_init_fn=_seed_worker, generator=_g)
@@ -49,7 +51,7 @@
      # val batch follows the train micro-batch (capped at 32): with full_res_enc at 6/8ch a bs-32
      # val forward spikes 6-8 GB above the training footprint and OOMs the epoch-0 validation.
      va = _ld("val", min(32, max(a.batch_size, 4)), False, a.num_workers, dmode)
-@@ -327,7 +353,22 @@
+@@ -327,7 +355,24 @@
                         geo_key_coupling=a.geo_key_coupling,
                         enc_time_stride1=a.enc_time_stride1,
                         unshared_enc=a.unshared_enc, fine_geo_fuse=a.fine_geo_fuse, range_bins=a.range_bins, drop_path=a.drop_path, inst_norm=a.inst_norm,
@@ -62,8 +64,10 @@
 +        _nload = len(_gd["dec_state"])
 +        print(f"[geo] decoder init from {a.geo_dec_init}: {_nload} tensors "
 +              f"(ae_val {_gd.get('ae_val_mae_m'):.4f}m)", flush=True)
-+    if a.geo_dec_freeze:
-+        assert a.geo_dec_init, "--geo-dec-freeze without --geo-dec-init freezes random weights"
++    if a.geo_dec_freeze_random:
++        assert not a.geo_dec_init and not a.geo_dec_freeze, "--geo-dec-freeze-random is the no-init control"
++    if a.geo_dec_freeze or a.geo_dec_freeze_random:
++        assert a.geo_dec_init or a.geo_dec_freeze_random, "--geo-dec-freeze without --geo-dec-init freezes random weights"
 +        _nfroze = 0
 +        for _n, _q in model.named_parameters():
 +            if _n.startswith(("up_stages.", "head.", "ev_to_lat.")):
@@ -72,7 +76,7 @@
      # env-gated encoder chunking (ENC_CHUNK=<n>, default off). On the A6000s the shared encoder's
      # batched conv overflows (finite inputs -> ~1e37) once its effective batch B*nviews exceeds ~16
      # (traced 2026-11-07, experiments/rebuttal_C5WK_1_efficiency); training at batch 3 x nv 8 = 24 sits
-@@ -473,6 +514,8 @@
+@@ -473,6 +518,8 @@
          opt.zero_grad()
          for i, b in enumerate(tr):
              spec = b["spec"][:, :a.nviews].to(device, non_blocking=True)
@@ -81,7 +85,7 @@
              gt = b["depth"].to(device); mask = b["mask"].to(device)
              vp_in, spec_in, ov_in, _dropped = vp, spec, None, None
              _paired_spec_c = None
-@@ -583,7 +626,10 @@
+@@ -583,7 +630,10 @@
                      for q, w in zip(ema.buffers(), raw_model.buffers()):
                          q.copy_(w)
          run /= max(nb, 1)
