@@ -12,3 +12,4 @@ Each entry: what, the fair-experiment evidence, why it failed (implementation / 
 | 40-ep CDR "clean cost" vs the single paper checkpoint | cost +0.015-0.026 was a seed-selection artefact; vs matched controls -0.002 | measurement | never compare against one selected seed at 100 % |
 | instance-norm input baseline (cycle 23) | withdrawn before running (HQ v4 role split) | scope | normalisation is l2re / Echo Hearing's topic |
 | J1: label-free range-energy profiles as A's range support (joint test) | val 1.084 m vs mean map 0.751; sector = direction-free | hypothesis (evidence content) | raw energy profiles carry no decodable range evidence without a prior; B's value must come from cross-heading prediction (T1) |
+| B1 at 3 % pairs with encoder lr x 0.1 | PIVOT at 25 %: val 0.779 vs scratch 0.519 (epoch 300 of 1200) | method (optimisation) | at 144 pairs the pinned encoder does not adapt; V2a (lr x 1.0) tests the signature |
