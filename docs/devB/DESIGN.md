@@ -183,6 +183,18 @@ B1(Replica+MP3D) at 10 % pairs: if the larger unpaired pool does not help, the g
   arm (PIVOT per §5) before 3 x 7.5 h are spent.
 - Per-arm cost recorded in `experiments/devB_acoustic_prior/RUNS.md` (steps, wall-clock, GPU, SHA).
 
+## 7d. Method V2 / V3 candidates, pre-committed before the stage-2 verdict (HQ v8: solvable failure -> next version, not a renamed retry)
+
+Each candidate is tied to a specific failure signature of V1 (B1 vs S at 10 % pairs); none is run unless its signature appears.
+
+| failure signature of V1 | diagnosis | V2 (one change) | why it addresses the signature |
+|---|---|---|---|
+| B1 ≈ S on validation at epoch 100 and 400, SSL losses healthy | the pretrained features are not what the scratch decoder can use (interface mismatch), or the lr x 0.1 pins the encoder | V2a: encoder lr x 1.0 (no multiplier) and B2-style freeze for the first 25 % only | separates "features useless" from "features never adapted"; costs one arm |
+| B1 > S early (epoch 100) but S catches up by 400 | the prior speeds up learning but adds no information at this budget (same reading as A's decoder-init arms) | report as "faster, not better"; move the budget curve down to 3 % pairs where speed-up and ceiling separate | the claim surface becomes the pair-budget curve, which is where a prior is supposed to matter |
+| B1 gain survives the pose-shuffled control (control 2) | the useful part is generic masked spectrogram modelling, not cross-heading geometry | V2b: drop T1/T3, keep T2 with a higher mask ratio (0.75-0.9, CroCo/Audio-MAE range) and heading-level masking | claims narrow to "masked echo modelling"; the ablation table stays honest |
+| B1 gain vanishes under time-scrambled SSL (control 3) but T3 alone (no T1) gives the same gain | arrival-structure targets carry the information; cross-heading prediction is redundant | V2c: T3-only pretraining with per-heading 90-deg sector range profiles upgraded to A's 16 x 32 range-support interface as the target (the Research Conference combination) | makes the acoustic side produce A's evidence object directly, with no depth |
+| T1 loss plateaus near the copy baseline in epochs 2-6 (pixel targets too noisy) | regression to exact log-magnitudes is dominated by unpredictable fine structure | V3: latent targets with an EMA teacher (M2D-style, RELATED_WORK A.4) for the hidden heading | predicts what is predictable about the hidden heading; one principle change, documented in RELATED_WORK |
+
 ## 8. Risks and how they are caught
 
 - *Shortcut: predicting a heading from its mirror heading.* Masks drop whole headings and their mirrors are different headings;
