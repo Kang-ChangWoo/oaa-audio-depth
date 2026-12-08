@@ -8,6 +8,7 @@
 | ssl_b1_s1 | M1 SSL B1 seed 1 | 364fa0b | same as ssl_b1_s0, --seed 1 | 12 600 | 1x3090 (GPU2) | running (2026-12-08 07:47 UTC) |
 | devB_S_p10_s1 | M2 S scratch @10 %, seed 1 | 364fa0b | same as S s0, --seed 1 | 6 000 | 1x3090 (GPU6) | running (07:47 UTC) |
 | devB_B1_p10_s0 | M2 B1: SSL(B1) init, encoder lr x 0.1 | 364fa0b | S recipe + --init ssl_b1_s0/last.pth --init-encoder-only --enc-lr-mult 0.1; POST post_stage2.sh | 6 000 | 1x3090 | queued (guard: ssl_b1_s0/ssl_done.json) |
+| devB_B1e1_p10_s0 | SSL-exposure point: B1 from the epoch-1 SSL checkpoint (ep00.pth) | ccf4f15 | S recipe + --init ssl_b1_s0/ep00.pth --init-encoder-only --enc-lr-mult 0.1; POST post_stage2.sh | 6 000 | 1x3090 | queued (guard: ep00.pth; DESIGN §7c early read, seed 0 only) |
 | devB_B0_p10_s0 | M2 B0: SSL(B0 plain MAE) init | 364fa0b | S recipe + --init ssl_b0_s0/last.pth --init-encoder-only --enc-lr-mult 0.1 | 6 000 | 1x3090 | queued (guard: ssl_b0_s0) |
 | devB_B2_p10_s0 | M2 B2: SSL(B1) init, encoder frozen 50 % then lr x 0.1 | 364fa0b | S recipe + --init ssl_b1_s0/last.pth --init-encoder-only --enc-lr-mult 0.1 --freeze-enc-frac 0.5 | 6 000 | 1x3090 | queued (guard: ssl_b1_s0) |
 
@@ -18,3 +19,5 @@ schedule so the cosine horizon matches S; the pre-registered early stop is read 
 comparing the arm's validation MAE with S's validation MAE at the same epoch (both under the 400-epoch schedule). If a B arm
 is not better than S on validation at epoch 100, that arm is stopped (PIVOT) and the remaining 75 % is not spent.
 Post-processing of every finished arm: `post_stage2.sh <run_dir>` (val + test per-image scores of best.pth, decisive probe).
+
+SSL epoch-1 stop rule (read at step 1000 of 2100, per-window means recovered from the cumulative log): B1 s0 T1 0.233, B1 s1 0.235 vs copy/pool-mean baseline 0.356 -> rule met, pretraining continues to 6 epochs. B0 (T1 not optimised) 0.67. T3 fell 2.4 -> 0.92 (sum of three z-scored L1 terms).
