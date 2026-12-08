@@ -61,8 +61,16 @@ stop epoch, best-val epoch, `best.pth` size + md5, test MAE (`score_perimage.py`
 | A x B joint check: label-free heading profiles as sector support, val 1200 | `profile_as_support.py --n 1200` (code `bd38386`, registered before running; CPU, ~1 min) | energy 1.13 / onset 1.10 / energy x r^2 3.29 m; oracle 0.71-0.73; shuffled-clip 1.17; mean profile 1.14. **Recomputed** with area-preserving rebinning; first version (1.10 / 1.10 / 3.31, json md5 `70df6484...`) superseded, kept on disk | reading (iii): needs a learned reader. Result json off-repo: `results/profile_as_support_val1200_v2.json`, 3200 B, md5 `e54981616880e3d96ef69702ca7483f3`; VERIFIED_KNOWLEDGE.md |
 | prior-free support decoding on TEST 1200 (for comparison with test numbers) | `support_baseline.py --split test [--kind onset]` | hist exact 0.158 / 11 deg 0.276 / 22 deg 0.462 / 45 deg 0.713 / 90 deg 0.900 / direction-free 1.009; onset 0.331 / 0.356 / 0.477 / 0.672 / 0.845 / 0.958; mean map 0.751 | VERIFIED_KNOWLEDGE.md |
 
+## Night launches on node C card 5 (2026-12-09, this session's own card: its mic-count run `0820_mgrep_m18_s1` finished there)
+
+| what | code SHA | command | budget | status |
+|---|---|---|---|---|
+| Phase A scoring (test + val per-image, paired CI, where-split, echo probe, md5) | this commit | `bash hq_launch/phaseA_post.sh 5` | eval only, est. 20 min | launched |
+| `geoA_a5_p01_det_s0` (decoder frozen at random init) | this commit | `bash hq_launch/phaseA.sh 5 a5 0`, chained after the scoring | 400 ep, ~7.5 GPU-h | queued behind the scoring |
+
 ## Invalid / stopped
 
 | what | when | reason |
 |---|---|---|
 | CPU per-image val scoring of a1 / a2 / a3 on the analysis node (3 processes) | 2026-12-08, stopped after ~10 min on HQ's request, no output written | **invalid: opened a GPU context (254 MiB each) on a card reserved for another researcher, without a ledger lock.** Compute was on CPU, but the pin-memory DataLoader initialised CUDA. Fixed: `SCORE_DEVICE=cpu` now hides all cards; val scoring moved into `hq_launch/phaseA_post.sh` (locked card on node A) |
+| second CPU scoring attempt (5 processes x 16 threads, cards hidden) | 2026-12-09, stopped after ~90 min, no output | **invalid: over the node's CPU allowance (32), too slow to finish.** Replaced by GPU scoring on this session's own freed card |
