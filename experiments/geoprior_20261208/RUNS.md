@@ -51,3 +51,4 @@ stop epoch, best-val epoch, `best.pth` size + md5, test MAE (`score_perimage.py`
 | onset / ILD physics check, 320 train-scene samples | `physcheck_onset_ild.py` | Spearman 0.976 (onset vs nearest depth); ILD peak rho 0.95, null 0.139 | VERIFIED_KNOWLEDGE.md |
 | `depth_to_support`, D forward, stage-1 weight load | inline smoke tests (not kept as files) | pass | commit messages `57da2ba`, `5e74f8e` |
 | prior-free support decoding + constant baselines, val 1200 | `support_baseline.py` | mean map 0.751 m; support exact 0.158 / 11 deg 0.275 / 22 deg 0.464 / 45 deg 0.721 / 90 deg 0.912 / direction-free 1.023 m | VERIFIED_KNOWLEDGE.md |
+| simulated echo-energy profile vs depth histogram, clean and with capture defects | `evidence_profile_check.py` | W1 clean 0.98 m (mean-profile baseline 0.38); floor -20 dB 3.39; all three 2.38; mass beyond 6 m 0.086 / 0.42 / 0.27 | VERIFIED_KNOWLEDGE.md |

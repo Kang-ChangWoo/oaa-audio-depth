@@ -33,6 +33,14 @@ Root H: geometry-prior learning (stage 1, no audio) and acoustic->geometry ident
     at 90 deg decides which: ceiling(90 deg) <= ~0.35 m -> "coarse range evidence + prior"
     explains audio depth (the claim); ceiling(90 deg) >= ~0.6 m -> the prior cannot do it and the
     acoustic side must be resolving direction finely (interface too lossy as designed).
+  - **counter-evidence to the support definition (2026-12-08, `evidence_profile_check.py`):** the
+    energy envelope of a clean simulated echo is further from the depth histogram (W1 0.98 m)
+    than the dataset-mean histogram is (0.38 m); the noise floor alone flattens it (mass beyond
+    6 m 0.09 -> 0.42). So "q = depth histogram" is not what echo ENERGY delivers; the verified
+    acoustic observable is arrival TIME (first-echo onset vs nearest surface, 0.976). The depth
+    histogram stays valid only as a target for a learned reader. Cheapest next step on the prior
+    side: add a stage-1 variant conditioned on first-arrival range per coarse direction
+    (min depth per cell, low-passed) and compare ceilings at equal angular resolution.
   - fallback L2b if echo -> q fails while the ceiling holds: per-observation range profile +
     first-harmonic direction as the evidence object.
 - **Process failures (not hypothesis failures), fixed:** equal epochs at 10% pairs = 10x fewer

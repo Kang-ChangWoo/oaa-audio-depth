@@ -14,5 +14,6 @@
 | exact support vs cell-mean depth | 0.019 m (K 32 log), 4 val samples | smoke test | sanity of `depth_to_support` only |
 | constant baseline: train-mean depth map | val MAE 0.751 m (mean scalar 0.846) | `experiments/geoprior_20261208/support_baseline.py` (CPU, val 1200) | the shuffled-echo arm's plateau (0.745) is this baseline: it predicts the average room |
 | prior-free decoding of range support (expectation per 11.25 deg cell + bilinear), by angular resolution | exact 0.158 / sigma 11 deg 0.275 / 22 deg 0.464 / 45 deg 0.721 / 90 deg 0.912 / direction-free 1.023 m | same script, K 16 delay-uniform | no learned prior; direction-free is WORSE than the mean map |
+| analytic echo-energy range profile is NOT the depth histogram, even in clean simulation | W1(A_sim, Phi(GT)) 0.98 m clean vs 0.38 m for the mean profile; with defects: sweep 3 ms 1.22, floor -20 dB 3.39, tail +12 dB 0.96, all three 2.38 m. A_sim mass beyond 6 m: clean 0.086, floor 0.42, all three 0.27 (Phi: 0.014) | `experiments/geoprior_20261208/evidence_profile_check.py` (CPU, 320 samples, 4 TRAIN scenes, K 16) | crude reader: Hilbert-envelope energy of one heading, untuned; with 1/r^2-weighted Phi the gap is larger (1.58 m). Says nothing about a LEARNED reader |
 
 Not yet verified (do not cite): any Phase A or D test number; EchoDiffusion paper body.
