@@ -25,6 +25,14 @@ Root H: geometry-prior learning (stage 1, no audio) and acoustic->geometry ident
     corruption model), the depth-only decoder and its ceiling curve. The learned echo -> q arms
     (`phaseD.sh d/dshuf`) are held as the in-simulation reference for that operator, launched
     only on HQ's call; cheapest experiment now = `stage1_sup.sh` (no audio, one card, ~1 h).
+  - **sharpened question (2026-12-08, from `support_baseline.py`):** without a prior, range
+    support only reaches the reference model's accuracy class (0.237 m test at 100% pairs) if it
+    is known at ~11 deg (0.275 m val); at the hemisphere scale the physics check found (90 deg)
+    it gives 0.912 m, worse than the mean depth map (0.751 m). So either a geometry prior closes
+    0.91 -> ~0.24, or the echo carries much finer direction than ILD shows. The stage-1 ceiling
+    at 90 deg decides which: ceiling(90 deg) <= ~0.35 m -> "coarse range evidence + prior"
+    explains audio depth (the claim); ceiling(90 deg) >= ~0.6 m -> the prior cannot do it and the
+    acoustic side must be resolving direction finely (interface too lossy as designed).
   - fallback L2b if echo -> q fails while the ceiling holds: per-observation range profile +
     first-harmonic direction as the evidence object.
 - **Process failures (not hypothesis failures), fixed:** equal epochs at 10% pairs = 10x fewer

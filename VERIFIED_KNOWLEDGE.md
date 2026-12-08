@@ -12,5 +12,7 @@
 | first-echo onset tracks nearest surface | Spearman 0.976 (within scene 0.86-0.99) | `experiments/geoprior_20261208/physcheck_onset_ild.py` | 320 samples, 4 TRAIN scenes, threshold untuned |
 | ILD tracks hemisphere depth asymmetry | peak rho 0.95, null 95th pct 0.139 | same script | cosine over azimuth = hemisphere-scale direction only; elevation has no ILD cue |
 | exact support vs cell-mean depth | 0.019 m (K 32 log), 4 val samples | smoke test | sanity of `depth_to_support` only |
+| constant baseline: train-mean depth map | val MAE 0.751 m (mean scalar 0.846) | `experiments/geoprior_20261208/support_baseline.py` (CPU, val 1200) | the shuffled-echo arm's plateau (0.745) is this baseline: it predicts the average room |
+| prior-free decoding of range support (expectation per 11.25 deg cell + bilinear), by angular resolution | exact 0.158 / sigma 11 deg 0.275 / 22 deg 0.464 / 45 deg 0.721 / 90 deg 0.912 / direction-free 1.023 m | same script, K 16 delay-uniform | no learned prior; direction-free is WORSE than the mean map |
 
 Not yet verified (do not cite): any Phase A or D test number; EchoDiffusion paper body.
