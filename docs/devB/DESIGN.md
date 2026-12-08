@@ -146,6 +146,16 @@ difference is measured, not argued.
 GPU request to HQ: **2 cards for ~4 days** (M1–M3), one node, seeds <= 2, OMP 4–8, CPU-bound target extraction kept under 8
 threads. Every run records git SHA, args, step count and wall-clock in `experiments/devB_acoustic_prior/RUNS.md`.
 
+## 7b. M0 outcome (2026-12-08, CPU, 200 Replica train clips, `experiments/devB_acoustic_prior/checks/`)
+
+| check | result | consequence |
+|---|---|---|
+| onset detector vs nearest surface | Spearman 0.93 (global nearest) / 0.79 (heading hemisphere) at -20 dB, skip 96 samples; -30 dB saturated at the skip boundary (0.35) | detector fixed at -20 dB / 96 (`onset_sweep_*.json`); onset is a usable label-free target |
+| 18-bin range-energy profile vs hemisphere depth histogram | mean per-clip Spearman 0.81 | strongest label-free target; kept at full weight |
+| broadband ILD vs left-right mean-depth asymmetry | rho -0.34 (yaw sign -1), permutation null 95 % 0.06 | carries hemisphere-scale information with the physically expected sign; weaker than the verified cosine-fit number (different statistic) |
+| T1 copy shortcuts (L1 on the 64 x 128 log1p grid) | pool mean 0.072, mirror heading 0.074, +-90 deg heading 0.117; target std 0.21 | copying another heading is no better than the pool mean: the task is not solvable by copying; the SSL T1 loss must fall well below 0.072 to show learning |
+| yaw sign convention of the ERP | sign -1 fits onset and ILD better | used only in the checks; the model keeps the dataset's pose list |
+
 ## 8. Risks and how they are caught
 
 - *Shortcut: predicting a heading from its mirror heading.* Masks drop whole headings and their mirrors are different headings;
