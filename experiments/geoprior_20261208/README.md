@@ -290,3 +290,11 @@ budget as justified for Phase A). Reading fixed now: the 4% gain is kept as a fi
 seed 1 also gives frozen < scratch on test with paired CI lower bound > 0; both seeds are reported
 side by side, no averaging into a single favourable number. If seed 1 does not reproduce, the
 decoder-initialisation effect is recorded as not separable from seed noise at 10% pairs.
+
+**Amendment 7 (futility stop for a5, written 2026-12-09 at a5 epoch 35, val 1.80 m at epoch 29
+vs scratch 1.25 m and frozen-pretrained 0.75 m at the same epoch).** If at the epoch-129
+validation check a5's val MAE is above 0.93 m (twice the scratch arm's 0.4657 m at that epoch),
+a5 is stopped there and recorded as "stopped, futility": a decoder frozen at random init is then
+clearly worse than scratch, which is the reading (P) fixed in the a5 prereg (the pretrained content,
+not the act of freezing, carries the effect). Otherwise it runs to 400 epochs. The freed card goes
+to the seed-1 frozen run. Applied automatically by a watcher; `last.pth` and the log are kept.
