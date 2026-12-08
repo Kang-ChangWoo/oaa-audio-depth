@@ -176,3 +176,39 @@ prior "does not improve the radar estimate by itself" -> the objection our dshuf
 EchoDiffusion (AAAI 2025): abstract only read; body unverified. Not found in ~12 searches (absence,
 not proof): echo/audio depth with a depth-only-pretrained decoder or a per-ray range distribution.
 Needed wording: "prior learned without any audio-paired data; no RGB at any stage".
+
+## Budget justification and prereg amendment 4 (2026-12-08, all arms at epoch ~89 of 400)
+
+**Why 400 epochs at 10% pairs, and how strong that reason is.** Three constants of the recipe
+count OPTIMIZER STEPS, not epochs: the cosine horizon, the warmup, and the weight EMA
+(decay 0.999 per step, time constant 1000 steps) whose weights are the ones validated and saved.
+At 10% pairs an epoch is 15 steps instead of 145, so 1000 steps is 67 epochs: any budget much
+below ~3 EMA time constants after warmup scores a model that is still partly its initialisation
+(the first launch, 40 epochs = 580 steps, gave val 1.65 m for exactly this reason). Equal steps
+(~5.8k) keeps all three constants at the reference's proportions. This shows a SHORT budget is
+invalid; it does not show that the full 400 epochs are needed.
+**Measured so far (val, EMA weights; warmup ended at epoch 80):** A1 1.76 -> 0.80 m, A2 0.79 ->
+0.45 m, A3 0.79 -> 0.60 m, each still falling 0.05-0.09 m per 10 epochs at the last check, so
+none of the true-pair arms is near convergence at 22% of the budget. A4 (shuffled) has been flat
+at 0.745-0.747 m for five checks with a flat train loss (0.051): it converged by epoch ~50.
+**Practice elsewhere (from memory, papers not re-read this cycle, so not a verified source):**
+limited-data training usually fixes the number of updates rather than epochs (StyleGAN2-ADA and
+DiffAugment fix images shown; few-sample BERT fine-tuning studies of Mosbach et al. 2021 and
+Zhang et al. 2021 report that more iterations, not fewer, are needed), with selection on
+validation. Equal-epoch comparison is the convention that under-trains the small-data arm.
+**Over-fitting.** 480 pairs are seen 400 times. Selection is the best validation check
+(`best.pth`, every 10 epochs), so over-fitting after the best check costs GPU time, not validity.
+No arm's val has risen yet; the train/val gap (A2 train L1 ~0.21 m vs val 0.45 m) is watched.
+**Cheaper alternatives considered.** Equal epochs: invalid (above). Shorter cosine horizon: would
+change the recipe mid-comparison and needs all arms rerun. Early stopping on val: valid, adopted
+below. Val every 10 epochs: already in (amendment 2).
+
+**Amendment 4 (early stop, same rule for every arm, written at epoch ~89 before any arm met it):**
+a run may be stopped when epoch >= 130 (warmup + 50) and its best val MAE has improved by < 1%
+relative over the last 5 validation checks. The reported checkpoint is `best.pth` as before;
+the stop epoch is reported with the result. `hq_launch/earlystop_check.sh` only reports
+eligibility; stopping is HQ's action. Expected: A4 eligible at epoch 130 (saves ~5 GPU-h);
+the true-pair arms are not expected to be eligible before ~epoch 250.
+**Phase D budget:** same recipe and the same rule (the D-vs-A paired test needs an identical
+schedule). Launch `d` and `dshuf` first (<= 15 GPU-h, `dshuf` likely stops by epoch ~130);
+`dscr`/`dft` only if `d` passes its first reading. Full-budget cost for reference: 7.5 GPU-h/arm.
