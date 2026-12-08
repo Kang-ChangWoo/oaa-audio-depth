@@ -4,7 +4,12 @@
 |---|---|---|---|---|---|---|
 | ssl_b1_s0 | M1 SSL B1 (T1+T2+T3, pose queries) | 27e5cad | pool Replica+MP3D train (33 600 clips), 6 ep, bs 4 x accum 4, lr 3e-4, bf16 | 12 600 | 1x3090, ~18 GB | running (launched 2026-12-08) |
 | ssl_b0_s0 | M1 SSL B0 (T2 only, no pose query) | 27e5cad | same | 12 600 | 1x3090, ~18 GB | running |
-| devB_S_p10_s0 | M2 S scratch @10 % | 27e5cad | --pair-frac 0.1 (perm seed 12345), 400 ep, bs 3 x accum 11, lr 5e-4, warmup 40 ep, --deterministic --seed-python-rng, val every 10 ep | 6 000 (ref 5 840) | 1x3090 | queued |
+| devB_S_p10_s0 | M2 S scratch @10 %, seed 0 | 27e5cad | --pair-frac 0.1 (perm seed 12345), 400 ep, bs 3 x accum 11, lr 5e-4, warmup 40 ep, --deterministic --seed-python-rng, val every 10 ep | 6 000 (ref 5 840) | 1x3090 (GPU1) | running (2026-12-08 07:47 UTC; ep 10 val 3.23 m, warm-up) |
+| ssl_b1_s1 | M1 SSL B1 seed 1 | 364fa0b | same as ssl_b1_s0, --seed 1 | 12 600 | 1x3090 (GPU2) | running (2026-12-08 07:47 UTC) |
+| devB_S_p10_s1 | M2 S scratch @10 %, seed 1 | 364fa0b | same as S s0, --seed 1 | 6 000 | 1x3090 (GPU6) | running (07:47 UTC) |
+| devB_B1_p10_s0 | M2 B1: SSL(B1) init, encoder lr x 0.1 | 364fa0b | S recipe + --init ssl_b1_s0/last.pth --init-encoder-only --enc-lr-mult 0.1; POST post_stage2.sh | 6 000 | 1x3090 | queued (guard: ssl_b1_s0/ssl_done.json) |
+| devB_B0_p10_s0 | M2 B0: SSL(B0 plain MAE) init | 364fa0b | S recipe + --init ssl_b0_s0/last.pth --init-encoder-only --enc-lr-mult 0.1 | 6 000 | 1x3090 | queued (guard: ssl_b0_s0) |
+| devB_B2_p10_s0 | M2 B2: SSL(B1) init, encoder frozen 50 % then lr x 0.1 | 364fa0b | S recipe + --init ssl_b1_s0/last.pth --init-encoder-only --enc-lr-mult 0.1 --freeze-enc-frac 0.5 | 6 000 | 1x3090 | queued (guard: ssl_b1_s0) |
 
 Step accounting: 10 % = 480 items / 33 per optimizer step = 15 steps per epoch (drop_last) -> 400 ep = 6 000 steps; the 100 % reference is 146 x 40 = 5 840. Warm-up 40 ep = 600 steps vs the reference 4 ep = 584 steps.
 
