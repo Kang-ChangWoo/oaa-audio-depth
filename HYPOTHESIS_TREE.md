@@ -61,3 +61,13 @@ Root H: geometry-prior learning (stage 1, no audio) and acoustic->geometry ident
 
 Separate lineage, not mixed in: CDR (capture-defect randomisation) = robustness contribution.
 Closed: AFM / backbone swaps (no further repeats).
+
+## Joint A x B (Research Conference decision, HQ 2026-12-08)
+- **J1 label-free acoustic range profiles as A's range support** — registered 2026-12-08, running (CPU, < 1 h).
+  B's per-heading 18-bin echo-tail energy profiles (no model, no depth) are mapped onto A's K 16 tof support as 90-degree
+  sectors and decoded with A's prior-free expectation decoder (`support_baseline.py`) on the validation split.
+  Prediction from A's ceiling table: about 0.9 m (GT support at 90 deg decodes to 0.912 m, the train-mean map is 0.751 m).
+  Reading: clearly below 0.751 m -> waveform-derived range evidence is richer than the decoder-free ceiling suggests and
+  becomes the shared evidence object; at or above -> the acoustic prior's value must come from finer-than-hemisphere
+  direction (B's cross-heading task T1), tested next by the pose-shuffled control. Code: devB branch
+  `experiments/devB_acoustic_prior/profile_support_eval.py`; result goes to both VERIFIED_KNOWLEDGE files.
