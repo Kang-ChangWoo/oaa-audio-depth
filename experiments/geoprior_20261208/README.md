@@ -281,3 +281,12 @@ to enlarge the gain (method V2); within 3% -> prior quality is not the lever at 
 budget; worse -> completion-trained decoders transfer worse than reconstruction-trained ones,
 reported as such. Read together with a5 (random frozen decoder): a5 ~ a2 ~ a2in75 means the
 gain is regularisation only.
+
+**Seed 1 of scratch and frozen (prereg 2026-12-09, after the seed-0 test verdict, before the runs).**
+Seed 0 on test: scratch 0.3149, frozen 0.3024, +0.0125 m, CI [0.0082, 0.0169], 4.0% (bar not
+passed). `hq_launch/phaseA.sh <card> a1 1` and `... a2 1`: same recipe, same 480 pairs, model and
+sampler seed 1 (the second and last seed, per the two-seed rule; 400 epochs each, ~7.5 GPU-h,
+budget as justified for Phase A). Reading fixed now: the 4% gain is kept as a finding only if
+seed 1 also gives frozen < scratch on test with paired CI lower bound > 0; both seeds are reported
+side by side, no averaging into a single favourable number. If seed 1 does not reproduce, the
+decoder-initialisation effect is recorded as not separable from seed noise at 10% pairs.
