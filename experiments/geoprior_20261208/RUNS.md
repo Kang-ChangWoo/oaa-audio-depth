@@ -41,6 +41,7 @@ stop epoch, best-val epoch, `best.pth` size + md5, test MAE (`score_perimage.py`
 |---|---|---|---|---|
 | stage 1 V2, input-patch mask | `hq_launch/stage1_v2.sh` | `8fb91bb` | ~1 GPU-h | deprioritised (HYPOTHESIS_TREE L1c) |
 | stage 1 for D, range support -> depth | `hq_launch/stage1_sup.sh` | this commit (depth-only loader) | 20 ep; loader measured 3.2 s per 40 batches of 16 (CPU), so GPU-bound, est. <= 1 GPU-h | requested; gives the ceiling curve; runs on any node holding the depth maps of the 12 train + 3 val scenes |
+| stage 1 for D, bin-count control (K 32, log bins) | `K=32 SPACING=log hq_launch/stage1_sup.sh <card>` | `f4444ab` or later | same, <= 1 GPU-h | parallel with the K 16 run: does the prior need finer range than the input resolves (0.57 m/hop)? Reading: ceiling(K32) within 5% of ceiling(K16) at 90 deg -> keep K 16 |
 | D arms d / dshuf / dscr / dft | `hq_launch/phaseD.sh` | `5e74f8e` | 7.5 GPU-h per arm, early-stop rule | held: evidence operator owned by another line (HYPOTHESIS_TREE L2) |
 
 ## CPU-only checks already run
