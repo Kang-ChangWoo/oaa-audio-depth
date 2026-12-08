@@ -31,6 +31,7 @@ Post-processing of every finished arm: `post_stage2.sh <run_dir>` (val + test pe
 | devB_S_p30_s0 | budget curve: scratch @30 % (1 440 items) | 65da618 | --pair-frac 0.3, 133 ep x 44 steps = 5 852 (equal steps), warmup 13 ep, val every 3 | 5 852 | 1x3090 | queued |
 | devB_B1_p30_s0 | budget curve: B1 (6-ep encoder, lr x0.1) @30 % | 65da618 | as S p30 + encoder-only init | 5 852 | 1x3090 | queued |
 | ssl_b1_timescr_s0 | control 3: time-scrambled SSL (B1 objective, STFT frames shuffled) | 65da618 | pooled, 6 ep, same recipe as ssl_b1_s0 + --time-scramble | 12 600 | 1x3090 | queued |
+| geoA_a2ssl_p01_det_s0 | A x B combined arm (A's a2: frozen depth-pretrained decoder) + B's SSL encoder init, A's harness | main cec82a4 | `ENC_INIT=hear360_ckpt/ssl_b1_s0_last.pth TAG=ssl hq_launch/phaseA.sh <card> a2 0` (enc lr x0.1), 10 % pairs, A's recipe; read vs A's a2 (0.3024) and a1 (0.3149) per-image test with paired CI | A's budget | 1x3090 (n1) | to queue (B runs it per A's round-2 entry) |
 
 SSL epoch-1 stop rule (read at step 1000 of 2100, per-window means recovered from the cumulative log): B1 s0 T1 0.233, B1 s1 0.235 vs copy/pool-mean baseline 0.356 -> rule met, pretraining continues to 6 epochs. B0 (T1 not optimised) 0.67. T3 fell 2.4 -> 0.92 (sum of three z-scored L1 terms).
 
