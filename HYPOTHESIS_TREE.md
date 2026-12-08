@@ -77,3 +77,11 @@ Closed: AFM / backbone swaps (no further repeats).
   becomes the shared evidence object; at or above -> the acoustic prior's value must come from finer-than-hemisphere
   direction (B's cross-heading task T1), tested next by the pose-shuffled control. Code: devB branch
   `experiments/devB_acoustic_prior/profile_support_eval.py`; result goes to both VERIFIED_KNOWLEDGE files.
+- **J2 B's SSL encoder as the init of A's acoustic operator (arm d)** — adopted by HQ 2026-12-09 (conference round 2), registered here.
+  Arms (A's `phaseD.sh` recipe, 10 % pairs, equal steps, deterministic, seed 0, one card each): `d` = range-support
+  bottleneck + frozen stage-1 decoder, encoder from scratch; `dssl` = identical but the encoder path (enc / tf_pe / pose_emb /
+  intra / inter, 125 tensors) initialised from B's 6-epoch SSL checkpoint `ssl_b1_s0/last.pth` (md5 034dec98…, NFS copy
+  `hear360_ckpt/ssl_b1_s0_last.pth`). Verdict = `score_perimage` + `paired_ci` on test (GO >= 5 %, CI > 0) only.
+  Prediction: dssl below d -> the acoustic prior carries cross-heading geometry usable by A's interface (combine lineages);
+  equal -> redundant with the interface (keep lineages separate). Launch: `hq_launch/j2.sh <gpu> <d|dssl> [seed]` on n11
+  HEAR360 cards after locking (HQ runs it).
