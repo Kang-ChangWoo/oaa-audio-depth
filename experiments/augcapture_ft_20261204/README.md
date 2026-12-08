@@ -217,6 +217,45 @@ Held-out 1080 clean (all 3 test scenes, `tradeoff_40ep/heldout1080/`): 0.2610 +-
 seeds 0.2539 / 0.2600 / 0.2693), i.e. +0.023 against the single paper checkpoint; the pre-registered gate C bar (paper + 0.013)
 stays missed on every seed.
 
+## E2 deployment-recipe candidate (cycle 17 addendum 2): 16 ep, P 0.9, + tail gain 0-12 dB, 3 seeds, 2026-12-07 -- gate missed on floor -20 only
+
+`results/cycle17_E2/`. Pre-registered gate: (1) tail +12 f <= 0.25 AND sweep 3 ms f <= 0.6 AND floor -20 f <= 0.75, (2) clean <= paper + 0.02,
+(3) (paper - E2) > seed sd on every probe. Test slice, 3-seed means (sd): clean 0.2358 (0.0006; +0.016 vs control, same as the 16-ep
+point without tail), sweep 0.5 ms f 0.08, sweep 3 ms 0.344 (0.005; f 0.22 -- the 16-ep point without tail: 0.556, f 0.59), floor -30
+f 0.25, floor -20 0.694 (0.024; f 0.84 -- without tail 0.610, f 0.69), tail +12 0.250 (0.001; f 0.05 -- without tail 0.474).
+Validation: clean 0.2646 (+0.008 vs control 0.2567), sweep 3 ms f 0.23, floor -30 f 0.30, floor -20 f 0.90, tail +12 f 0.03.
+Verdict: (2) and (3) pass; (1) fails on floor -20 alone (0.84 / 0.90 vs the 0.75 bar) -> the pre-registered reading is "the two
+augmentations interfere on one axis": tail-gain randomisation buys the reverberation axis and, unexpectedly, the 3 ms sweep
+(f 0.59 -> 0.22 at equal clean cost), and gives back part of the -20 dB floor robustness. Kill criteria (sweep 0.5 ms / floor -30 /
+tail +6 worse than the 16-ep point by >= 0.1 in f) are not triggered. Not a Go; recorded as the deployment candidate with its one
+weak axis.
+
+## Cross-dataset A/B on Matterport3D (cycle 20): 4-ep fine-tune of the MP3D checkpoint, seed 0, 2026-12-07 -- not general on the sweep axis
+
+`results/cycle20_mp3d/` (scores on the MP3D yaw-stratified 120-sample test/val subsets; baseline = MP3D paper checkpoint
+clean 0.7244 / prior 1.2819 on the test subset). Pre-registered gate: augmentation arm lower than control by >= 0.3 in f on sweep
+0.5 ms AND floor -30, clean cost <= 0.02.
+
+| arm (4 ep, lr 1e-4) | clean test | sweep 0.5 ms f | sweep 3 ms f | floor -30 f | floor -20 f | tail +12 f |
+|---|---|---|---|---|---|---|
+| control | 0.698 | 1.61 | 1.29 | 0.76 | 1.13 | 0.30 |
+| CDR P 0.7 | 0.750 (+0.052) | 1.71 | 0.82 | 0.34 | 0.75 | 0.36 |
+
+Floor robustness transfers (-0.42 in f at -30 dB, -0.38 at -20 dB) and the 3 ms sweep improves (-0.47), but the 0.5 ms sweep gets
+*worse* (+0.10) and the clean cost is +0.052 (7 %, bar 0.02); validation shows the same pattern (clean +0.033, sweep 0.5 ms worse,
+floor and 3 ms better). Single seed, 4 epochs. Verdict: Kill for "the augmentation effect is dataset-general" as pre-registered;
+the floor axis generalises, the short-sweep axis does not at this budget, and the cost is larger on MP3D. Recorded as a scope limit.
+
+## 40-epoch point: matched no-augmentation control seeds (pre-registered 2026-12-07) -- interim with last.pth
+
+`ctrl40_s1/s2` = the paper recipe from scratch, AUG_CAPTURE=0, seeds 1-2 (seed 0 = the paper checkpoint). Test clean 0.2613 / 0.2726,
+validation 0.2629 / 0.2882 (last.pth) against the paper checkpoint's 0.2211 / 0.2543: the paper checkpoint is a *selected* seed and the
+unselected seeds of its own recipe spread by 0.03-0.04 m. Pre-registered rule for the 40-ep augmentation point: cost = mean(aug40 s0-2)
+- mean(control {paper, s1, s2}) on validation. With last.pth: 0.2692 - 0.2685 = +0.0007, i.e. no cost within seed noise. Both
+arms are being re-scored with their validation-selected best.pth (the paper checkpoint is a best.pth) before this number is final;
+held-out 1080 clean for the control seeds is also being scored. The gate-C verdict ("Kill: +0.016 > paper + 0.013") will be restated
+against the control mean.
+
 ## Clean-anchoring at the costly operating point (cycle 22), OAA 16 ep P 0.9, seed 0, 2026-12-07 -- Kill
 
 `--paired-clean --consist-w 1.0` on the 16-epoch P 0.9 recipe (`results/cycle22_anchored16/`), against the three unanchored
