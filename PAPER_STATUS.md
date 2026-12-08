@@ -1,5 +1,7 @@
 # PAPER_STATUS — oaa-audio-depth / HEAR360 (갱신 2026-12-07 04:00 KST)
 
+**Method Figure 변화 (Geometry Prior 계보, 12/08)**: 전날 그림 = "음향 encoder → 256차원 latent → decoder(가중치만 depth로 사전학습)". 오늘 그림 = "음향 encoder → **방향별 거리 지지 q(16 bin × 16×32 방향)** → 오디오 없이 depth만으로 학습해 고정한 decoder". 바뀐 것은 주장(사전지식의 입력이 물리량으로 정의됨)과 이유(항등 오토인코더가 구조적으로 불가능)이고, 근거는 아직 없다(D 미실행, Phase A 진행 중). 물리 점검으로 한계도 그림에 들어간다: 입력은 방향을 반구 수준으로만 가른다. 상세 `experiments/geoprior_20261208/README.md` "D method V3", `RESEARCH_GOAL.md`·`HYPOTHESIS_TREE.md`·`VERIFIED_KNOWLEDGE.md`.
+
 **Method Figure 변화(사이클 22, 12/07 04:00 KST)**: 그림 = 캡처 결함 세 축(여기 길이·백색 바닥·꼬리 이득)의 파형 단계 랜덤화 + 캡처 수용 검사기 + 강건성↔clean 트레이드오프 곡선(두 아키텍처, 8/16/40 ep·P 스캔, 전 시드). 사이클 22 Kill로 확정된 변화: clean-anchored 손실 상자는 **BatVision·소비용 영역에만** 남고, 극단 결함 작동점(16/40 ep)은 비용을 지불하는 점으로 곡선에 둔다(배포용 vs 벤치마크 작동점 두 체크포인트). 더 이상 anchoring 변형 없음.
 
 **v4 역할(창우 12/07)**: 이 세션 = 물리적 캡처 결함·센서 모델링(제한적 개발, 새 줄기 없음). 정규화·장비 차이·실측 적응은 l2re/Echo Hearing/Web2Echo 소관 → 사이클 23(인스턴스 정규화 기준선) 큐에서 철회, 코드 플래그(`--inst-norm`, 기본 off)만 남김. 남은 큐: 사이클 22(진행) → E2 ×3(꼬리 이득 포함 배포 레시피) → MP3D A/B(데이터셋 일반성).

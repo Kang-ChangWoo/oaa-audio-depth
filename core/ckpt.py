@@ -142,6 +142,7 @@ def build(args, DM):
                    # drops the row with a bare `[skip <run>]`. core/evaluate.py builds the planes.
                    fine_geo_fuse=args.get("fine_geo_fuse", False) or False,
                    range_bins=args.get("range_bins", 0) or 0, drop_path=args.get("drop_path", 0.0) or 0.0,
+                   range_evidence=args.get("range_evidence", 0) or 0,
                    in_ch=pairfeat.in_ch(args.get("pair_feat") or "none", nv))
     poses = poses_for(dmode)
     if args.get("yaw_flip") and poses:

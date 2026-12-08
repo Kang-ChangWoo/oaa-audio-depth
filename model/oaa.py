@@ -1101,7 +1101,7 @@ class OAAv2Depth(nn.Module):
                  pose_reinject=False, geo_ray_gain=False, value_moments=False,
                  tof_value_code=False, tof_tau_inject=False, cross_reread=False,
                  geo_key_coupling=False, enc_time_stride1=False, unshared_enc=False,
-                 fine_geo_fuse=False, range_bins=0, drop_path=0.0, inst_norm=False):
+                 fine_geo_fuse=False, range_bins=0, drop_path=0.0, inst_norm=False, range_evidence=0):
         super().__init__()
         # inst_norm (cycle 23, 2026-12-06): per-observation, per-frequency standardisation of log1p(magnitude)
         # over time (DCASE device-mismatch 'frequency-wise instance normalisation' baseline). No parameters,
@@ -1307,6 +1307,17 @@ class OAAv2Depth(nn.Module):
         self.cross_reread = bool(cross_reread)
         if self.cross_reread:
             self.reread_ls = nn.Parameter(torch.zeros(C))
+        # ---- range_evidence (2026-12-08, experiments/geoprior_20261208). 0 = reference. K > 0: the
+        # acoustic side may pass ONLY a per-ray distribution over K log-spaced range bins
+        # (`range_support_centers`) to the decoder: tokens -> ev_head -> softmax -> q (B,K,lh,lw)
+        # -> ev_to_lat -> up_stages. The fine skip is not added, so q is the whole interface.
+        # Built last, so the reference modules' initialisation draws are unchanged.
+        self.range_evidence = int(range_evidence)
+        self.last_q = None
+        if self.range_evidence > 0:
+            self.ev_head = nn.Linear(C, self.range_evidence)
+            self.ev_to_lat = nn.Sequential(nn.Conv2d(self.range_evidence, C, 3, padding=1), nn.GELU(),
+                                           nn.Conv2d(C, C, 3, padding=1))
 
     # ------------------------------------------------------------------ helpers
     def _pose_tensors(self, dev, view_pose=None):
@@ -1374,6 +1385,14 @@ class OAAv2Depth(nn.Module):
 
     def _decode(self, x_tok, fine_tok, poses, obs_valid=None):
         B = x_tok.size(0); dev = x_tok.device
+        if self.range_evidence > 0:                                       # range-support bottleneck
+            q = self.ev_head(x_tok).float().softmax(-1)                   # (B,M,K)
+            self.last_q = q.detach()
+            x = self.ev_to_lat(q.transpose(1, 2).reshape(B, -1, self.lh, self.lw).to(x_tok.dtype))
+            x = self.up_stages[0](x)
+            for st in self.up_stages[1:]:
+                x = st(x)
+            return torch.sigmoid(self.head(x))
         x = x_tok.transpose(1, 2).reshape(B, self.C, self.lh, self.lw)
         fine_erp = self._fine_lift(fine_tok, poses, dev, obs_valid)       # (B,C,2lh,2lw)
         skip = self.fine_to_dec(fine_erp)

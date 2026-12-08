@@ -113,3 +113,66 @@ than the 480-sample train pass). Total optimizer steps and selection rule unchan
   measured run-to-run spread 9.26% (detcheck 2026-10-18) > the 5% GO bar.
 - GO test: `score_perimage.py` (per-image test MAE json, best.pth) → `paired_ci.py A1 vs best of
   A2/A3` (paired bootstrap 10k, GO = rel ≥ 5% and CI lower > 0); same script for A3 vs A4.
+
+## D method V3 (2026-12-08, written before any Phase A arm finished and before any D run)
+
+**Change from V2.** V2 let the acoustic side emit q and trained an evidence-to-latent conv on the
+paired data. V3 fixes the MEANING of q before any audio is seen: stage 1 (`stage1_support_dec.py`)
+trains `ev_to_lat + up_stages + head` on depth maps only to decode depth from the direction-wise
+range support `q* = depth_to_support(depth)` (`range_support.py`: per 16x32 direction cell, the
+histogram of depths over K range bins), corrupted the way an echo would deliver it (range blur,
+angular blur up to 90 deg, leak of the direction-averaged range profile, missing directions).
+Stage 2 (`train_geo.py --range-evidence K --geo-dec-init ... --geo-dec-freeze`) learns only
+echo -> q; the fine skip is removed, so q is the whole acoustic->geometry interface. q is still
+not supervised with depth bins: the frozen decoder defines what a q means.
+
+Why this is the hypothesis in its sharpest form: the prior (range support -> scene geometry) is
+learned without a single audio sample and with a physically defined input, so it can be trained
+on any depth collection; the paired data only has to teach the low-dimensional map echo -> q.
+It also removes the identity-autoencoder problem by construction (K*512 numbers vs 131k pixels,
+within-cell arrangement discarded) instead of by masking.
+
+**Physics check (CPU, 320 train-scene samples, `physcheck_onset_ild.py`).** Clip 2799 samples at
+48 kHz = 58.3 ms = 10.0 m round trip; STFT hop 160 = 0.57 m, 18 real frames -> K = 16 bins
+uniform in range (0.64 m, `--spacing tof`) is what the input resolves. First-echo onset range vs
+2nd-percentile depth: Spearman 0.976 (within scene 0.86-0.99). Early-echo ILD vs hemisphere
+depth asymmetry: peak |rho| 0.95 (shuffled null 95th pct 0.139), cosine-shaped over azimuth ->
+the magnitude input identifies direction at about HEMISPHERE scale, not at 11.25 deg cells.
+Consequence, stated up front: a per-cell q is mostly prior-filled; the corruption model
+(angular blur + leak) is there for that reason, and `d_diag.py` measures the effective angular
+resolution of the learned q rather than assuming it.
+
+**Runs (seed 0 first; second seed only for arms inside the decision).**
+`hq_launch/stage1_sup.sh` (K 16 tof; ceiling curve = val MAE of the decoder from exact support
+and from support low-passed to 11/22/45/90 deg/direction-free), then `hq_launch/phaseD.sh`:
+
+| arm | bottleneck | stage-1 weights | pairing | answers |
+|---|---|---|---|---|
+| d | q, K=16 | ev_to_lat+decoder frozen | true | the method |
+| dshuf | q | frozen | shuffled | what the prior alone gives |
+| dscr | q | none | true | bottleneck without prior |
+| dft | q | init, fine-tuned | true | is freezing needed |
+
+**Pre-registered reading (same recipe, 10% pairs, val-selected best.pth, test once):**
+- D adopted only if `paired_ci.py` d vs best(A2,A3): CI lower > 0 AND d vs dshuf: rel >= 5%,
+  CI lower > 0 AND decisive-2 (`decisive2_probe.py`): samescene and silence both worse than
+  correct with CI lower > 0.
+- d ~ dscr -> the gain is the low-dimensional bottleneck, not the geometry prior (report so).
+- d worse than A2/A3 but ceiling(90 deg) far below A-arms -> interface is right, echo -> q is
+  the failure: next lineage = per-observation range profile + first-harmonic direction (the
+  physically identifiable object) instead of per-ray q.
+- ceiling(direction-free) ~ ceiling(exact) -> depth on this dataset is explained by the range
+  profile alone; no claim about direction-wise evidence.
+- `d_diag.py`: Spearman(entropy of q, cell error) <= 0 -> "uncertain observation" wording dropped.
+
+**Closest prior, verified by reading (2026-12-08).** V2E-CCL (Ismail, Malik, Ong, CVPR 2026
+Findings): frozen RGB depth teacher distilled into an echo student, echo-only inference,
+forward-facing 128x128; the prior needs RGB paired with echo; no low-pair regime, no
+shuffled/silence control. Yun et al. ICCV 2023 (arXiv 2309.11081): vision-to-audio distillation,
+omnidirectional depth from binaural audio -> we do not claim first 360 audio-only depth.
+Beyond Image to Depth (arXiv 2103.08468): RGB+echo at inference. BatVision (arXiv 1912.07011):
+audio-only GAN decoder, no prior. GRADE (arXiv 2609.10756, radar): reports a diffusion depth
+prior "does not improve the radar estimate by itself" -> the objection our dshuf/dscr arms answer.
+EchoDiffusion (AAAI 2025): abstract only read; body unverified. Not found in ~12 searches (absence,
+not proof): echo/audio depth with a depth-only-pretrained decoder or a per-ray range distribution.
+Needed wording: "prior learned without any audio-paired data; no RGB at any stage".

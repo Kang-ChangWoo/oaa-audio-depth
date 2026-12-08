@@ -227,6 +227,9 @@ def make_parser():
                    help="control arm: per-batch roll(1) of the spec tensor breaks the echo<->depth pairing")
     p.add_argument("--val-every", type=int, default=1,
                    help="validate (+ best/last save) every N epochs and on the last epoch; 1 = reference")
+    p.add_argument("--range-evidence", type=int, default=0,
+                   help="D: K-bin per-ray range-support bottleneck between the acoustic side and the decoder "
+                        "(no fine skip); with --geo-dec-init the stage-1 ev_to_lat is loaded too")
     p.add_argument("--pair-frac", type=float, default=1.0,
                    help="fraction of the train split used (fixed permutation seed 12345, shared by every arm)")
     return p
@@ -350,6 +353,7 @@ def main():
                        geo_key_coupling=a.geo_key_coupling,
                        enc_time_stride1=a.enc_time_stride1,
                        unshared_enc=a.unshared_enc, fine_geo_fuse=a.fine_geo_fuse, range_bins=a.range_bins, drop_path=a.drop_path, inst_norm=a.inst_norm,
+                       range_evidence=a.range_evidence,
                        in_ch=pairfeat.in_ch(a.pair_feat, a.nviews)).to(device)
     if a.geo_dec_init:                      # stage-1 geometry prior -> decoder weights
         _gd = torch.load(a.geo_dec_init, map_location="cpu", weights_only=False)
@@ -362,7 +366,7 @@ def main():
         assert a.geo_dec_init, "--geo-dec-freeze without --geo-dec-init freezes random weights"
         _nfroze = 0
         for _n, _q in model.named_parameters():
-            if _n.startswith(("up_stages.", "head.")):
+            if _n.startswith(("up_stages.", "head.", "ev_to_lat.")):
                 _q.requires_grad_(False); _nfroze += 1
         print(f"[geo] decoder frozen: {_nfroze} tensors", flush=True)
     # env-gated encoder chunking (ENC_CHUNK=<n>, default off). On the A6000s the shared encoder's

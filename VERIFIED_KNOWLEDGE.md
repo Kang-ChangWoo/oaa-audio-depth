@@ -1,0 +1,16 @@
+# VERIFIED_KNOWLEDGE — HEAR360 (numbers with source, scope, counter-evidence)
+
+| fact | value | source | scope / caveat |
+|---|---|---|---|
+| reference r8, 100% pairs, test MAE | 0.23682 m | `comparison/compare.json` (`oaa_r8_fin`) | Replica off3, one selected seed |
+| run-to-run spread without determinism | 9.26% | detcheck 2026-10-18 | reason Phase A is `--deterministic --seed-python-rng` |
+| plain depth AE is an identity map | ae_val 0.049 m | stage-1 log (run kept off-repo) | latent 256x16x32 = 131k numbers = depth map size |
+| latent masking 0.75 barely changes it | ae_val 0.052 m | `geo_ae_m75_s0/train_done.json` | so "A2/A3" test decoder init, not a real prior |
+| equal epochs at 10% pairs under-trains | val 1.65 m at 225 steps | first A1 launch (discarded) | fixed by equal optimizer steps (400 ep) |
+| clip length = depth range | 58.3 ms = 10.0 m round trip | `data_0422.py` (48 kHz, 2799 samples) | no margin beyond 10 m |
+| range resolution of the input | 0.57 m per hop, 18 frames | `data_0422.py` STFT 512/400/160 | justifies K ~ 16, not 32 |
+| first-echo onset tracks nearest surface | Spearman 0.976 (within scene 0.86-0.99) | `experiments/geoprior_20261208/physcheck_onset_ild.py` | 320 samples, 4 TRAIN scenes, threshold untuned |
+| ILD tracks hemisphere depth asymmetry | peak rho 0.95, null 95th pct 0.139 | same script | cosine over azimuth = hemisphere-scale direction only; elevation has no ILD cue |
+| exact support vs cell-mean depth | 0.019 m (K 32 log), 4 val samples | smoke test | sanity of `depth_to_support` only |
+
+Not yet verified (do not cite): any Phase A or D test number; EchoDiffusion paper body.
