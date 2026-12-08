@@ -253,5 +253,29 @@
       0.061
     ],
     "corr_diff_vs_scratch_error": 0.515
+  },
+  "control_random_frozen_decoder_10pct": {
+    "aggregation": "pooled val",
+    "stopped": "epoch 129, pre-registered futility rule",
+    "rows": [
+      {
+        "epoch": 29,
+        "random_frozen": 1.803,
+        "scratch": 1.251,
+        "pretrained_frozen": 0.75
+      },
+      {
+        "epoch": 79,
+        "random_frozen": 1.589,
+        "scratch": 0.795,
+        "pretrained_frozen": 0.513
+      },
+      {
+        "epoch": 129,
+        "random_frozen": 1.407,
+        "scratch": 0.466,
+        "pretrained_frozen": 0.348
+      }
+    ]
   }
 }

@@ -12,7 +12,8 @@ What decides it, in order:
    size hold? Developer B measured a 0.03-0.05 m seed term on the full-data recipe.
 2. Phase E (`hq_launch/phaseE.sh`): scratch vs frozen at 5% and 1% pairs. Gap growing as pairs
    shrink = pair-efficiency gain worth maximising; flat = a small constant initialisation effect.
-3. Control a5 (running): decoder frozen at random init, separates content from regularisation.
+3. Control a5: DONE (stopped at epoch 129, futility). A decoder frozen at random init reaches only 1.41 m where
+   scratch has 0.47 m: freezing alone does not help; the depth-pretrained content does.
 4. Arm a2in75: stronger stage 1 (input-masked), tests whether prior quality is the lever.
 
 Not the target now: method D (range-support interface).

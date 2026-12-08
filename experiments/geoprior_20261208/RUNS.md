@@ -66,8 +66,8 @@ stop epoch, best-val epoch, `best.pth` size + md5, test MAE (`score_perimage.py`
 | what | code SHA | command | budget | status |
 |---|---|---|---|---|
 | Phase A scoring (test + val per-image, paired CI, where-split, echo probe, md5) | this commit | `bash hq_launch/phaseA_post.sh 5` | eval only, took ~20 min | done, results in the Phase A paragraph above |
-| `geoA_a5_p01_det_s0` (decoder frozen at random init) | this commit | `bash hq_launch/phaseA.sh 5 a5 0`, chained after the scoring | 400 ep, ~7.5 GPU-h | running since 2026-12-09 (66 s per epoch). Val 1.907 / 1.834 / 1.803 m at epochs 9 / 19 / 29 (scratch: 1.76 / 1.48 / 1.25). Futility stop at epoch 129 if val > 0.93 m (README amendment 7) |
-| after a5: score a5 against a2 and a1 (`hq_launch/score_pair.sh 5 ...`), then `geoA_a2_p01_det_s1` (`hq_launch/phaseA.sh 5 a2 1`) | this commit | chained on card 5 | eval ~10 min + 400 ep ~7.5 GPU-h | queued |
+| `geoA_a5_p01_det_s0` (decoder frozen at random init) | `8453e20` | `bash hq_launch/phaseA.sh 5 a5 0` | 400 ep planned | **stopped at epoch 129, futility (README amendment 7, rule written at epoch 35).** Pooled val 1.907 / 1.803 / 1.722 / 1.589 / 1.477 / 1.407 m at epochs 9 / 29 / 59 / 79 / 99 / 129; at epoch 129 scratch was 0.466 and frozen-pretrained 0.348. No test score (not a finished run). `best.pth` 61,520,277 B, md5 `6d2949c4b4ecf16a5df35f2be558c313`; `last.pth` and log kept |
+| after a5: score a5 against a2 and a1 (`hq_launch/score_pair.sh 5 ...`), then `geoA_a2_p01_det_s1` (`hq_launch/phaseA.sh 5 a2 1`) | this commit | chained on card 5 | 400 ep ~7.5 GPU-h | a5 scoring skipped (run stopped); `geoA_a2_p01_det_s1` running since 2026-12-09 |
 | `geoA_a1_p01_det_s1` (`hq_launch/phaseA.sh 4 a1 1`) on node C card 4, this session's other card, once its mic-count run `0820_mgrep_m20_s2` exits | this commit | chained on card 4 | 400 ep ~7.5 GPU-h | queued behind the mic-count run |
 | seed-1 pair scoring (`hq_launch/score_pair.sh <card> geoA_a1_p01_det_s1 geoA_a2_p01_det_s1`) | this commit | by whichever chain ends last | eval ~10 min | queued |
 
