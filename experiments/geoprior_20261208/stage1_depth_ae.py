@@ -47,6 +47,19 @@ def _mask_input(d, frac, gen=None, patch=16):
     return d * keep.repeat_interleave(patch, 2).repeat_interleave(patch, 3)
 
 
+def _scramble(d, m, patch, gen=None):
+    """Control: permute the patch x patch tiles of each depth map (and its mask) independently per
+    sample. Keeps every depth value and the within-tile surface, destroys the scene layout."""
+    B, _, H, W = d.shape; h, w = H // patch, W // patch
+    perm = torch.stack([torch.randperm(h * w, device=d.device, generator=gen) for _ in range(B)])
+
+    def f(x):
+        t = x.view(B, 1, h, patch, w, patch).permute(0, 2, 4, 1, 3, 5).reshape(B, h * w, patch * patch)
+        t = torch.gather(t, 1, perm.unsqueeze(-1).expand(-1, -1, patch * patch))
+        return t.view(B, h, w, 1, patch, patch).permute(0, 3, 1, 4, 2, 5).reshape(B, 1, H, W)
+    return f(d), f(m)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--run-name", required=True)
@@ -63,6 +76,8 @@ def main():
     p.add_argument("--input-mask-frac", type=float, default=0.0,
                    help="V2: zero this fraction of 16x16 INPUT depth patches (standard MAE masking; the "
                         "encoder never sees them, so the decoder must complete geometry); 0 = off")
+    p.add_argument("--scramble-patch", type=int, default=0,
+                   help="control: train on depth maps whose NxN tiles are randomly permuted (no layout); 0 = off")
     p.add_argument("--out-dir", default="comparison_geoprior")
     a = p.parse_args()
     torch.manual_seed(a.seed)
@@ -100,7 +115,10 @@ def main():
         gval = torch.Generator(device=device); gval.manual_seed(1234)
         with torch.no_grad():
             for b in va:
-                gt = b["depth"].to(device); m = b["mask"].to(device) * wlat
+                gt = b["depth"].to(device); m = b["mask"].to(device)
+                if a.scramble_patch > 0:
+                    gt, m = _scramble(gt, m, a.scramble_patch, gval)
+                m = m * wlat
                 with torch.autocast("cuda", dtype=torch.bfloat16):
                     z = enc(_mask_input(gt, a.input_mask_frac, gval))
                     if a.mask_frac > 0:
@@ -120,7 +138,10 @@ def main():
         t0 = time.time(); run = 0.0; nb = 0
         for b in tr:
             gt = b["depth"].to(device, non_blocking=True)
-            m = (b["mask"].to(device) * wlat)
+            m = b["mask"].to(device)
+            if a.scramble_patch > 0:
+                gt, m = _scramble(gt, m, a.scramble_patch)
+            m = m * wlat
             z = None
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 z = enc(_mask_input(gt, a.input_mask_frac))

@@ -1,49 +1,56 @@
 {
-  "updated": "2026-12-08",
-  "lineage": "HEAR360 Developer A, geometry prior",
-  "reference_full_pairs": {
-    "run": "oaa_r8_fin",
-    "pairs": "100% (4800)",
-    "test_mae_m": 0.23682,
-    "source": "comparison/compare.json",
-    "config": "configs/replica/oaa_r8_fin.json",
-    "aggregation": "per_image, test"
+ "updated": "2026-12-09",
+ "lineage": "HEAR360 Developer A, geometry prior",
+ "reference_full_pairs": {
+  "run": "oaa_r8_fin",
+  "pairs": "100% (4800)",
+  "test_mae_m": 0.23682,
+  "source": "comparison/compare.json",
+  "config": "configs/replica/oaa_r8_fin.json",
+  "aggregation": "per_image, test"
+ },
+ "best_low_pair": {
+  "status": "scored (per-image, test, validation-selected best.pth, bf16 GPU); single seed",
+  "run": "geoA_a2_p01_det_s0",
+  "what": "OAA r8, decoder (up_stages + head) initialised from the depth-only stage 1 (geo_ae_m75_s0) and frozen; 10% pairs (480), 400 epochs",
+  "code_sha": "197326c",
+  "launcher": "hq_launch/phaseA.sh <card> a2 0",
+  "checkpoint": "comparison_geoprior/geoA_a2_p01_det_s0/best.pth (node A; 61,520,213 B; md5 5482ead1ab74c70eaf8841926d7b420d)",
+  "stage1_checkpoint": "comparison_geoprior/geo_ae_m75_s0/geo_dec.pth (md5 1467a5769f43298ce25df03171abc405)",
+  "source": "hq_launch/logs/phaseA_post.log (6125 B, md5 7a3d8244b6f8504f00386813661f915f), comparison_geoprior/<run>/perimage_*_best.json",
+  "aggregation": "per_image; same metric and split as reference_full_pairs",
+  "test_mae_m": 0.3024,
+  "val_mae_m_per_image": 0.3282,
+  "vs_scratch_same_recipe": {
+   "scratch_test_mae_m": 0.3149,
+   "mean_diff_m": 0.0125,
+   "ci95_m": [
+    0.0082,
+    0.0169
+   ],
+   "rel_improvement": 0.04,
+   "prereg_go_bar": "rel >= 5% and CI lower > 0",
+   "passed": false,
+   "reading": "gain is positive with CI above 0 but 4.0% < 5% bar; one seed",
+   "per_test_scene_rel": {
+    "apartment_2": 0.049,
+    "frl_apartment_5": 0.036,
+    "office_4": 0.034,
+    "note": "scenes resampled: CI ends are the extreme scenes [0.0077, 0.0156] m (only 3 test scenes)"
+   }
   },
-  "best_low_pair": {
-    "status": "scored (per-image, test, validation-selected best.pth, bf16 GPU); single seed",
-    "run": "geoA_a2_p01_det_s0",
-    "what": "OAA r8, decoder (up_stages + head) initialised from the depth-only stage 1 (geo_ae_m75_s0) and frozen; 10% pairs (480), 400 epochs",
-    "code_sha": "197326c",
-    "launcher": "hq_launch/phaseA.sh <card> a2 0",
-    "checkpoint": "comparison_geoprior/geoA_a2_p01_det_s0/best.pth (node A; 61,520,213 B; md5 5482ead1ab74c70eaf8841926d7b420d)",
-    "stage1_checkpoint": "comparison_geoprior/geo_ae_m75_s0/geo_dec.pth (md5 1467a5769f43298ce25df03171abc405)",
-    "source": "hq_launch/logs/phaseA_post.log (6125 B, md5 7a3d8244b6f8504f00386813661f915f), comparison_geoprior/<run>/perimage_*_best.json",
-    "aggregation": "per_image; same metric and split as reference_full_pairs",
-    "test_mae_m": 0.3024,
-    "val_mae_m_per_image": 0.3282,
-    "vs_scratch_same_recipe": {
-      "scratch_test_mae_m": 0.3149,
-      "mean_diff_m": 0.0125,
-      "ci95_m": [
-        0.0082,
-        0.0169
-      ],
-      "rel_improvement": 0.04,
-      "prereg_go_bar": "rel >= 5% and CI lower > 0",
-      "passed": false,
-      "reading": "gain is positive with CI above 0 but 4.0% < 5% bar; one seed"
-    },
-    "tie": "fine-tuned decoder (geoA_a3) scores 0.3036 on test; frozen vs fine-tuned differ by 0.0012 m, CI [-0.0032, 0.0053]",
-    "echo_dependence_probe_test": {
-      "correct": 0.3024,
-      "same_scene_other_echo": 0.9496,
-      "silence": 0.7575,
-      "pose_plus_15deg": 0.3248
-    },
-    "pooled_val_best": {
-      "mae_m": 0.3141,
-      "epoch": 219
-    }
+  "tie": "fine-tuned decoder (geoA_a3) scores 0.3036 on test; frozen vs fine-tuned differ by 0.0012 m, CI [-0.0032, 0.0053]",
+  "echo_dependence_probe_test": {
+   "correct": 0.3024,
+   "same_scene_other_echo": 0.9496,
+   "silence": 0.7575,
+   "pose_plus_15deg": 0.3248
   },
-  "start_next_work_from": "best_low_pair (frozen pretrained decoder), not from the scratch recipe"
+  "pooled_val_best": {
+   "mae_m": 0.3141,
+   "epoch": 219
+  },
+  "open_objection": "stage 1 is near an identity depth autoencoder, so this is generic depth-decoder pretraining until the scr / in75 controls are read (README, 'Control: is the gain geometric')"
+ },
+ "start_next_work_from": "best_low_pair (frozen pretrained decoder), not from the scratch recipe"
 }

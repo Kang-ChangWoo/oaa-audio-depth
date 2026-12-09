@@ -298,3 +298,42 @@ a5 is stopped there and recorded as "stopped, futility": a decoder frozen at ran
 clearly worse than scratch, which is the reading (P) fixed in the a5 prereg (the pretrained content,
 not the act of freezing, carries the effect). Otherwise it runs to 400 epochs. The freed card goes
 to the seed-1 frozen run. Applied automatically by a watcher; `last.pth` and the log are kept.
+
+## Control: is the gain geometric, or generic decoder pretraining? (prereg 2026-12-09, before any of these runs)
+
+Objection (external review via HQ): a 4% gain cannot be told apart from "any pretrained decoder".
+It is a fair one: the Phase A stage 1 is a latent-masked depth autoencoder whose validation error
+(0.052 m) is close to the unmasked identity autoencoder (0.049 m, see `hq_launch/stage1_v2.sh`), so
+its decoder was never forced to complete geometry. The frozen arm so far is therefore *generic
+depth-decoder pretraining*; nothing measured yet shows a geometric constraint at work.
+
+Three frozen decoders, same depth maps (train split only), same stage-1 budget, same stage 2
+(`phaseA.sh a2`, seed 0, 10% pairs), differing only in what stage 1 had to learn:
+
+| stage 1 | what the decoder must know | stage-2 run |
+|---|---|---|
+| `geo_ae_scr16_s0` (16x16 tiles permuted) | depth values and local surface, **no layout** | `geoA_a2scr_p01_det_s0` |
+| `geo_ae_m75_s0` (Phase A) | reconstruct a depth map from a full latent (generic) | `geoA_a2_p01_det_s0` (done, 0.3024) |
+| `geo_ae_in75_s0` (75% of input tiles hidden) | **complete** unseen layout | `geoA_a2in75_p01_det_s0` |
+
+Readings, fixed now (per-image test MAE, paired differences; a difference counts only if the
+image-level CI excludes 0 and all three test scenes agree in sign):
+- scr no better than scratch (0.3149) and worse than Phase A frozen: the gain needs scene layout in
+  the decoder, i.e. it is geometric content, not decoder pretraining as such.
+- scr equal to Phase A frozen: the gain is generic; the claim shrinks to "a depth-pretrained decoder
+  converges faster" and the geometry-prior wording is dropped.
+- in75 better than Phase A frozen: a completion prior adds something a generic decoder lacks; this
+  is the arm a geometry-prior claim would rest on. in75 equal or worse: no evidence for it.
+Known weakness of scr: tile borders are discontinuous, which also changes local statistics at the
+borders; a failure of scr is therefore weaker evidence than a success of in75.
+Budget: 2 stage-1 runs (~1 GPU-h each) + 2 stage-2 runs (~8.5 GPU-h each), one seed each.
+
+**Amendment 8 (2026-12-09, CI).** Paired CIs are also reported with whole scenes resampled
+(`paired_ci.py --cluster scene`). off3 has 3 test scenes, so that interval has only 27 possible
+resamples and its ends are the extreme scenes; the per-scene differences are printed and are the
+honest reading: a gain is called consistent only if every test scene has the same sign.
+Phase A seed 0 re-read this way: frozen vs scratch +4.9% / +3.6% / +3.4% (all three scenes);
+fine-tuned vs scratch +3.5% / +8.2% / -4.4% (one scene worse) -> only the frozen arm is consistent.
+
+**Queue order changed (HQ 2026-12-09):** Phase E 1% pair first, then scratch seed 1, the scr control,
+Phase E 5%, in75.

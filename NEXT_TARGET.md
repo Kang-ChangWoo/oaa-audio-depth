@@ -7,7 +7,16 @@ Scratch vs frozen +0.0125 m, CI [0.0082, 0.0169], 4.0%: positive, under the pre-
 Frozen and fine-tuned tie on test. The gain is largest on the hardest val scene (11%) and on
 images where scratch errs most (corr 0.52). Speed: frozen reaches its best at epoch 219, scratch at 289.
 
-What decides it, in order:
+Second question, raised by external review (HQ 2026-12-09): **is the gain geometric at all?** The
+Phase A stage 1 is close to an identity depth autoencoder, so the frozen arm is generic
+depth-decoder pretraining until a control says otherwise.
+Scene-level reading of seed 0 (3 test scenes): frozen +4.9 / +3.6 / +3.4% (consistent), fine-tuned
++3.5 / +8.2 / -4.4% (not consistent).
+
+Queue order from 2026-12-09 (HQ): Phase E 1% pair, scratch seed 1, tile-scrambled stage-1 control
+(`geoA_a2scr`), Phase E 5% pair, input-masked stage 1 (`geoA_a2in75`). Items below keep their text.
+
+What decides it:
 1. Seed 1 of scratch and frozen (`hq_launch/phaseA.sh <card> a1 1`, `... a2 1`): does the sign and
    size hold? Developer B measured a 0.03-0.05 m seed term on the full-data recipe.
 2. Phase E (`hq_launch/phaseE.sh`): scratch vs frozen at 5% and 1% pairs. Gap growing as pairs
