@@ -242,3 +242,5 @@ PROPOSAL for HQ (registered 2026-12-09T18:00Z, NOT launched; generality cell of 
 Actions: (a) `devB_S_p100_s0` is the decisive comparator (running); (b) a deterministic scratch seed 1 (warmup 4) is registered as the second seed of the pair (queued only after (a) reads, 7.5 GPU-h); (c) a warmup-8 SSL x1.0 arm is NOT needed for the arm-vs-arm claim but IS needed for the "published recipe" wording -- decision deferred to HQ (would be 2 x 7.5 GPU-h).
 
 Queued 2026-12-09T20:15Z: `devB_S_p100_s1` (deterministic scratch, seed 1, warmup 4) -- the seed-matched comparator for the seed-1 SSL arm; completes the 2-seed deterministic pair (`devB_S_p100_s0` running).
+
+HQ decision (2026-12-10 06:00 KST conference): evaluator Major accepted -- the +8-11 % headline was inflated by the non-deterministic comparator and the warm-up mismatch; the reference is A's deterministic scratch 0.2504 (same trainer) and the gain is in the 2-5 % band. Claim ONLY the seed-matched magnitude from the running deterministic scratch pair (`devB_S_p100_s0` ~00:30 UTC, `devB_S_p100_s1` ~05:05 UTC); MP3D generality comes after that.
