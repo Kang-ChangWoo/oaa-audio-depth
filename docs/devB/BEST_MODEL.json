@@ -1,7 +1,7 @@
 {
- "updated_utc": "2026-12-09T00:40Z",
+ "updated_utc": "2026-12-09T00:50Z",
  "lineage": "HEAR360 Developer B -- acoustic prior from unpaired echoes (branch devB/acoustic-prior)",
- "status": "verdict 4a (seed 0): B1 from the REPLICA-ONLY SSL encoder (40 ep, equal steps) per-image test 0.3221 vs scratch 0.3599 = +10.5 % [8.8, 12.2] -> above the GO bar on one seed; pooled (Replica+MP3D) encoder 0.3459 (+3.9 %) is 7.4 % worse; second seed (SSL + stage 2) queued; still scene-dependent (+0.124 frl_apartment_5, -0.012 apartment_2)",
+ "status": "verdict 4 (two seeds): SSL-init arms 0.3459 (B1 s0) / 0.3225 (B1 s1) / 0.3221 (B1rep s0, Replica-only pool) vs scratch 0.3599 / 0.5981 -> GO on the seed-matched rule; vs best scratch +3.9 % [2.0, 5.8] and +10.4 % [8.5, 12.2]; scene-dependent (frl_apartment_5 +0.09..0.13, apartment_2 -0.01..-0.03); pool composition UNRESOLVED (B1rep s0 = B1 s1 within the 0.023 m stage-2 seed term; B1rep s1 queued)",
  "best_config": {
   "stage1_ssl": {
    "run": "ssl_b1_replica_s0",
@@ -33,7 +33,8 @@
     },
     "seed1_final_T1": 0.0991,
     "checkpoint_used": "last.pth (6 epochs); the epoch-1 checkpoint gives the same stage-2 result"
-   }
+   },
+   "note": "Replica-only and pooled encoders are tied at the current evidence (0.3221 vs 0.3225 on different seeds); the 4a pool claim was withdrawn in 4b"
   },
   "stage2": {
    "run": "devB_B1rep_p10_s0",
@@ -49,7 +50,8 @@
       0.0317,
       0.0442
      ]
-    ]
+    ],
+    "pooled_B1_s1": 0.3225
    },
    "helps_where": "frl_apartment_5 +0.124 (87 % of images), far-depth quartile +0.131; apartment_2 -0.012; office_4 n.s.",
    "probe": "same-scene swap 0.968 / silence 1.094 -> acoustic"
