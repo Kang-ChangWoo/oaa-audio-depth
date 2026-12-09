@@ -1,7 +1,27 @@
 {
- "updated_utc": "2026-12-09T02:15Z",
+ "updated_utc": "2026-12-09T06:15Z",
  "metric": "cos-lat weighted per-image MAE (m), Replica off3; test = 120 yaw-stratified slice unless noted; interim = validation during training (not a result)",
  "points": [
+  {
+   "pairs": "100 %",
+   "method": "references on the FULL per-image test (n 1200): paper ckpt (selected) / matched scratch seeds 1, 2",
+   "test_perimage_best": [
+    0.2368,
+    0.2691,
+    0.2792
+   ],
+   "test_perimage_last": [
+    0.235,
+    0.2691,
+    0.2792
+   ],
+   "val_perimage_best": [
+    0.2698,
+    0.2881,
+    0.3254
+   ],
+   "status": "verified (eval of existing checkpoints, 2026-12-09)"
+  },
   {
    "pairs": "100 %",
    "method": "reference (paper, selected seed) best.pth",
@@ -127,6 +147,14 @@
    "pairs": "10 %",
    "method": "V2a 10 %, S/B1 30 %, A x B additivity, pose-shuffled / time-scrambled controls, Replica-only SSL seed 1 (pool question), MP3D-only pool",
    "status": "running"
+  },
+  {
+   "pairs": "10 %",
+   "method": "A x B: A's frozen depth-pretrained decoder + B's SSL encoder (enc lr x0.1), A's harness",
+   "test_perimage_best": 0.3505,
+   "paired_vs_a2_frozen_only": "-15.9 % [-17.5, -14.3]",
+   "paired_vs_a1_scratch": "-11.3 %",
+   "status": "verified (not additive; worse than both parents)"
   }
  ]
 }
