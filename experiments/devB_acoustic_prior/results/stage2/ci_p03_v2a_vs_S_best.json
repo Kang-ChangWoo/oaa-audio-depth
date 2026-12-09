@@ -1,0 +1,21 @@
+{
+ "base": "runs/devB_S_p03_s0/perimage_test_best.json",
+ "treat": "runs/devB_B1v2a_p03_s0/perimage_test_best.json",
+ "split": "test",
+ "n": 1200,
+ "base_mae_m": 0.45832300126552583,
+ "treat_mae_m": 0.5468257740264137,
+ "mean_diff_m": -0.08850277276088794,
+ "ci95_m": [
+  -0.09721507194141547,
+  -0.07978815613935392
+ ],
+ "rel_improvement": -0.1931013117746943,
+ "frac_images_treat_better": 0.2425,
+ "go_bar": {
+  "rel_ge": 0.05,
+  "rel_ok": false,
+  "ci_lo_gt0": false,
+  "passed": false
+ }
+}

@@ -24,6 +24,7 @@ from experiments.devB_acoustic_prior.ssl_model import (SSLModel, token_grid_targ
 p = argparse.ArgumentParser()
 p.add_argument("--run-name", required=True); p.add_argument("--out-dir", required=True)
 p.add_argument("--sources", default="replica,mp3d"); p.add_argument("--epochs", type=int, default=6)
+p.add_argument("--run-epochs", type=int, default=0, help="stop after this many epochs but keep the --epochs LR schedule (controls matched to the 1-epoch B1 checkpoint)")
 p.add_argument("--batch-size", type=int, default=4); p.add_argument("--accum", type=int, default=4)
 p.add_argument("--lr", type=float, default=3e-4); p.add_argument("--wd", type=float, default=1e-4)
 p.add_argument("--warmup-ep", type=float, default=0.5); p.add_argument("--seed", type=int, default=0)
@@ -137,6 +138,8 @@ for ep in range(a.epochs):
         torch.save(ck, os.path.join(out, f"ep{ep:02d}.pth"))          # epoch-1 checkpoint = the pre-registered first stop (DESIGN §7c)
     if a.max_steps and step >= a.max_steps:
         break
+    if a.run_epochs and ep + 1 >= a.run_epochs:
+        log(f"[stop] --run-epochs {a.run_epochs} reached (schedule kept for {a.epochs})"); break
 json.dump({"args": vars(a), "hist": hist, "sources": ds.counts(), "n_items": len(ds), "steps": step, "sec": time.time() - t0},
           open(os.path.join(out, "ssl_done.json"), "w"), indent=1)
 log(f"[done] {step} steps in {time.time()-t0:.0f}s -> {out}/last.pth")

@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-08T23:00Z",
+ "updated_utc": "2026-12-09T00:30Z",
  "metric": "cos-lat weighted per-image MAE (m), Replica off3; test = 120 yaw-stratified slice unless noted; interim = validation during training (not a result)",
  "points": [
   {
@@ -61,7 +61,7 @@
   {
    "pairs": "3 %",
    "method": "B1 enc lr x0.1",
-   "status": "stopped at 25 % (0.779 vs 0.519) -> V2a enc lr x1.0 running"
+   "status": "stopped at 25 % (0.779 vs 0.519); V2a verdict below"
   },
   {
    "pairs": "3 %",
@@ -93,8 +93,16 @@
    "status": "verified (method failure)"
   },
   {
+   "pairs": "3 %",
+   "method": "V2a: B1 encoder, enc lr x1.0 (seed 0), 1200 ep",
+   "test_perimage_best": 0.5468,
+   "test_perimage_last": 0.5867,
+   "paired_vs_scratch_s0": "-19.3 % [-21.2, -17.4]",
+   "status": "verified (method failure at this budget)"
+  },
+  {
    "pairs": "10 %",
-   "method": "B1 seed 1, Replica-only-pool B1, B2 seed 1, V2a (enc lr x1)",
+   "method": "B1 seed 1, Replica-only-pool B1, B2 seed 1, V2a 10 %, S 30 %, A x B additivity, pose-shuffled control",
    "status": "running"
   }
  ]
