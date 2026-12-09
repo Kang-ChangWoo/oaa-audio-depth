@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-09T14:45Z",
+ "updated_utc": "2026-12-09T15:25Z",
  "metric": "cos-lat weighted per-image MAE (m), Replica off3; test = 120 yaw-stratified slice unless noted; interim = validation during training (not a result)",
  "points": [
   {
@@ -191,14 +191,26 @@
   },
   {
    "pairs": "100 %",
-   "method": "B1rep Replica-only SSL encoder, enc lr x0.1, seed 0",
-   "test_perimage_best": 0.2636,
+   "method": "B1rep Replica-only SSL encoder, enc lr x0.1, seeds 0 / 1",
+   "test_perimage_best": [
+    0.2636,
+    0.256
+   ],
    "val_perimage_best": 0.2982,
-   "paired_vs_ctrl40_s1": "+2.0 % [+0.6, +3.4]",
-   "paired_vs_ctrl40_s2": "+5.6 % [+3.7, +7.4]",
-   "paired_vs_paper_selected": "-11.3 %",
+   "paired_vs_ctrl40_s1": [
+    "+2.0 % [+0.6, +3.4]",
+    "+4.9 % [+3.7, +6.1]"
+   ],
+   "paired_vs_ctrl40_s2": [
+    "+5.6 %",
+    "+8.3 %"
+   ],
+   "paired_vs_paper_selected": [
+    "-11.3 %",
+    "-8.1 %"
+   ],
    "paired_vs_pooled_same_seed": "+1.9 % [+0.9, +2.9]",
-   "status": "verified (no claim at x0.1)"
+   "status": "verified (GO bar met on 2 seeds; small margin; paper seed not reached)"
   },
   {
    "pairs": "100 %",
