@@ -1,3 +1,10 @@
+# PAPER_STATUS — HEAR360 Developer B (acoustic prior), branch devB/acoustic-prior — 방향 재정립 반영 2026-12-09 06:00 UTC
+① **핵심 방법론**: 짝 없는(unpaired) 에코만으로 음향 인코더를 자기지도 사전학습(T1 자세 조건 교차-헤딩 예측 + T2 마스크 패치 + T3 도달 구조 목표)한 뒤 전체 짝 데이터(4800쌍, 논문 r8 레시피 40 ep)로 정렬 — 기존 음향 깊이 추정(논문 체크포인트 0.2368 m, 매칭 스크래치 시드 2개)보다 나은 360° 깊이를 같은 예산·같은 평가로 겨룬다. 10 %-쌍 결과(+4~10 %, 스크래치 실패 제거; B0 플레인 MAE는 0)는 메커니즘 근거로만 쓴다.
+② **가장 중요한 미해결 문제**: 전체 짝 데이터에서도 SSL 인코더 초기화가 이득을 주는가(10 %에서 본 +4~10 %가 데이터가 늘면 사라질 수 있음), 그리고 이득이 크고 먼 장면(frl_apartment_5)에만 있고 가까운 장면(apartment_2)에서는 손해인 장면 의존성.
+③ **다음 실험**: 100 %-쌍 arm 4개 — 풀 인코더(Replica+MP3D) / Replica-only / Replica-only 시드 1 / MP3D-only, enc lr ×0.1, 각 7.5 GPU-h — 기준: 논문 체크포인트 + ctrl40 s1/s2 를 같은 per-image 테스트(1200)로 재채점(eval 15 min). V2a(10 %, enc lr ×1.0, ~06:40 UTC)가 확인되면 ×1.0 변형 추가. A×B 가산성 런 채점(eval).
+④ **예상 GPU-hours**: 100 % arm 4×7.5 = 30 h(+×1.0 변형 시 15 h), 채점 1 h; 저데이터 잔여 작업은 중단(30 % S/B1, 시간 셔플 대조, 3 % 고정 진단, V2a 시드 1, 10 % 풀 비교 arm 2개 → 약 35 GPU-h 회수).
+⑤ **논문 완성에 필요한 결과**: (a) 100 %에서 SSL 초기화 vs 스크래치(시드 2, 짝 CI, 장면별) 양의 이득; (b) 이득의 재료 — 자세 셔플 대조(진행 중, 10 %)와 100 %에서의 B0 대조; (c) 짝 없는 에코 풀의 역할(in-domain vs MP3D-only); (d) 실측 녹음 전이(sim-to-real 전제)에서 같은 방향의 이득. 저데이터 곡선은 부록.
+
 # PAPER_STATUS — oaa-audio-depth / HEAR360 (갱신 2026-12-07 04:00 KST)
 
 **Method Figure 변화 (Geometry Prior 계보, 12/08)**: 전날 그림 = "음향 encoder → 256차원 latent → decoder(가중치만 depth로 사전학습)". 오늘 그림 = "음향 encoder → **방향별 거리 지지 q(16 bin × 16×32 방향)** → 오디오 없이 depth만으로 학습해 고정한 decoder". 바뀐 것은 주장(사전지식의 입력이 물리량으로 정의됨)과 이유(항등 오토인코더가 구조적으로 불가능)이고, 근거는 아직 없다(D 미실행, Phase A 진행 중). 물리 점검으로 한계도 그림에 들어간다: 입력은 방향을 반구 수준으로만 가른다. 상세 `experiments/geoprior_20261208/README.md` "D method V3", `RESEARCH_GOAL.md`·`HYPOTHESIS_TREE.md`·`VERIFIED_KNOWLEDGE.md`.
