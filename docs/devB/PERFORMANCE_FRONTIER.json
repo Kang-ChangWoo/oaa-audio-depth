@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-09T23:20Z",
+ "updated_utc": "2026-12-09T23:40Z",
  "metric": "cos-lat weighted per-image MAE (m), Replica off3; test = 120 yaw-stratified slice unless noted; interim = validation during training (not a result)",
  "points": [
   {
@@ -277,6 +277,14 @@
    "test_perimage_best": 0.2829,
    "paired_vs_geometric_SSL_same_seed": "geometric +13.0 % [+11.8, +14.2]",
    "status": "verified (plain masking hurts at the final recipe)"
+  },
+  {
+   "pairs": "100 %",
+   "method": "B1mp3dv2a MP3D-only SSL encoder, enc lr x1.0, seed 0",
+   "test_perimage_best": 0.2449,
+   "paired_vs_ctrl40_s1": "+9.0 % [+7.9, +10.1]",
+   "paired_vs_pooled_x1.0_same_seed": "+0.6 % n.s.",
+   "status": "verified (out-of-domain pool = in-domain at x1.0)"
   }
  ]
 }
