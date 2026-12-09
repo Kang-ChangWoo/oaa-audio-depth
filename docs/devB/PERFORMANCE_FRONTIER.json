@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-09T08:50Z",
+ "updated_utc": "2026-12-09T14:20Z",
  "metric": "cos-lat weighted per-image MAE (m), Replica off3; test = 120 yaw-stratified slice unless noted; interim = validation during training (not a result)",
  "points": [
   {
@@ -177,6 +177,17 @@
    "paired_vs_scratch_s0": "-0.7 % [-2.3, +1.0]",
    "paired_vs_B1e1": "-4.2 % [-5.8, -2.6]",
    "status": "verified (gain does not survive pose shuffling)"
+  },
+  {
+   "pairs": "100 %",
+   "method": "B1 pooled SSL encoder, enc lr x0.1, seed 0 (r8 recipe 40 ep)",
+   "test_perimage_best": 0.2687,
+   "test_perimage_last": 0.2663,
+   "val_perimage_best": 0.3105,
+   "paired_vs_ctrl40_s1": "+0.1 % [-1.2, +1.4]",
+   "paired_vs_ctrl40_s2": "+3.7 % [+2.0, +5.5]",
+   "paired_vs_paper_selected": "-13.5 %",
+   "status": "verified (scratch-level; no claim)"
   }
  ]
 }
