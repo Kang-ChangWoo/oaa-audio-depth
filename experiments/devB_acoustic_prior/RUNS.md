@@ -184,3 +184,5 @@ Angular-scale decomposition (A's `err_scale_decomp.py`, test, best.pth; mean_err
 | B1 x0.1 | 0.269/0.269 | 0.189/0.219 | 0.151/0.160 | 0.115/0.133 | 0.094/0.116 |
 | B1rep x0.1 | 0.264/0.264 | 0.178/0.215 | 0.137/0.155 | 0.101/0.127 | 0.079/0.110 |
 Reading: the paper seed's lead over the matched seeds is spread over all scales (0.03 at 1 px, 0.02 at 45 deg, 0.01 at 90 deg, 0.004 whole-image range content); the pooled x0.1 SSL arm is WORSE than ctrl40_s1 at every coarse scale (90 deg mean_err 0.151 vs 0.131; whole image 0.094 vs 0.082) while matching it at 1 px -- its fine arrangement is slightly better and its coarse placement/range content worse; the Replica-only arm matches ctrl40_s1 at every scale. So at x0.1 the SSL init does not touch the 11-90 deg placement term A identified. Decompositions of the x1.0 arms are queued (same batch script).
+
+Portfolio decision (Changwoo, 2026-12-09 night): HEAR360 is the next paper, not a submission target; keep running inside the allotted n1 cards, no new large runs without HQ approval. The queue holds only the three HQ-approved fallback arms; the n11 request is withdrawn (n1 covers it).
