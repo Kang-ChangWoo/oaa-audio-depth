@@ -5,7 +5,7 @@
 set -u
 W=$(cd "$(dirname "$0")/../.." && pwd); R=/root/local1/changwoo/devB_acoustic_prior/runs; cd "$W"; source env.local.sh
 export DATA_MODULE=data_0422 PYTHONDONTWRITEBYTECODE=1; PY=/opt/conda/envs/shared_audio/bin/python
-ARMS="devB_B1e1_p10_s0 devB_B1_p10_s0 devB_B0_p10_s0 devB_B2_p10_s0 devB_B1rep_p10_s0 devB_B1_p10_s1 devB_B1v2a_p10_s0"
+ARMS="devB_B1e1_p10_s0 devB_B1_p10_s0 devB_B0_p10_s0 devB_B2_p10_s0 devB_B1rep_p10_s0 devB_B1_p10_s1 devB_B2_p10_s1 devB_B1v2a_p10_s0 devB_B1pose_p10_s0 devB_B1timescr_p10_s0 devB_B1rep_p10_s1 devB_B1mp3d_p10_s0"
 OUT=experiments/devB_acoustic_prior/results/stage2/verdict_10pct.json
 $PY - "$R" "$OUT" $ARMS <<'PY'
 import json, sys, os, subprocess, statistics

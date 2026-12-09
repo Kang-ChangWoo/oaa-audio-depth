@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-09T00:50Z",
+ "updated_utc": "2026-12-09T02:15Z",
  "metric": "cos-lat weighted per-image MAE (m), Replica off3; test = 120 yaw-stratified slice unless noted; interim = validation during training (not a result)",
  "points": [
   {
@@ -96,10 +96,16 @@
   },
   {
    "pairs": "10 %",
-   "method": "B2 (SSL encoder frozen first half, seed 0)",
-   "test_perimage_best": 0.47,
-   "paired_vs_scratch_s0": "-30.6 %",
-   "status": "verified (method failure)"
+   "method": "B2 (SSL encoder frozen first half), seeds 0 / 1",
+   "test_perimage_best": [
+    0.47,
+    0.373
+   ],
+   "paired_vs_scratch_s0": [
+    "-30.6 %",
+    "-3.6 % [-5.7, -1.6]"
+   ],
+   "status": "verified (method failure, 2 seeds)"
   },
   {
    "pairs": "3 %",
@@ -119,7 +125,7 @@
   },
   {
    "pairs": "10 %",
-   "method": "B2 seed 1, V2a 10 %, S/B1 30 %, A x B additivity, pose-shuffled / time-scrambled controls, Replica-only SSL seed 1 (pool question), MP3D-only pool",
+   "method": "V2a 10 %, S/B1 30 %, A x B additivity, pose-shuffled / time-scrambled controls, Replica-only SSL seed 1 (pool question), MP3D-only pool",
    "status": "running"
   }
  ]
