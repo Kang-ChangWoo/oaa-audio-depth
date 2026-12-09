@@ -1,5 +1,5 @@
 # PAPER_STATUS — HEAR360 Developer B (acoustic prior), branch devB/acoustic-prior — 방향 재정립 반영 2026-12-09 06:00 UTC
-**Portfolio status (Changwoo, ADVISOR_FINISH_PAPERS_20261209): HEAR360 = NEXT paper (submission targets are FreeAST and ReEV). Work continues inside the allotted n1 cards only; any new large run needs HQ approval; no claim on the two main papers' GPU, evaluator or token budget. Core claim for this line is fixed when the 100 % x1.0 verdicts are in.**
+**Portfolio note (Changwoo, 2026-12-09 night; corrected 2026-12-10 00:40 KST): HEAR360 is the next paper (submission targets FreeAST, ReEV). ADVISOR_FINISH_PAPERS is reference only for this line — no work-share quota, no hypothesis-registration restriction, no core-claim freeze; module/method exploration continues actively and in parallel within the existing allocation (allotted cards; no claim on the two main papers' GPU, evaluator or tokens).**
 
 ① **핵심 방법론**: 짝 없는(unpaired) 에코만으로 음향 인코더를 자기지도 사전학습(T1 자세 조건 교차-헤딩 예측 + T2 마스크 패치 + T3 도달 구조 목표)한 뒤 전체 짝 데이터(4800쌍, 논문 r8 레시피 40 ep)로 정렬 — 기존 음향 깊이 추정(논문 체크포인트 0.2368 m, 매칭 스크래치 시드 2개)보다 나은 360° 깊이를 같은 예산·같은 평가로 겨룬다. 10 %-쌍 결과(+4~10 %, 스크래치 실패 제거; B0 플레인 MAE는 0)는 메커니즘 근거로만 쓴다.
 ② **가장 중요한 미해결 문제**: 전체 짝 데이터에서도 SSL 인코더 초기화가 이득을 주는가(10 %에서 본 +4~10 %가 데이터가 늘면 사라질 수 있음), 그리고 이득이 크고 먼 장면(frl_apartment_5)에만 있고 가까운 장면(apartment_2)에서는 손해인 장면 의존성.
