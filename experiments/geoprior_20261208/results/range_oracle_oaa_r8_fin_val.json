@@ -1,0 +1,1 @@
+{"run": "comparison/oaa_r8_fin", "split": "val", "n": 1200, "model": 0.26980114753668505, "range_fixed_image": 0.2676874877202014, "range_fixed_90deg": 0.24272806948671738, "scale_fixed": 0.27734259012465673}

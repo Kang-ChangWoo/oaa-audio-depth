@@ -359,3 +359,30 @@ scenes agree in sign), plus `err_scale_decomp.py` on val for both:
 - ipd equal or worse: phase in this form does not help here; the placement module must come from
   another cue; not repeated with other seeds.
 - ipd better but the placement part unchanged: the gain is elsewhere; report where the decomposition puts it.
+
+**Phase F amendment 1 (2026-12-09, Changwoo's review; both runs at epoch ~8 of 40, no test number exists).**
+(1) *Bar above the seed term.* The original rule ("image-level CI excludes 0") would pass a pure seed
+difference: two frozen-decoder runs differing only in seed gave 0.0082 m, CI [0.0047, 0.0119] (RUNS.md),
+and Developer B's two matched full-pair scratch seeds differ by 0.0101 m on test. New rule: ipd counts
+as better than ctrl only if the LOWER end of the image-level paired CI on test is above **0.010 m**
+(the larger of the two measured seed differences) and all three test scenes agree in sign. A positive
+difference whose CI lower end is at or below 0.010 m is "undecided (inside the seed term)", not a gain.
+For the decomposition, the 11-90 degree part must shrink by more than 0.010 m (near-identical
+checkpoints of this model vary by 0.011 m in that part: 0.099-0.110). Chosen over a second ctrl seed
+because it costs nothing; if the result lands in the undecided band, the second ctrl seed is the next step.
+(2) *Heading-label control.* Phase planes could help as a label of which heading / ear a channel is,
+not as a direction cue of the sample (the same concern `core/pairfeat.py` records for the level
+difference). Added arm `geoF_ipdmean_det_s0` (`hq_launch/phaseF.sh <card> ipdmean 0`, ~8 GPU-h, same
+seed): identical input layout, but every sample receives the same phase planes, the train-set mean
+per channel (`ipd_mean.py`), in training and evaluation. Reading: the cue claim needs ipd better
+than ipdmean by the same rule as (1). If ipdmean matches ipd, any gain over ctrl is a channel label
+or extra capacity, and phase as a direction cue is not supported.
+(3) Evaluation scripts now build the input from the run's own args (`_inp.py`); before this they fed
+magnitude planes only and could not score a phase-input run.
+Measured before launch (`ipd_mean.py`, train 4800): the mean phase planes are **identical for all four
+headings** (max abs difference 0.0 between slots; the sin plane only flips sign between the two ears;
+rms cos 0.371, sin 0.069), because every position appears with all four fronts and the slots are cyclic.
+So the mean planes hold no heading label, only the ear sign; the ipdmean arm therefore controls for
+"two more input planes + ear sign + capacity", and the heading of each channel is already given to
+every arm by the pose embedding. Not covered by this control: phase planes taken from a different
+sample (distribution-matched but unpaired); added only if ipd beats ipdmean and the claim is pursued.

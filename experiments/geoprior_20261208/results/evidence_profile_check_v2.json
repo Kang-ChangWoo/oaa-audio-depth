@@ -1,0 +1,28 @@
+{
+ "n": 320,
+ "K": 16,
+ "bin_m": 0.64,
+ "W1_m": {
+  "meanPhi_vs_Phi[count]": 0.38464455871894254,
+  "A[clean]_vs_Phi[count]": 0.8228079637806964,
+  "A[sweep3ms]_vs_Phi[count]": 0.8339721217038056,
+  "A[floor-20dB]_vs_Phi[count]": 3.2281914903372786,
+  "A[tail+12dB]_vs_Phi[count]": 0.8019817659724982,
+  "A[all_three]_vs_Phi[count]": 1.9513931932019406,
+  "meanPhi_vs_Phi[r2]": 0.3541554308607874,
+  "A[clean]_vs_Phi[r2]": 1.3907259706077346,
+  "A[sweep3ms]_vs_Phi[r2]": 1.4003080581019882,
+  "A[floor-20dB]_vs_Phi[r2]": 3.8773591907432077,
+  "A[tail+12dB]_vs_Phi[r2]": 1.359706802428277,
+  "A[all_three]_vs_Phi[r2]": 2.60340610262623
+ },
+ "A_mass_beyond_6m": {
+  "clean": 0.08122238502917944,
+  "sweep3ms": 0.09575930077639214,
+  "floor-20dB": 0.40257724657558464,
+  "tail+12dB": 0.078024026197267,
+  "all_three": 0.24262865195585373
+ },
+ "Phi[count]_mass_beyond_6m": 0.013924122207103401,
+ "Phi[r2]_mass_beyond_6m": 0.0005873835211787701
+}

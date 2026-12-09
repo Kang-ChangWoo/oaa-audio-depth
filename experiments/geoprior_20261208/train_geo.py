@@ -54,7 +54,7 @@ def quick_val(model, va, device, max_depth, wlat, nv, vp=None, pf=None):
     for b in va:
         sp = b["spec"][:, :nv].to(device)
         if pf is not None and pf[0] != "none":      # --pair-feat planes (pf=None / "none": untouched)
-            sp = pairfeat.build(sp, pf[1], pf[0], ipd=(b["ipd"][:, :nv].to(device) if "ipd" in b else None),
+            sp = pairfeat.build(sp, pf[1], pf[0], ipd=(_ipd_planes(b, nv, device) if "ipd" in b else None),
                                 spec2=(b["spec2"][:, :nv].to(device) if "spec2" in b else None))
         with torch.autocast("cuda", dtype=torch.bfloat16):
             D = model(sp, view_poses=vp).float() * max_depth
@@ -70,6 +70,19 @@ def quick_val(model, va, device, max_depth, wlat, nv, vp=None, pf=None):
     return {"val_mae_m": tot / max(wn, 1e-6),
             "val_mse_m2": s_mse / max(n_img, 1), "val_rmse": s_rmse / max(n_img, 1),
             "val_absrel": s_absrel / max(n_img, 1), "n_img": n_img}
+
+
+_IPD_CONST = None      # --ipd-const: (N,2,H,W) planes that replace every sample's phase planes (heading-label control)
+
+
+def _ipd_planes(b, nv, device):
+    """The loader's phase planes, or (control) the same constant planes for every sample: the
+    train-set mean per channel, which keeps what identifies the heading/ear and removes what the
+    sample's own echo says about direction."""
+    x = b["ipd"][:, :nv].to(device, non_blocking=True)
+    if _IPD_CONST is None:
+        return x
+    return _IPD_CONST[:nv].to(device=device, dtype=x.dtype).unsqueeze(0).expand_as(x)
 
 
 def make_parser():
@@ -237,6 +250,9 @@ def make_parser():
     p.add_argument("--range-evidence", type=int, default=0,
                    help="D: K-bin per-ray range-support bottleneck between the acoustic side and the decoder "
                         "(no fine skip); with --geo-dec-init the stage-1 ev_to_lat is loaded too")
+    p.add_argument("--ipd-const", default="",
+                   help="control for --pair-feat ipd: path to a (N,2,H,W) tensor (ipd_mean.py) used instead of each "
+                        "sample's phase planes, in training and validation")
     p.add_argument("--pair-frac", type=float, default=1.0,
                    help="fraction of the train split used (fixed permutation seed 12345, shared by every arm)")
     return p
@@ -261,6 +277,9 @@ def main():
         # phase planes come from the loader (data module EMIT_IPD): data_gibson, data_0422 (not data_mp3d)
         assert hasattr(_DM, "EMIT_IPD"), f"--pair-feat {a.pair_feat}: {_DM.__name__} has no EMIT_IPD (ipd loader)"
         _DM.EMIT_IPD = True
+        if a.ipd_const:
+            global _IPD_CONST
+            _IPD_CONST = torch.load(a.ipd_const, map_location="cpu")["mean"]
         a.ipd_scale = float(_DM.IPD_SCALE)        # stamped into the manifest args; absent for every other run
     if pairfeat.needs_dual(a.pair_feat):         # dualres (2026-11-19): second-resolution planes from the loader
         assert hasattr(_DM, "EMIT_DUAL"), f"--pair-feat {a.pair_feat}: {_DM.__name__} has no EMIT_DUAL"
@@ -577,8 +596,7 @@ def main():
                 # planes built from the CLEAN spec; a dropped observation (and its partner's pair
                 # plane) is zeroed inside build(), so --subset-aug keeps its meaning
                 spec_in = pairfeat.build(spec, pf_chans, a.pair_feat, dropped=_dropped,
-                                         ipd=(b["ipd"][:, :a.nviews].to(device, non_blocking=True)
-                                              if "ipd" in b else None),
+                                         ipd=(_ipd_planes(b, a.nviews, device) if "ipd" in b else None),
                                          spec2=(b["spec2"][:, :a.nviews].to(device, non_blocking=True)
                                                 if "spec2" in b else None))
             if a.yaw_roll_aug:

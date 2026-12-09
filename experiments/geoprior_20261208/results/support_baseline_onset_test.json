@@ -1,0 +1,17 @@
+{
+ "split": "test",
+ "kind": "onset",
+ "K": 16,
+ "spacing": "tof",
+ "n": 1200,
+ "mae_m": {
+  "support_sigma_0": 0.33058312027404707,
+  "support_sigma_1": 0.3558859552194675,
+  "support_sigma_2": 0.47731374587863684,
+  "support_sigma_4": 0.6721444973846277,
+  "support_sigma_8": 0.8448320387800534,
+  "support_sigma_1e+06": 0.9581745796650648,
+  "train_mean_map": 0.7508404499044021,
+  "train_mean_scalar": 0.8482538628329833
+ }
+}

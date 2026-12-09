@@ -1,11 +1,15 @@
 #!/bin/bash
 # Phase F: FULL-pair main setting, seed-matched deterministic pair (prereg: experiments/geoprior_20261208/README.md, "Phase F").
 # Reference recipe of oaa_r8_fin (configs/replica/oaa_r8_fin.json): 40 epochs, warmup 8, bs 3 x accum 11, subset-aug, vdrop-kmax 4.
-# usage: bash hq_launch/phaseF.sh <gpu-index> <ctrl|ipd> [seed]
+# usage: bash hq_launch/phaseF.sh <gpu-index> <ctrl|ipd|ipdmean> [seed]
 # ctrl = magnitude input (the reference input) | ipd = + inter-channel phase planes (--pair-feat ipd)
+# ipdmean = heading-label control: same input layout as ipd, but every sample gets the SAME phase planes
+#   (train-set mean per channel, comparison_geoprior/ipd_mean_train.pt from ipd_mean.py)
 source "$(dirname "$0")/_env_geoprior.sh" "$1" || exit 1
 ARM="${2:?usage: phaseF.sh <gpu-index> <ctrl|ipd> [seed]}"; SEED="${3:-0}"
-case "$ARM" in ctrl) EXTRA="" ;; ipd) EXTRA="--pair-feat ipd" ;; *) echo "unknown arm $ARM"; exit 1 ;; esac
+IPDM=comparison_geoprior/ipd_mean_train.pt
+case "$ARM" in ctrl) EXTRA="" ;; ipd) EXTRA="--pair-feat ipd" ;;
+  ipdmean) [ -f $IPDM ] || { echo "missing $IPDM - run ipd_mean.py first"; exit 1; }; EXTRA="--pair-feat ipd --ipd-const $IPDM" ;; *) echo "unknown arm $ARM"; exit 1 ;; esac
 RUN="geoF_${ARM}_det_s${SEED}"
 exec $PY experiments/geoprior_20261208/train_geo.py \
   --run-name "$RUN" --nviews 8 --lr 5e-4 --warmup-ep 8 --epochs 40 --num-workers ${NW:-6} \

@@ -18,6 +18,8 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")); sys
 import torch
 from core.data import get_data_module
 from core.ckpt import load_run
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _inp import prepare
 from core.metrics import cos_lat
 
 CELLS = [(1, 1), (16, 16), (32, 32), (64, 64), (128, 128), (256, 128), (256, 256), (256, 512)]
@@ -33,11 +35,12 @@ def main():
     ap.add_argument("--ckpt", default="best"); ap.add_argument("--out", default=None)
     a = ap.parse_args(); dev = "cuda"; DM = get_data_module()
     model, dmode, nch, kind, poses, ck = load_run(a.run, DM, a.ckpt, dev); md = ck["args"].get("max_depth", 10.0)
+    inp = prepare(DM, ck["args"])
     ld = DM.loader(a.split, int(os.environ.get("EVAL_BS", 4)), False, 5, dmode)
     acc = {f"{c[0]}x{c[1]}": {"mean_err": [], "w1": []} for c in CELLS}; scene_bias = []
     with torch.no_grad():
         for b in ld:
-            x = b["spec"][:, :nch].to(dev)
+            x = inp(b, nch, dmode, dev)
             with torch.autocast(dev, dtype=torch.bfloat16):
                 P = (model(x, view_poses=poses) if poses is not None else model(x)).float() * md
             G = b["depth"].to(dev) * md; m = b["mask"].to(dev)

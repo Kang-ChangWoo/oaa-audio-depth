@@ -17,6 +17,8 @@ if os.environ.get("SCORE_DEVICE", "cuda") == "cpu":
 import torch
 from core.data import get_data_module
 from core.ckpt import load_run
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _inp import prepare
 from core.metrics import cos_lat
 
 
@@ -32,11 +34,12 @@ def main():
     for rd in a.runs:
         model, dmode, nch, kind, poses, ck = load_run(rd, DM, a.ckpt, dev)
         md = ck["args"].get("max_depth", 10.0)
+        inp = prepare(DM, ck["args"])
         ld = DM.loader(a.split, bs, False, 5, dmode)
         per, ids = [], []
         with torch.no_grad():
             for b in ld:
-                x = b["spec"][:, :nch].to(dev)
+                x = inp(b, nch, dmode, dev)
                 with torch.autocast(dev, dtype=torch.bfloat16, enabled=(dev == "cuda")):
                     P = (model(x, view_poses=poses) if poses is not None else model(x)).float() * md
                 w = cos_lat(P.shape[-2], dev).view(1, 1, -1, 1) * b["mask"].to(dev)
