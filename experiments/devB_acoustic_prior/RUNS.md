@@ -161,3 +161,5 @@ Reading (pre-registered DESIGN §7d, row 3): the B1 gain does NOT survive pose s
 WIN: 2 | pose-shuffled SSL control gives no gain over scratch (-0.7 % [-2.3, +1.0]) and is -4.2 % [-5.8, -2.6] below the correctly-posed 1-epoch encoder -> the prior's content is geometric (pose <-> heading), not generic masking | results/stage2/ci_p10_pose_vs_B1e1_best.json
 
 2026-12-09T08:55Z: `devB_B1v2a_p100_s1` (pooled `ssl_b1_s1`, enc lr x1.0, seed 1, 100 %) queued locally on the freed card; the off-node request therefore becomes repv2a_s1 (n4), b0v2a_s0 and mp3dv2a_s0 (n11).
+
+HQ decision (2026-12-09 18:00 KST): continue the 100 % arms; the three off-node arms approved on n11 cards 0/2/3 (hq-gpu claim && run); the shared read (A's `err_scale_decomp.py` on every 100 % arm and the matched scratch seeds, eval only) adopted; SSL magnitude+IPD combination deferred until Phase F; the 10 % +18.8 % (one seed) is not a claim -- claims come from the 100 % results. This container has no route to n11 (no ssh/hostname, no hq-gpu), so HQ launches the three commands below from the shared folder.
