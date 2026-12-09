@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-09T00:30Z",
+ "updated_utc": "2026-12-09T00:40Z",
  "metric": "cos-lat weighted per-image MAE (m), Replica off3; test = 120 yaw-stratified slice unless noted; interim = validation during training (not a result)",
  "points": [
   {
@@ -102,7 +102,15 @@
   },
   {
    "pairs": "10 %",
-   "method": "B1 seed 1, Replica-only-pool B1, B2 seed 1, V2a 10 %, S 30 %, A x B additivity, pose-shuffled control",
+   "method": "B1rep: Replica-only SSL encoder (40 ep, equal steps), seed 0, enc lr x0.1",
+   "test_perimage_best": 0.3221,
+   "paired_vs_scratch_s0": "+10.5 % [8.8, 12.2]",
+   "paired_vs_pooled_B1": "+7.4 %",
+   "status": "verified (seed 0; GO needs seed 1, queued)"
+  },
+  {
+   "pairs": "10 %",
+   "method": "B1 seed 1 (scoring), B2 seed 1, V2a 10 %, S/B1 30 %, A x B additivity, pose-shuffled / time-scrambled controls, Replica-only SSL seed 1, MP3D-only pool",
    "status": "running"
   }
  ]
