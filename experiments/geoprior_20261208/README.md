@@ -406,3 +406,26 @@ Reading for both: same rule as amendment 1 (CI lower end above 0.010 m on test, 
 plus the decomposition row. A gain below the bar is "undecided". If both this and ipd pass, the next
 arm is their combination; if none passes, the placement error is not reachable by input cue or pose
 encoding at this capacity and the line needs a different idea, to be said plainly.
+
+**Phase F result, ctrl vs ipd (2026-12-10; per-image test, n 1200, validation-selected best.pth).**
+ctrl 0.2504 m, ipd 0.2960 m: -0.0455 m, CI [-0.0498, -0.0412], -18.2%, 26% of images better; scenes
+-2.1% / -47.8% / -6.5% (apartment_2 / frl_apartment_5 / office_4). Val 0.2862 vs 0.3326. Decomposition
+(val): 11-90 deg part 0.106 vs 0.123, range content 0.120 vs 0.135. Registered reading: "ipd equal or
+worse: phase in this form does not help here; not repeated with other seeds". That stands.
+What the result does NOT show: that phase carries no placement cue. The ipd run fits the TRAINING data
+worse (final train loss 0.0153 vs 0.0087) and was still improving at epoch 39 (val 0.3157, ctrl flat
+at 0.28 since epoch 33), and the constant-plane control `geoF_ipdmean_det_s0` reproduces ipd's first two
+epochs almost exactly (loss 0.2411 / 0.0515 vs 0.2398 / 0.0517; ctrl 0.0956 / 0.0503). So the two extra
+input planes themselves slow the optimisation, whatever they contain.
+
+**Phase F amendment 3 (2026-12-10, written with ipdmean at epoch 2 and relpose at epoch 1; before any
+zero-init run).** The control decides between two readings when it finishes:
+- ipdmean ends near ipd (test within 0.010 m of ipd, far from ctrl): the loss comes from how extra
+  planes enter the stem, not from phase. Then the cue is untested, and the fix is arm `geoF_ipdz_det_s0`
+  (`phaseF.sh <card> ipdz 0`): same phase planes, but their stem weights start at zero and the magnitude
+  plane keeps its in_ch = 1 initial scale (`--extra-plane-zero-init`), so the model starts as ctrl and
+  can only add the cue. The short-window arm is then run as `geoF_dualz_det_s0` (same fix) instead of
+  `dual`, since plain `dual` would carry the same confound.
+- ipdmean ends near ctrl: the sample's own phase planes are what hurts; ipd is dropped, `dual` runs as
+  registered, no ipdz.
+Bar for ipdz / dualz vs ctrl: amendment 1 (CI lower end above 0.010 m, three scenes agree).

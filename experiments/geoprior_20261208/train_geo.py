@@ -250,6 +250,8 @@ def make_parser():
     p.add_argument("--range-evidence", type=int, default=0,
                    help="D: K-bin per-ray range-support bottleneck between the acoustic side and the decoder "
                         "(no fine skip); with --geo-dec-init the stage-1 ev_to_lat is loaded too")
+    p.add_argument("--extra-plane-zero-init", action="store_true",
+                   help="pair-feature planes enter through zero-initialised stem weights (start = magnitude-only model)")
     p.add_argument("--rel-pose-inter", action="store_true",
                    help="H-a: inter-observation attention scores depend only on relative pose (relpose.py)")
     p.add_argument("--ipd-const", default="",
@@ -383,6 +385,13 @@ def main():
                        unshared_enc=a.unshared_enc, fine_geo_fuse=a.fine_geo_fuse, range_bins=a.range_bins, drop_path=a.drop_path, inst_norm=a.inst_norm,
                        range_evidence=a.range_evidence,
                        in_ch=pairfeat.in_ch(a.pair_feat, a.nviews)).to(device)
+    if a.extra_plane_zero_init and model.in_ch > 1:
+        # the extra input planes start with zero stem weights and the magnitude plane gets back the
+        # in_ch = 1 initial scale, so the model starts as the magnitude-only model in distribution
+        with torch.no_grad():
+            for _e in [model.enc] + list(model.enc_extra or []):
+                _c = _e.stem[0]; _c.weight[:, 1:].zero_(); _c.weight[:, :1].mul_(model.in_ch ** 0.5); _c.bias.mul_(model.in_ch ** 0.5)
+        print(f"[zero-init] stem weights of {model.in_ch - 1} extra plane(s) zeroed", flush=True)
     if a.rel_pose_inter:                    # H-a: relative-pose inter-observation attention (relpose.py)
         import relpose
         relpose.patch(model, vp if vp is not None else model.view_pose)

@@ -16,6 +16,7 @@ Do not retry these without a new reason. Sources are in `HYPOTHESIS_TREE.md`,
 | Fixing range content (global range profile, per-image scale) on the full-pair model | GT range distribution with the model's own rank order: 0.2698 -> 0.2677 m (val); GT per-image scale: 0.2773 (worse) | the error is where the ranges are placed, not which ranges; do not build a range-profile / scale corrector |
 | Fine-arrangement prior (inside 11-deg cells) on the full-pair model | only 0.011 m of 0.270 m lies inside 16-px cells, for every checkpoint read | a decoder / texture prior has at most 4% headroom there |
 | SSL encoder init (lr x0.1) + frozen depth-pretrained decoder, 10% pairs | test 0.3505 vs scratch 0.3149 and frozen-only 0.3024; worse in all three test scenes | the two priors do not add in this harness; one seed, one lr setting, not pursued |
+| Inter-channel phase as two extra stem planes (`--pair-feat ipd`), full pairs | test 0.2960 vs ctrl 0.2504 (-18%), all scenes worse; train loss also worse (0.0153 vs 0.0087); constant planes start the same way | this input form slows optimisation; do not read it as 'phase has no cue'. Fix under test: zero-initialised extra-plane stem weights |
 | AFM / backbone swaps | closed by HQ | no further repeats |
 
 Not failures: shuffled-echo control (A4) staying at the mean-depth-map level (0.73 vs 0.751 m) is

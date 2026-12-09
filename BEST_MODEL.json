@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09",
+ "updated": "2026-12-10",
  "lineage": "HEAR360 Developer A, geometry prior",
  "reference_full_pairs": {
   "run": "oaa_r8_fin",
@@ -53,5 +53,15 @@
   "open_objection": "stage 1 is near an identity depth autoencoder, so this is generic depth-decoder pretraining until the scr / in75 controls are read (README, 'Control: is the gain geometric')"
  },
  "start_next_work_from": "best_low_pair (frozen pretrained decoder), not from the scratch recipe",
- "main_setting": "full pairs; reference_full_pairs is the model to beat (direction reset 2026-12-09)"
+ "main_setting": "full pairs; reference_full_pairs is the model to beat (direction reset 2026-12-09)",
+ "same_harness_full_pairs": {
+  "run": "geoF_ctrl_det_s0",
+  "what": "reference recipe in this harness, deterministic, seed 0 (not a new method; the matched baseline for Phase F arms)",
+  "test_mae_m": 0.2504,
+  "val_mae_m_per_image": 0.2862,
+  "aggregation": "per_image",
+  "checkpoint_md5": "8ac39057d91fd9b63bd6bb0b0e471975",
+  "launcher": "hq_launch/phaseF.sh <card> ctrl 0",
+  "note": "published checkpoint 0.2368 is a selected seed; Developer B's matched seeds 0.2691 / 0.2792"
+ }
 }

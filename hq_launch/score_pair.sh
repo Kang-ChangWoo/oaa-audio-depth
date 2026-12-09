@@ -7,7 +7,7 @@ X=experiments/geoprior_20261208; C=comparison_geoprior; A="$2"; B="$3"
 {
 for r in $A $B; do
   [ -f $C/$r/train_done.json ] || { echo "[abort] $r has no train_done.json"; exit 1; }
-  for sp in test val; do [ -f $C/$r/perimage_${sp}_best.json ] || EVAL_BS=8 $PY $X/score_perimage.py $C/$r --ckpt best --split $sp; done
+  for sp in test val; do [ -f $C/$r/perimage_${sp}_best.json ] || EVAL_BS=${EVAL_BS:-8} $PY $X/score_perimage.py $C/$r --ckpt best --split $sp; done
   stat -c '%n %s' $C/$r/best.pth; md5sum $C/$r/best.pth
 done
 for sp in test val; do echo "== $sp: base $A vs treat $B"; $PY $X/paired_ci.py $C/$A/perimage_${sp}_best.json $C/$B/perimage_${sp}_best.json
