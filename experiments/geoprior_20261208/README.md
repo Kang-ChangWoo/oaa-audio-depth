@@ -337,3 +337,25 @@ fine-tuned vs scratch +3.5% / +8.2% / -4.4% (one scene worse) -> only the frozen
 
 **Queue order changed (HQ 2026-12-09):** Phase E 1% pair first, then scratch seed 1, the scr control,
 Phase E 5%, in75.
+
+## Phase F: does inter-channel phase reduce the placement error at full pairs? (prereg 2026-12-09, before either run)
+
+Setting: the main one (all 4800 pairs, reference recipe of `oaa_r8_fin`). Why: on the reference model
+only 0.011 m of 0.270 m (val) is arrangement inside 11-degree cells, and the exact range distribution
+of the image does not help (0.268); the error is the placement of ranges at 11-90 degrees. The input is
+magnitude only, so the time/phase difference between channels, the physical cue for direction, is
+discarded before the model. This pair asks whether giving it back moves that part of the error.
+It is a diagnostic for the design of a placement module, not the method itself (phase input is known).
+
+Runs: `geoF_ctrl_det_s0` and `geoF_ipd_det_s0` (`hq_launch/phaseF.sh <card> <ctrl|ipd> 0`), same seed,
+deterministic, ~8 GPU-h each, one seed. A single run against the published checkpoint is not readable:
+non-selected seeds of this family spread by several cm on val.
+
+Reading, fixed now (per-image test, paired; "better" = image-level CI excludes 0 and all three test
+scenes agree in sign), plus `err_scale_decomp.py` on val for both:
+- ipd better AND its placement part (w1 at 16 px minus w1 of the whole image) smaller than ctrl's:
+  phase carries placement information the magnitude model lacks -> build the placement module on
+  explicit inter-channel time/phase interaction; that module is then the method to develop.
+- ipd equal or worse: phase in this form does not help here; the placement module must come from
+  another cue; not repeated with other seeds.
+- ipd better but the placement part unchanged: the gain is elsewhere; report where the decomposition puts it.
