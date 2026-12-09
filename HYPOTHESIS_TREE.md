@@ -86,3 +86,35 @@ Closed: AFM / backbone swaps (no further repeats).
   equal -> redundant with the interface (keep lineages separate). Launch: `hq_launch/j2.sh <gpu> <d|dssl> [seed]` on n11
   HEAR360 cards after locking (HQ runs it).
   **Superseded (HQ 2026-12-09):** replaced by the additivity arm — B's SSL encoder + A's FROZEN depth-pretrained decoder on A's harness (`geoA_a2ssl_p01_det_s0`, `ENC_INIT=... TAG=ssl phaseA.sh <card> a2 0`, running on n1 GPU7 since 2026-12-08 21:44 UTC). Read against A's a2 (0.3024) and a1 (0.3149) per-image test with paired CI; additive ≈ 7–8 % over a1, redundant ≈ 4 %. Scratch reference = A's harness value; B's own scratch (0.3599) differs by recipe (warm-up 80 vs 40 ep, harness defaults).
+
+
+## After the direction reset (2026-12-09): full-pair main setting, target = placement of ranges at 11-90 degrees
+
+Candidates from the Atlas note (HQ reference, hypotheses not directives). Prior work looked up first
+(one web search round, not exhaustive; own reading, to be re-checked before any claim):
+microphone-position embeddings exist in array-agnostic speech/spatial-audio models, absolute or relative
+to the array centre (PhaseCoder arXiv 2601.21124; GI-DOAEnet microphone positional encoding, reused in
+arXiv 2611.00894; Geo-DConv arXiv 2607.18658, relative coordinates through Fourier features). Not found:
+attention whose score depends only on the relative pose of two channel tokens, or on the pose of an
+output ray relative to a channel, for echo-to-depth. Echo-depth work found (Beyond Image to Depth,
+Zhu et al. 2023, ultrasonic-echo depth) uses no pose encoding. The reference model of this repo already
+has ray queries, a per-observation pose embedding and a ray-to-observation geometric attention bias.
+
+- **H-a relative-pose attention between channel tokens and output-ray tokens (RICE-like)** - registered, not run.
+  Cheapest check, done with existing ablation checkpoints (val, `err_scale_decomp.py`, eval only):
+  MAE / part of the error at 11-45 deg / 45-90 deg / 90 deg-image / range content:
+  reference 0.270 / 0.042 / 0.059 / 0.048 / 0.111; no geometric bias 0.280 / 0.043 / 0.067 / 0.050 / 0.110;
+  no ray embedding 0.276 / 0.043 / 0.062 / 0.050 / 0.110; no pose embedding 0.313 / 0.044 / 0.072 / 0.056 / 0.130;
+  no TF positional code 0.267 / 0.041 / 0.058 / 0.048 / 0.108.
+  Reading: the relative-geometry terms the model already has move the 11-90 deg placement error by at
+  most 0.01 m (single checkpoints; smaller than the seed spread), and the 11-45 deg part does not move
+  at all (0.041-0.044 in every variant). So a better ENCODING of pose is unlikely to be the lever by
+  itself; what is missing is a CUE for direction below 45 degrees in the input (magnitude spectra only).
+  Order therefore: Phase F first (does inter-channel phase supply the cue?). H-a is run only if Phase F
+  shows the cue is there, and then as relative-pose attention over time-difference features.
+- **H-b nearest-surface distance from the first echo as a scale-anchor token** - registered, answered by
+  an existing diagnostic, not run. On the reference model (val) the exact per-image scale makes the
+  error worse (0.2773 vs 0.2698) and the exact range distribution of the whole image, a far stronger
+  anchor than one distance, changes it by -0.8% (0.2677); even the exact distribution per 90-degree
+  sector gives only -10%. Scale is not what the full-pair model lacks. Would be reopened only for a
+  setting where scale is the failure (new rooms far outside the training range).
