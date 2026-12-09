@@ -1,7 +1,7 @@
 {
- "updated_utc": "2026-12-09T00:50Z",
+ "updated_utc": "2026-12-09T07:15Z",
  "lineage": "HEAR360 Developer B -- acoustic prior from unpaired echoes (branch devB/acoustic-prior)",
- "status": "verdict 4 (two seeds): SSL-init arms 0.3459 (B1 s0) / 0.3225 (B1 s1) / 0.3221 (B1rep s0, Replica-only pool) vs scratch 0.3599 / 0.5981 -> GO on the seed-matched rule; vs best scratch +3.9 % [2.0, 5.8] and +10.4 % [8.5, 12.2]; scene-dependent (frl_apartment_5 +0.09..0.13, apartment_2 -0.01..-0.03); pool composition UNRESOLVED (B1rep s0 = B1 s1 within the 0.023 m stage-2 seed term; B1rep s1 queued)",
+ "status": "verdict 7: at 10 % pairs the SSL encoder with enc lr x1.0 gives 0.2923 vs scratch 0.3599 (+18.8 % [17.2, 20.4]) and vs the x0.1 recipe 0.3459 (+15.5 %), all 3 scenes positive, seed 0 only. MAIN LINE (direction reset): 100 % pairs, paper r8 recipe; x0.1 arms running (pooled, Replica-only s0/s1, B0), x1.0 arms queued (pooled, Replica-only); references per-image test: paper ckpt 0.2368, matched scratch seeds 0.2691 / 0.2792.",
  "best_config": {
   "stage1_ssl": {
    "run": "ssl_b1_replica_s0",
@@ -34,27 +34,25 @@
     "seed1_final_T1": 0.0991,
     "checkpoint_used": "last.pth (6 epochs); the epoch-1 checkpoint gives the same stage-2 result"
    },
-   "note": "Replica-only and pooled encoders are tied at the current evidence (0.3221 vs 0.3225 on different seeds); the 4a pool claim was withdrawn in 4b"
+   "note": "pooled (ssl_b1_s0) used for V2a; Replica-only tied at x0.1; both carried to 100 % at x1.0"
   },
   "stage2": {
-   "run": "devB_B1rep_p10_s0",
-   "recipe": "reference r8 recipe, --pair-frac 0.1 (seed 12345), 400 ep, warmup 40, --deterministic --seed-python-rng, --init-encoder-only --enc-lr-mult 0.1, seed 0",
+   "run": "devB_B1v2a_p10_s0",
+   "recipe": "reference r8 recipe, --pair-frac 0.1 (seed 12345), 400 ep, warmup 40, --deterministic --seed-python-rng, --init-encoder-only --enc-lr-mult 1.0, seed 0",
    "per_image_test_MAE_m": {
-    "best_ckpt": 0.3221,
+    "best_ckpt": 0.2923,
+    "last_ckpt": 0.293,
     "scratch_s0": 0.3599,
     "scratch_s1": 0.5981,
-    "pooled_B1": 0.3459,
+    "B1_x0.1_same_seed": 0.3459,
     "paired_diff_vs_s0": [
-     0.0377,
-     [
-      0.0317,
-      0.0442
-     ]
-    ],
-    "pooled_B1_s1": 0.3225
+     0.0676,
+     "+18.8 % [17.2, 20.4]"
+    ]
    },
-   "helps_where": "frl_apartment_5 +0.124 (87 % of images), far-depth quartile +0.131; apartment_2 -0.012; office_4 n.s.",
-   "probe": "same-scene swap 0.968 / silence 1.094 -> acoustic"
+   "helps_where": "all three test scenes (apartment_2 +0.025, office_4 +0.047, frl_apartment_5 +0.131)",
+   "probe": "same-scene 0.957 / silence 0.793 / pose+15 0.333 -> acoustic",
+   "previous_x0.1": "B1 s0 0.3459 / B1 s1 0.3225 / B1rep s0 0.3221"
   }
  },
  "matched_baselines_interim": {

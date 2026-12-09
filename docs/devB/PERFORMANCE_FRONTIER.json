@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-09T06:15Z",
+ "updated_utc": "2026-12-09T07:15Z",
  "metric": "cos-lat weighted per-image MAE (m), Replica off3; test = 120 yaw-stratified slice unless noted; interim = validation during training (not a result)",
  "points": [
   {
@@ -155,6 +155,20 @@
    "paired_vs_a2_frozen_only": "-15.9 % [-17.5, -14.3]",
    "paired_vs_a1_scratch": "-11.3 %",
    "status": "verified (not additive; worse than both parents)"
+  },
+  {
+   "pairs": "10 %",
+   "method": "V2a: pooled SSL encoder, enc lr x1.0, seed 0",
+   "test_perimage_best": 0.2923,
+   "test_perimage_last": 0.293,
+   "paired_vs_scratch_s0": "+18.8 % [17.2, 20.4]",
+   "paired_vs_B1_x0.1_same_seed": "+15.5 % [14.2, 16.9]",
+   "status": "verified (one seed; best 10 % point)"
+  },
+  {
+   "pairs": "100 %",
+   "method": "SSL-encoder init arms: x0.1 (pooled, Replica-only s0/s1, B0 control) running; x1.0 (pooled, Replica-only) queued; MP3D-only guarded",
+   "status": "running (main line)"
   }
  ]
 }
