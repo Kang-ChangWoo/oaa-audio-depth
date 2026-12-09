@@ -10,7 +10,7 @@
   "aggregation": "per_image, test"
  },
  "best_low_pair": {
-  "status": "scored (per-image, test, validation-selected best.pth, bf16 GPU); single seed",
+  "status": "scored (per-image, test, validation-selected best.pth, bf16 GPU); single seed; line stopped by direction reset 2026-12-09 (kept as a record, not a contribution)",
   "run": "geoA_a2_p01_det_s0",
   "what": "OAA r8, decoder (up_stages + head) initialised from the depth-only stage 1 (geo_ae_m75_s0) and frozen; 10% pairs (480), 400 epochs",
   "code_sha": "197326c",
@@ -52,5 +52,6 @@
   },
   "open_objection": "stage 1 is near an identity depth autoencoder, so this is generic depth-decoder pretraining until the scr / in75 controls are read (README, 'Control: is the gain geometric')"
  },
- "start_next_work_from": "best_low_pair (frozen pretrained decoder), not from the scratch recipe"
+ "start_next_work_from": "best_low_pair (frozen pretrained decoder), not from the scratch recipe",
+ "main_setting": "full pairs; reference_full_pairs is the model to beat (direction reset 2026-12-09)"
 }

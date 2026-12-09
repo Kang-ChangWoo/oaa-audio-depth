@@ -12,6 +12,9 @@ Do not retry these without a new reason. Sources are in `HYPOTHESIS_TREE.md`,
 | Reading a low-pair comparison at equal epochs | 10% pairs at 40 epochs = 10x fewer steps; scratch was simply under-trained | match samples seen (epochs x 1/fraction); judge only after the scratch curve flattens |
 | Reading the gain at epoch ~100 of 400 | gap scratch vs frozen 34% at epoch 99, 11% at epoch 229 and still closing | early gap is mostly speed. Report speed and converged accuracy as two separate quantities |
 | Non-deterministic low-pair runs | run-to-run spread 9.26% exceeds a 5% effect | always `--deterministic --seed-python-rng` |
+| Low-pair (1 / 5 / 10%) frozen-decoder line as a paper contribution | +4.0% at 10% (seed 0), frozen seed term 2.7%; at 1% the frozen arm sits at the mean-map level (val 0.74-0.79 m to epoch 699); stage 1 is near an identity autoencoder | stopped by direction reset 2026-12-09: generic decoder pretraining, equal-step low-pair runs save no compute. Do not call it a geometry prior |
+| Fixing range content (global range profile, per-image scale) on the full-pair model | GT range distribution with the model's own rank order: 0.2698 -> 0.2677 m (val); GT per-image scale: 0.2773 (worse) | the error is where the ranges are placed, not which ranges; do not build a range-profile / scale corrector |
+| Fine-arrangement prior (inside 11-deg cells) on the full-pair model | only 0.011 m of 0.270 m lies inside 16-px cells, for every checkpoint read | a decoder / texture prior has at most 4% headroom there |
 | AFM / backbone swaps | closed by HQ | no further repeats |
 
 Not failures: shuffled-echo control (A4) staying at the mean-depth-map level (0.73 vs 0.751 m) is

@@ -301,5 +301,36 @@
    ]
   },
   "note": "scratch seed 1 not run yet; no verdict until the seed-matched pair is read"
+ },
+ "error_by_angular_scale_val": {
+  "aggregation": "per_image, val; w1 = error ignoring arrangement inside the cell",
+  "oaa_r8_fin": {
+   "mae": 0.2698,
+   "w1_11deg": 0.2595,
+   "w1_45deg": 0.2174,
+   "w1_90deg": 0.1582,
+   "w1_image": 0.1107,
+   "gt_range_image_keep_rank": 0.2677,
+   "gt_range_per_90deg_keep_rank": 0.2427,
+   "gt_scale": 0.2773
+  },
+  "mae_and_w1_image_by_observations": {
+   "r2": [
+    0.343,
+    0.123
+   ],
+   "fb": [
+    0.298,
+    0.113
+   ],
+   "r6": [
+    0.277,
+    0.111
+   ],
+   "r8": [
+    0.27,
+    0.111
+   ]
+  }
  }
 }
