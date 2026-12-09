@@ -1,7 +1,7 @@
 {
- "updated_utc": "2026-12-09T15:25Z",
+ "updated_utc": "2026-12-09T15:40Z",
  "lineage": "HEAR360 Developer B -- acoustic prior from unpaired echoes (branch devB/acoustic-prior)",
- "status": "MAIN LINE (100 % pairs, r8 recipe): best verified = Replica-only SSL encoder, enc lr x0.1, seed 1: 0.2560 (seed 0 0.2636) vs matched scratch 0.2691 / 0.2792 (+2.0..+4.9 % vs the better seed, 2 seeds, CI > 0) and vs the selected paper seed 0.2368 (-8..-11 %); pooled and plain-MAE x0.1 arms scratch-level; x1.0 arms (pooled s0/s1, Replica-only s0/s1, plain-MAE, MP3D-only) running. 10 % mechanism results: x1.0 +18.8 % one seed; pose-shuffled control = scratch.",
+ "status": "MAIN LINE (100 % pairs, r8 recipe 40 ep): best verified = pooled SSL encoder (ssl_b1_s0) + enc lr x1.0, seed 0: test 0.2462 vs matched scratch 0.2691 / 0.2792 (+8.5 % [7.4, 9.7] vs the better seed; Replica-only x1.0 0.2474, pool irrelevant at x1.0) and vs the selected paper seed 0.2368 (-4.0 %); all three scenes non-negative; seed-1 cells and the deterministic scratch seed 0 comparator running/queued.",
  "best_config": {
   "stage1_ssl": {
    "run": "ssl_b1_replica_s0",
@@ -75,8 +75,9 @@
   "source": "branch cdr/results-20261208, experiments/augcapture_ft_20261204/results/tradeoff_40ep/best_ckpt/"
  },
  "best_config_100pct": {
-  "stage1_ssl": "ssl_b1_replica_s1 (Replica train 4800 unpaired echoes, 40 ep = 12000 steps, seed 1)",
-  "stage2": "devB_B1rep_p100_s1: r8 recipe 40 ep, --init-encoder-only --enc-lr-mult 0.1, seed 1",
-  "test_perimage_best": 0.256
+  "stage1_ssl": "ssl_b1_s0 (Replica 4800 + MP3D 28800 unpaired echoes, 6 ep = 12600 steps, seed 0); Replica-only (40 ep) equivalent at x1.0",
+  "stage2": "devB_B1v2a_p100_s0: r8 recipe 40 ep, warmup 4, bs3 x accum11, --deterministic --seed-python-rng, --init-encoder-only --enc-lr-mult 1.0, seed 0",
+  "test_perimage_best": 0.2462,
+  "probe": "same-scene 0.973 / silence 0.827"
  }
 }
