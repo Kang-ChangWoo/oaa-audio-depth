@@ -250,6 +250,8 @@ def make_parser():
     p.add_argument("--range-evidence", type=int, default=0,
                    help="D: K-bin per-ray range-support bottleneck between the acoustic side and the decoder "
                         "(no fine skip); with --geo-dec-init the stage-1 ev_to_lat is loaded too")
+    p.add_argument("--rel-pose-inter", action="store_true",
+                   help="H-a: inter-observation attention scores depend only on relative pose (relpose.py)")
     p.add_argument("--ipd-const", default="",
                    help="control for --pair-feat ipd: path to a (N,2,H,W) tensor (ipd_mean.py) used instead of each "
                         "sample's phase planes, in training and validation")
@@ -381,6 +383,10 @@ def main():
                        unshared_enc=a.unshared_enc, fine_geo_fuse=a.fine_geo_fuse, range_bins=a.range_bins, drop_path=a.drop_path, inst_norm=a.inst_norm,
                        range_evidence=a.range_evidence,
                        in_ch=pairfeat.in_ch(a.pair_feat, a.nviews)).to(device)
+    if a.rel_pose_inter:                    # H-a: relative-pose inter-observation attention (relpose.py)
+        import relpose
+        relpose.patch(model, vp if vp is not None else model.view_pose)
+        print(f"[relpose] inter-observation attention replaced ({len(model.inter)} rounds)", flush=True)
     if a.geo_dec_init:                      # stage-1 geometry prior -> decoder weights
         _gd = torch.load(a.geo_dec_init, map_location="cpu", weights_only=False)
         _missing, _unexpected = model.load_state_dict(_gd["dec_state"], strict=False)

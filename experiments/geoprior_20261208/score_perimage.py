@@ -16,9 +16,8 @@ if os.environ.get("SCORE_DEVICE", "cuda") == "cpu":
     os.environ["CUDA_VISIBLE_DEVICES"] = ""      # a pin-memory DataLoader opens a CUDA context even for CPU scoring
 import torch
 from core.data import get_data_module
-from core.ckpt import load_run
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _inp import prepare
+from _inp import prepare, load as load_run
 from core.metrics import cos_lat
 
 

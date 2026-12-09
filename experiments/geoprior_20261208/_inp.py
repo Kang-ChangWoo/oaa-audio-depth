@@ -22,3 +22,16 @@ def prepare(DM, args):
         return pairfeat.build(sp, list(DM._CH[dmode][:nch]), kind, ipd=ipd,
                               spec2=(b["spec2"][:, :nch].to(dev) if "spec2" in b else None))
     return fn
+
+
+def load(run_dir, DM, ckpt="best", device="cpu"):
+    """core.ckpt.load_run plus the experiment-side model variants (relative-pose inter attention)."""
+    import os
+    from core import ckpt as _ck
+    ck = torch.load(os.path.join(run_dir, f"{ckpt}.pth"), map_location="cpu", weights_only=False)
+    model, dmode, nch, kind, poses = _ck.build(_ck._stft_from_manifest(run_dir, ck["args"]), DM)
+    if ck["args"].get("rel_pose_inter"):
+        import relpose
+        relpose.patch(model, poses if poses is not None else model.view_pose)
+    model.load_state_dict(ck["state_dict"]); model.to(device).eval()
+    return model, dmode, nch, kind, poses, ck

@@ -7,9 +7,8 @@ import os, sys, json, argparse
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")); sys.path.insert(0, REPO); os.chdir(REPO)
 import torch
 from core.data import get_data_module
-from core.ckpt import load_run
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _inp import prepare
+from _inp import prepare, load as load_run
 from core.metrics import cos_lat
 
 

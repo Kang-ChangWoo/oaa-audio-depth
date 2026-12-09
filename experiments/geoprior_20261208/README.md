@@ -386,3 +386,23 @@ So the mean planes hold no heading label, only the ear sign; the ipdmean arm the
 "two more input planes + ear sign + capacity", and the heading of each channel is already given to
 every arm by the pose embedding. Not covered by this control: phase planes taken from a different
 sample (distribution-matched but unpaired); added only if ipd beats ipdmean and the claim is pursued.
+
+**Phase F amendment 2 (2026-12-09, HQ: independent decisive experiments run in parallel; ctrl and ipd at
+epoch ~16 of 40, no test number exists).** Two more arms against the same `geoF_ctrl_det_s0`, same
+seed and recipe, ~8 GPU-h each, one seed. They do not depend on the ipd result: each tests a different
+way of reducing the 11-90 degree placement error.
+- `geoF_relpose_det_s0` (`phaseF.sh <card> relpose 0`): hypothesis H-a. The inter-observation attention
+  is replaced by one whose score depends only on the relative pose of the two observations (query and
+  key rotated by harmonics of the observation's yaw, ear as a half-turn; `relpose.py`, same parameter
+  count, 527,104 per round). Checked on CPU before launch: output unchanged by a common yaw offset
+  (5e-7) and by relabelling both ears, changed when relative yaws change, masked observations have no
+  influence, full model forward/backward runs. Scope: only the channel-to-channel half of the RICE idea;
+  the ray-to-channel half already exists in the reference as an additive geometric bias.
+- `geoF_dual_det_s0` (`phaseF.sh <card> dual 0`): a second magnitude STFT with a short window
+  (64-sample window, 16 hop; existing `--pair-feat dualres`) next to the reference one. Reason: placing
+  a range in a direction needs the arrival time of each echo per channel; the reference STFT hop is
+  0.57 m of path. Tests time resolution without phase.
+Reading for both: same rule as amendment 1 (CI lower end above 0.010 m on test, three scenes agree),
+plus the decomposition row. A gain below the bar is "undecided". If both this and ipd pass, the next
+arm is their combination; if none passes, the placement error is not reachable by input cue or pose
+encoding at this capacity and the line needs a different idea, to be said plainly.
