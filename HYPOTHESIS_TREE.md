@@ -118,3 +118,18 @@ has ray queries, a per-observation pose embedding and a ray-to-observation geome
   anchor than one distance, changes it by -0.8% (0.2677); even the exact distribution per 90-degree
   sector gives only -10%. Scale is not what the full-pair model lacks. Would be reopened only for a
   setting where scale is the failure (new rooms far outside the training range).
+- **H-c placement as discrete assignment of first-order reflections to planes (echo labelling / image
+  source; HQ classic scout C3, optional)** - registered 2026-12-09, bound computed, no training run.
+  Cheapest check (`plane_oracle.py`, CPU, GT depth only, 60 val images, 64x128 grid, 5 cm inliers):
+  K planes fitted by sequential RANSAC, every pixel assigned to its best plane by oracle. MAE (m) for
+  K = 3 / 6 / 10 / 20 / 40: 1.65 / 0.46 / 0.23 / 0.10 / 0.06 with the stored depth read as cubemap
+  z-depth (the reading in which walls are planar; as range along the ray 2.31 / 0.76 / 0.41 / 0.18 / 0.07).
+  Reading: a room-shell decoder (6 planes: walls, floor, ceiling) cannot beat the full-pair reference
+  (0.27 m val) even with perfect assignment; it needs >= 10 correctly placed planes to match it and
+  ~20 to halve it. Replica rooms are cluttered, and first-order echoes of furniture-sized planes are the
+  hard part. So planes alone are not the decoder; at most a coarse scaffold with a learned residual.
+  Limits: greedy RANSAC is not the optimal K-plane fit; rays that hit no fitted plane count up to 20 m,
+  which inflates small K; the unit is range along the ray, not the stored depth of the table metric.
+  Decision deferred to the Phase F read, as HQ asked: if no input cue (phase, short window) moves the
+  11-90 degree part, an assignment decoder has nothing to assign from either (the scout's own echo-sar
+  test found rank correlation 0.20 for direction in a single observation).
