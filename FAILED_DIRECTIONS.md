@@ -15,6 +15,7 @@ Do not retry these without a new reason. Sources are in `HYPOTHESIS_TREE.md`,
 | Low-pair (1 / 5 / 10%) frozen-decoder line as a paper contribution | +4.0% at 10% (seed 0), frozen seed term 2.7%; at 1% the frozen arm sits at the mean-map level (val 0.74-0.79 m to epoch 699); stage 1 is near an identity autoencoder | stopped by direction reset 2026-12-09: generic decoder pretraining, equal-step low-pair runs save no compute. Do not call it a geometry prior |
 | Fixing range content (global range profile, per-image scale) on the full-pair model | GT range distribution with the model's own rank order: 0.2698 -> 0.2677 m (val); GT per-image scale: 0.2773 (worse) | the error is where the ranges are placed, not which ranges; do not build a range-profile / scale corrector |
 | Fine-arrangement prior (inside 11-deg cells) on the full-pair model | only 0.011 m of 0.270 m lies inside 16-px cells, for every checkpoint read | a decoder / texture prior has at most 4% headroom there |
+| SSL encoder init (lr x0.1) + frozen depth-pretrained decoder, 10% pairs | test 0.3505 vs scratch 0.3149 and frozen-only 0.3024; worse in all three test scenes | the two priors do not add in this harness; one seed, one lr setting, not pursued |
 | AFM / backbone swaps | closed by HQ | no further repeats |
 
 Not failures: shuffled-echo control (A4) staying at the mean-depth-map level (0.73 vs 0.751 m) is
