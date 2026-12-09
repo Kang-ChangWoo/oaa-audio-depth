@@ -29,3 +29,5 @@ Update 2026-12-09T00:50Z — verdict 4b: pooled B1 seed 1 = 0.3225 (+10.4 % [8.5
 Reporting rule (HQ 2026-12-09 12:00 KST): the 10 % gain is quoted as the band "+4–10 % vs best scratch, 2 seeds" plus the failure-mode removal; no single-seed figure alone.
 
 Update 2026-12-09T07:15Z — verdict 7: enc lr x1.0 at 10 % = 0.2923 (+18.8 % [17.2, 20.4] vs scratch, +15.5 % vs x0.1, all scenes). Direction reset: the main line is 100 % pairs. **Bottleneck now: does the SSL-init gain survive at 100 % pairs against the matched scratch seeds (0.2691 / 0.2792) and the paper checkpoint (0.2368)?** Six 100 % arms decide (x0.1: pooled, Replica-only s0/s1, B0; x1.0: pooled, Replica-only); read with paired per-image CI + per scene; GO = below both matched scratch seeds with CI > 0 on 2 seeds.
+
+Update 2026-12-09T08:50Z — verdict 8: pose-shuffled control = scratch (-0.7 % n.s.) and -4.2 % below the matched correctly-posed encoder -> ingredient = pose-conditioned cross-heading/arrival structure; V2b not triggered. Bottleneck unchanged: the 100 % verdicts (seven arms running on n1, three to four off-node), read against the matched scratch seeds with paired per-image CI and per scene.

@@ -1,5 +1,5 @@
 {
- "updated_utc": "2026-12-09T07:15Z",
+ "updated_utc": "2026-12-09T08:50Z",
  "metric": "cos-lat weighted per-image MAE (m), Replica off3; test = 120 yaw-stratified slice unless noted; interim = validation during training (not a result)",
  "points": [
   {
@@ -169,6 +169,14 @@
    "pairs": "100 %",
    "method": "SSL-encoder init arms: x0.1 (pooled, Replica-only s0/s1, B0 control) running; x1.0 (pooled, Replica-only) queued; MP3D-only guarded",
    "status": "running (main line)"
+  },
+  {
+   "pairs": "10 %",
+   "method": "control: pose-shuffled 1-epoch SSL encoder, enc lr x0.1, seed 0",
+   "test_perimage_best": 0.3624,
+   "paired_vs_scratch_s0": "-0.7 % [-2.3, +1.0]",
+   "paired_vs_B1e1": "-4.2 % [-5.8, -2.6]",
+   "status": "verified (gain does not survive pose shuffling)"
   }
  ]
 }
