@@ -1,0 +1,35 @@
+# HEAR360 shared baseline and noise-floor table (Developer A + Developer B, started 2026-12-10)
+
+Purpose (HQ 18:00 KST decision, 2026-12-10): one table both lineages cite for the full-pair reference, the determinism/warm-up baseline and the run-to-run floor. Replica off3, per-image cos-lat weighted test MAE (`score_perimage.py`), n 1200, best.pth (= last.pth unless noted). Default code path of B's `train_oaa.py` and A's `train_geo.py` is identical (`docs/devB_trainer_diff_for_A.md`). **Both lineages: add rows, never edit the other's numbers; pending cells are filled by whoever owns the run.**
+
+## 1. From-scratch baseline: recipe x determinism x seed (r8, 40 ep, bs3 x accum11, subset-aug, vdrop-kmax 4)
+| warm-up | deterministic | seed | test MAE | run (owner) |
+|---|---|---|---|---|
+| 8 | no (not recorded) | 0, selected | 0.2368 | `comparison/oaa_r8_fin` (published) |
+| 8 | no | 1 | 0.2691 | `oaa_r8_ctrl40_s1` (B, CDR line) |
+| 8 | no | 2 | 0.2792 | `oaa_r8_ctrl40_s2` (B, CDR line) |
+| 8 | yes | 0 | 0.2504 | `geoF_ctrl_det_s0` (A) |
+| 8 | yes | 1 | pending (~16:45 UTC 12-10) | `devB_S_wu8_p100_s1` (B) |
+| 4 | yes | 0 | 0.2376 | `devB_S_p100_s0` (B) |
+| 4 | yes | 1 | 0.2514 | `devB_S_p100_s1` (B) |
+| 4 | yes | 0 | pending | A's warmup-4 ctrl (Phase F amendment 4) -- doubles as a cross-machine/cross-fork reproducibility check of B's 0.2376 |
+
+Readings so far: (i) the published 0.2368 is reproduced from scratch by one deterministic warmup-4 seed and missed by the other (0.2514) -> it is one draw from a ~0.014 m spread; (ii) at seed 0, warmup 4 vs 8 = 0.2376 vs 0.2504 (0.013 m) -- same size as the seed term, so warm-up is not yet separable from seed until the 2 x 2 is complete; (iii) the non-deterministic warmup-8 seeds sit 0.02-0.04 m above the deterministic ones -- never use them as matched controls again.
+
+## 2. Measured run-to-run floors
+| floor | value (m) | source (owner) |
+|---|---|---|
+| deterministic scratch, seed 0 vs 1, warmup 4, 100 % | 0.0138 [0.0119, 0.0157] | B verdict 16 |
+| no-information control (constant phase planes) vs ctrl, warmup 8, 100 % | 0.0089 [0.0069, 0.0110] (CI excludes 0) | A `geoF_ipdmean_det_s0` |
+| deterministic scratch, seed 0 vs 1, warmup 8, 100 % | pending (needs `devB_S_wu8_p100_s1`) | A + B |
+| SSL B1 seed 0 vs 1, 10 % (B's stage-2 recipe) | 0.0234 | B verdict 4b |
+| A frozen decoder seed term, 10 % | 0.0082 | A |
+Rule both lineages apply: a method effect counts only if it has the same sign on 2 seeds and |paired diff| exceeds the floor of its recipe; a per-image CI that excludes 0 is not sufficient.
+
+## 3. Re-read verdicts (pointers, not copies)
+B: `experiments/devB_acoustic_prior/RUNS.md` "Noise-floor re-read of all verdicts" (devB branch d6f1261) -- surviving: enc lr x1.0 >> x0.1; geometric >> plain masked pretext at x1.0; plain-MAE x1.0 worse than scratch; 3 % harm; A x B failure. Withdrawn/undecided: every full-pair SSL gain, every pose/geometry-content claim.
+A: VERIFIED_KNOWLEDGE.md re-read table (main 4647a65) -- Phase A 10 % effects withdrawn; Phase F phase planes -0.0455 and the null-control floor kept.
+
+## 4. Open cells
+- warmup-8 deterministic seed 1 scratch (B, running) -> completes the 2 x 2 in section 1 with A's warmup-4 ctrl.
+- MP3D deterministic pair seed 0 (B: scratch `devB_S_mp3d_s0` vs SSL x1.0, ~19:30 UTC 12-11) + published MP3D re-scored per image -> first MP3D floor-type number.
