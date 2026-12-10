@@ -31,7 +31,7 @@
    "rel_improvement": 0.04,
    "prereg_go_bar": "rel >= 5% and CI lower > 0",
    "passed": false,
-   "reading": "gain is positive with CI above 0 but 4.0% < 5% bar; one seed",
+   "reading": "withdrawn as an effect 2026-12-10: CI lower end 0.0082 m is inside the measured noise floor (0.010 m); undecided",
    "per_test_scene_rel": {
     "apartment_2": 0.049,
     "frl_apartment_5": 0.036,
@@ -62,6 +62,6 @@
   "aggregation": "per_image",
   "checkpoint_md5": "8ac39057d91fd9b63bd6bb0b0e471975",
   "launcher": "hq_launch/phaseF.sh <card> ctrl 0",
-  "note": "published checkpoint 0.2368 is a selected seed; Developer B's matched seeds 0.2691 / 0.2792"
+  "note": "published checkpoint 0.2368 is a selected seed; Developer B's matched seeds 0.2691 / 0.2792; warmup-8 ctrl may be under-tuned: B's deterministic warmup-4 scratch is 0.2376; geoF_ctrlw4_det_s0 running"
  }
 }
