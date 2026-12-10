@@ -133,3 +133,14 @@ has ray queries, a per-observation pose embedding and a ray-to-observation geome
   Decision deferred to the Phase F read, as HQ asked: if no input cue (phase, short window) moves the
   11-90 degree part, an assignment decoder has nothing to assign from either (the scout's own echo-sar
   test found rank correlation 0.20 for direction in a single observation).
+- **H-a result (2026-12-10):** `geoF_relpose_det_s0` test 0.2465 vs ctrl 0.2504 (+0.0039 m, below the
+  0.010 m noise floor). **Not measurable on this rig; needs continuous pose data.** With four yaws
+  {0, 90, 180, 270} harmonic 4 equals harmonic 0 and the relative score takes only 8 pose values, so the
+  rig cannot exercise a relative-pose encoding. Not retried. Reopen only with a dataset of continuous
+  or irregular headings.
+- **H-d magnitude/coherence-weighted inter-channel phase (registered 2026-12-10, not run).** The raw phase
+  planes hurt (-18%) but carry no weighting: silent bins enter at full variance and frames are replicated
+  in time. Variant: phase weighted by |X_L||X_R| (or inter-channel coherence over a short window), time
+  resampled by averaging instead of replication. Cheapest check first, CPU: per bin, how well does
+  weighted vs raw phase predict the direction of the nearest surface on train clips. Run only if that check
+  shows weighted phase carries direction information the raw planes bury.
