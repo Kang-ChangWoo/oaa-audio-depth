@@ -31,7 +31,7 @@ Constraints from HQ: no low-data detour; full pairs; harness shared with A (dete
 - Zhu, Rahtu & Zhao, "Beyond Visual Field of View" (arXiv 2207.01136): **already uses 4 binaural orientations (0/90/180/270) on Replica/MP3D** with a per-orientation encoder and concatenation — our rig is not new; any contribution must be in how the headings are combined.
 - SAGENet (IROS 2025, code github.com/zjuersdsd/SAGENet): binaural echo depth plus signal-processing geometric cues and reflection-attending queries — the closest competitor to C2 and a required comparison for any cue-based method.
 - VisualEchoes (ECCV 2020), Beyond Image to Depth (CVPR 2021), BatVision V1/V2, EchoDiffusion (AAAI 2025), PANO-ECHO (IEEE CAI 2024): magnitude-spectrogram inputs; none heading-equivariant; none reports direction-placement error separately.
-- Gap that remains: exploiting the C4 heading group (C1) and reporting placement vs range error (A's decomposition) as an evaluation contribution.
+- Gap that remains after the checks: reporting placement vs range error (A's decomposition) and a determinism/noise-floor protocol as an evaluation contribution; exploiting the C4 heading group (C1) was the other open gap but its upper bound is below the floor (section 5).
 
 ## 5. Recommendation (final, 2026-12-10)
 - C2: closed (CPU evidence + prior work).
