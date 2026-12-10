@@ -205,11 +205,34 @@ _EAR_MEAN = os.environ.get("EAR_MEAN", "") == "1"
 # magnitudes) and bypass aug3dio (which only touches _stft_mag).
 IPD_SCALE = float(os.environ.get("E135_SCALE_IPD", "0.6476"))
 EMIT_IPD = False
+# IPD_MODE (2026-12-10, env, default "raw" = the planes above, unchanged): "wcoh" = magnitude- and
+# coherence-weighted phase. The cross-spectrum S_L conj(S_R) and both powers are averaged over a 3x3
+# (frequency x frame) neighbourhood; the complex coherence C / sqrt(P_L P_R) (|.| <= 1, angle = IPD) is
+# multiplied by an energy gate e / (e + median_clip(e)), e = sqrt(P_L P_R), so silent / noise-only bins
+# go to ~0 instead of entering at full variance; time is resampled bilinearly (no frame replication).
+# Planes [Re, Im] * IPD_W_SCALE (std matched to the magnitude plane on train clips, ipd_wcoh_scale.py).
+IPD_MODE = os.environ.get("IPD_MODE", "raw")
+IPD_W_SCALE = float(os.environ.get("IPD_W_SCALE", "1.0"))
+
+
+def _wcoh_planes(S):
+    k = torch.ones(1, 1, 3, 3) / 9.0
+    sm = lambda x: F.conv2d(x.unsqueeze(0).unsqueeze(0), k, padding=1)[0, 0]
+    C = S[0] * torch.conj(S[1])
+    cr, ci = sm(C.real), sm(C.imag)
+    pl, pr = sm(S[0].abs() ** 2), sm(S[1].abs() ** 2)
+    e = (pl * pr).clamp_min(0).sqrt()
+    coh_r, coh_i = cr / (e + 1e-12), ci / (e + 1e-12)
+    g = e / (e + e.median() + 1e-12)
+    x = torch.stack([coh_r * g, coh_i * g]) * IPD_W_SCALE
+    return F.interpolate(x.unsqueeze(0), size=(H, W), mode="bilinear", align_corners=False)[0]
 
 
 def _stft_ipd1(wav2):
     S = torch.stft(wav2, n_fft=N_FFT, hop_length=HOP, win_length=WIN, window=_HANN,
                    center=True, return_complex=True)                      # (2, 257, T) complex, L then R
+    if IPD_MODE == "wcoh":
+        return _wcoh_planes(S)
     dphi = torch.angle(S[0] * torch.conj(S[1]))
     x = torch.stack([torch.cos(dphi), torch.sin(dphi)]) * IPD_SCALE        # (2, 257, T) [cos, sin], L-relative
     return F.interpolate(x.unsqueeze(0), size=(H, W), mode="nearest")[0]   # same resize as _stft_mag

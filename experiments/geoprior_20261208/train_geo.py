@@ -284,7 +284,8 @@ def main():
         if a.ipd_const:
             global _IPD_CONST
             _IPD_CONST = torch.load(a.ipd_const, map_location="cpu")["mean"]
-        a.ipd_scale = float(_DM.IPD_SCALE)        # stamped into the manifest args; absent for every other run
+        a.ipd_scale = float(_DM.IPD_SCALE)
+        a.ipd_mode = getattr(_DM, "IPD_MODE", "raw"); a.ipd_w_scale = float(getattr(_DM, "IPD_W_SCALE", 1.0))        # stamped into the manifest args; absent for every other run
     if pairfeat.needs_dual(a.pair_feat):         # dualres (2026-11-19): second-resolution planes from the loader
         assert hasattr(_DM, "EMIT_DUAL"), f"--pair-feat {a.pair_feat}: {_DM.__name__} has no EMIT_DUAL"
         _DM.EMIT_DUAL = True

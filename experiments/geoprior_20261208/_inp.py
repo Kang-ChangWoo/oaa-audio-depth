@@ -9,7 +9,9 @@ def prepare(DM, args):
     kind = args.get("pair_feat") or "none"
     if kind == "none":
         return lambda b, nch, dmode, dev: b["spec"][:, :nch].to(dev)
-    if pairfeat.needs_ipd(kind): DM.EMIT_IPD = True
+    if pairfeat.needs_ipd(kind):
+        DM.EMIT_IPD = True
+        if args.get("ipd_mode"): DM.IPD_MODE = args["ipd_mode"]; DM.IPD_W_SCALE = float(args.get("ipd_w_scale", 1.0))
     if pairfeat.needs_dual(kind): DM.EMIT_DUAL = True
     const = torch.load(args["ipd_const"], map_location="cpu")["mean"] if args.get("ipd_const") else None
 

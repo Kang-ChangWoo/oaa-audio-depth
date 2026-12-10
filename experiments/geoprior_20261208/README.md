@@ -471,3 +471,14 @@ magnitude- or coherence-weighted phase with matched resampling; recorded as a hy
 of the yaw is identical to harmonic 0 (a dead dimension) and the relative score can take only 8 distinct
 pose values (4 yaw differences x same/other ear). The undecided result is a limit of this rig, not a
 test of H-a: "not measurable on this rig; needs continuous pose data". Not retried here.
+
+**Phase F amendment 5 (2026-12-10, registered before launch): weighted phase arm `geoF_ipdw_det_s0`**
+(`phaseF.sh <card> ipdw 0`, ~8 GPU-h, seed 0, warmup 8 so that it pairs with the existing ctrl).
+Fix of the two defects named in review item 2: `IPD_MODE=wcoh` in `data_0422.py` (env-gated, default
+unchanged) replaces the raw planes by the complex coherence of a 3x3-smoothed cross-spectrum times an
+energy gate e/(e+median e), resampled bilinearly instead of nearest replication; scale 1.6837 matches the
+magnitude plane's std (`ipd_wcoh_scale.py`, 200 train clips). CPU check before launch: the weighted
+planes have mean magnitude 0.070 in the quietest 25% of magnitude bins vs 0.562 in the loudest 25%; raw
+planes are 0.648 in every bin. Reading: bar of amendment 1 against ctrl; reading on hold until
+`geoF_ctrlw4_det_s0` reads (amendment 4). If ipdw is no worse than ctrl, the raw-phase -18% was the
+weighting defect; if it passes the bar, phase carries a cue in this form.

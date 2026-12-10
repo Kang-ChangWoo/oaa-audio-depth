@@ -1,5 +1,5 @@
 --- train_oaa.py	2026-12-06 12:42:42.666237536 +0000
-+++ experiments/geoprior_20261208/train_geo.py	2026-12-09 16:39:46.118637518 +0000
++++ experiments/geoprior_20261208/train_geo.py	2026-12-10 08:37:53.876555059 +0000
 @@ -15,6 +15,8 @@
  See configs/ for the exact per-run settings behind every reported number.
  """
@@ -73,17 +73,20 @@
      return p
  
  
-@@ -238,6 +281,9 @@
+@@ -238,7 +281,11 @@
          # phase planes come from the loader (data module EMIT_IPD): data_gibson, data_0422 (not data_mp3d)
          assert hasattr(_DM, "EMIT_IPD"), f"--pair-feat {a.pair_feat}: {_DM.__name__} has no EMIT_IPD (ipd loader)"
          _DM.EMIT_IPD = True
+-        a.ipd_scale = float(_DM.IPD_SCALE)        # stamped into the manifest args; absent for every other run
 +        if a.ipd_const:
 +            global _IPD_CONST
 +            _IPD_CONST = torch.load(a.ipd_const, map_location="cpu")["mean"]
-         a.ipd_scale = float(_DM.IPD_SCALE)        # stamped into the manifest args; absent for every other run
++        a.ipd_scale = float(_DM.IPD_SCALE)
++        a.ipd_mode = getattr(_DM, "IPD_MODE", "raw"); a.ipd_w_scale = float(getattr(_DM, "IPD_W_SCALE", 1.0))        # stamped into the manifest args; absent for every other run
      if pairfeat.needs_dual(a.pair_feat):         # dualres (2026-11-19): second-resolution planes from the loader
          assert hasattr(_DM, "EMIT_DUAL"), f"--pair-feat {a.pair_feat}: {_DM.__name__} has no EMIT_DUAL"
-@@ -284,7 +330,17 @@
+         _DM.EMIT_DUAL = True
+@@ -284,7 +331,17 @@
          if a.deterministic:      # seeded sampler permutation + seeded workers; OFF passes nothing extra
              _g = torch.Generator(); _g.manual_seed(a.seed)
              _ld_kw = dict(worker_init_fn=_seed_worker, generator=_g)
@@ -102,7 +105,7 @@
      # val batch follows the train micro-batch (capped at 32): with full_res_enc at 6/8ch a bs-32
      # val forward spikes 6-8 GB above the training footprint and OOMs the epoch-0 validation.
      va = _ld("val", min(32, max(a.batch_size, 4)), False, a.num_workers, dmode)
-@@ -327,7 +383,35 @@
+@@ -327,7 +384,35 @@
                         geo_key_coupling=a.geo_key_coupling,
                         enc_time_stride1=a.enc_time_stride1,
                         unshared_enc=a.unshared_enc, fine_geo_fuse=a.fine_geo_fuse, range_bins=a.range_bins, drop_path=a.drop_path, inst_norm=a.inst_norm,
@@ -138,7 +141,7 @@
      # env-gated encoder chunking (ENC_CHUNK=<n>, default off). On the A6000s the shared encoder's
      # batched conv overflows (finite inputs -> ~1e37) once its effective batch B*nviews exceeds ~16
      # (traced 2026-11-07, experiments/rebuttal_C5WK_1_efficiency); training at batch 3 x nv 8 = 24 sits
-@@ -405,9 +489,17 @@
+@@ -405,9 +490,17 @@
          model = torch.nn.parallel.DistributedDataParallel(model, device_ids=[int(os.environ["LOCAL_RANK"])],
                                                            find_unused_parameters=True)  # aux_head is not in the loss
  
@@ -157,7 +160,7 @@
          # one parameter group for the zero/identity-initialised set, one for everything else. The
          # LambdaLR below scales both groups by the same factor, so the ratio is held all the way
          # through warmup and cosine decay.
-@@ -434,9 +526,20 @@
+@@ -434,9 +527,20 @@
  
      if a.init:                                       # fine-tune: load weights only (EMA state_dict), fresh opt/schedule
          ck = torch.load(a.init, map_location="cpu", weights_only=False)
@@ -181,7 +184,7 @@
  
      start_ep = 0
      if a.resume:                                     # continue training: restore model/EMA/opt, fast-forward the schedule
-@@ -473,6 +576,8 @@
+@@ -473,6 +577,8 @@
          opt.zero_grad()
          for i, b in enumerate(tr):
              spec = b["spec"][:, :a.nviews].to(device, non_blocking=True)
@@ -190,7 +193,7 @@
              gt = b["depth"].to(device); mask = b["mask"].to(device)
              vp_in, spec_in, ov_in, _dropped = vp, spec, None, None
              _paired_spec_c = None
-@@ -506,8 +611,7 @@
+@@ -506,8 +612,7 @@
                  # planes built from the CLEAN spec; a dropped observation (and its partner's pair
                  # plane) is zeroed inside build(), so --subset-aug keeps its meaning
                  spec_in = pairfeat.build(spec, pf_chans, a.pair_feat, dropped=_dropped,
@@ -200,7 +203,7 @@
                                           spec2=(b["spec2"][:, :a.nviews].to(device, non_blocking=True)
                                                  if "spec2" in b else None))
              if a.yaw_roll_aug:
-@@ -583,7 +687,10 @@
+@@ -583,7 +688,10 @@
                      for q, w in zip(ema.buffers(), raw_model.buffers()):
                          q.copy_(w)
          run /= max(nb, 1)
