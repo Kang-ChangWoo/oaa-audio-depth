@@ -502,3 +502,12 @@ deleted. Added mode `wcohn` (same weighting, nearest resize) and arm `geoF_ipdwn
 (`phaseF.sh <card> ipdwn 0`, ~8 GPU-h, seed 0, warmup 8): ipdwn vs ipd isolates the weighting; ipdw vs
 ipdwn isolates the resize. Started on the first of this session's cards to free. Reading on hold until
 `geoF_ctrlw4_det_s0` reads (amendment 4).
+
+**Phase F amendment 7 (2026-12-10, HQ 18h; before `geoF_ctrlw4_det_s0` has read).** (i) Bar raised to the
+deterministic seed term measured at full pairs, **0.014 m** (Developer B): a gain counts only if the
+image-level CI lower end is above 0.014 m and all three test scenes agree. (ii) Branch on ctrlw4, fixed now:
+ctrlw4 within 0.010 m of 0.2504 -> dual stays read against ctrl (its CI lower end 0.0107 is below 0.014,
+so it is "undecided" under (i) regardless); ctrlw4 within 0.010 m of 0.2376, or below 0.2404 -> one run
+`geoF_dualw4_det_s0` (`phaseF.sh <card> dualw4 0`: dual at warmup 4, seed 0, ~8 GPU-h) read against
+ctrlw4. Between the two bands: report the number, run dualw4 as well (warmup 4 is then the better
+recipe). Started automatically on the first freed card by the rule above.
