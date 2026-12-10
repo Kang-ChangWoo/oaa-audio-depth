@@ -43,3 +43,5 @@ Update 2026-12-10T00:05Z — verdict 14: KILL of the full-pair competitiveness c
 Update 2026-12-10T00:50Z — verdict 15: at full pairs pose-shuffled >= correctly-posed (both below scratch) -> the geometric wording is dropped for the main setting. Status of the line: competitiveness KILL (v14), ingredient at main setting KILL (v15); surviving: 10 %-pair effects (+18.8 % x1.0 one seed; pose-shuffled = scratch at x0.1), the x0.1 vs x1.0 mechanism, plain-MAE harm, pool-domain irrelevance. Awaiting HQ position decision; no new arm. Last pending run: deterministic scratch seed 1 (~05:05 UTC).
 
 Update 2026-12-10T08:45Z — verdict 16 + noise-floor re-read: full pairs = no effect (sign flips across 2 deterministic seeds, |diff| <= 0.014 m floor). Bottleneck unchanged: the line's position (HQ). Nothing is running or queued.
+
+Update 2026-12-10T10:00Z — HQ decision: KILL kept; no low-data relocation; role = analysis + A support. Next: fill the joint table (warmup-8 scratch s1 ~16:45 UTC, MP3D deterministic pair ~19:30 UTC 12-11), then write the analysis section (pinned-encoder trap, pretext choice, comparator/determinism pitfalls) from verified rows only.
