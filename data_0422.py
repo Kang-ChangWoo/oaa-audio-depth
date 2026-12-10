@@ -225,13 +225,16 @@ def _wcoh_planes(S):
     coh_r, coh_i = cr / (e + 1e-12), ci / (e + 1e-12)
     g = e / (e + e.median() + 1e-12)
     x = torch.stack([coh_r * g, coh_i * g]) * IPD_W_SCALE
-    return F.interpolate(x.unsqueeze(0), size=(H, W), mode="bilinear", align_corners=False)[0]
+    # "wcoh" (the arm run on 2026-12-10) resamples bilinearly; "wcohn" uses nearest like the raw planes,
+    # so that "wcohn" vs raw isolates the weighting (review 2026-12-10: wcoh confounds weighting and resize)
+    return F.interpolate(x.unsqueeze(0), size=(H, W), mode=("nearest" if IPD_MODE == "wcohn" else "bilinear"),
+                         **({} if IPD_MODE == "wcohn" else {"align_corners": False}))[0]
 
 
 def _stft_ipd1(wav2):
     S = torch.stft(wav2, n_fft=N_FFT, hop_length=HOP, win_length=WIN, window=_HANN,
                    center=True, return_complex=True)                      # (2, 257, T) complex, L then R
-    if IPD_MODE == "wcoh":
+    if IPD_MODE in ("wcoh", "wcohn"):
         return _wcoh_planes(S)
     dphi = torch.angle(S[0] * torch.conj(S[1]))
     x = torch.stack([torch.cos(dphi), torch.sin(dphi)]) * IPD_SCALE        # (2, 257, T) [cos, sin], L-relative

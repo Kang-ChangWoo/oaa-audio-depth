@@ -482,3 +482,23 @@ planes have mean magnitude 0.070 in the quietest 25% of magnitude bins vs 0.562 
 planes are 0.648 in every bin. Reading: bar of amendment 1 against ctrl; reading on hold until
 `geoF_ctrlw4_det_s0` reads (amendment 4). If ipdw is no worse than ctrl, the raw-phase -18% was the
 weighting defect; if it passes the bar, phase carries a cue in this form.
+
+**Phase F amendment 6 (2026-12-10, Changwoo's review of amendment 5).** Two corrections.
+(a) *The H-d gate was loosened.* Amendment 5 checked only that the weighting suppresses quiet bins, which
+shows the weighting works mechanically, not that weighted phase carries direction information; the arm
+was launched on that. The registered gate has now been run (`phase_probe.py`, CPU, after the launch, so
+it cannot have shaped it): per binaural pair, features pooled to 16 frequency x 8 time bands, ridge probe
+fit on 2000 train pairs, tested on 1000 scene-disjoint val pairs; targets = depth asymmetry about the
+pair's heading (left-right, front-back). Val R^2 (lr / fb):
+raw phase 0.803 / 0.387; weighted phase (nearest) 0.809 / 0.593; weighted (bilinear) 0.815 / 0.591;
+magnitude L,R 0.662 / 0.366; magnitude + weighted phase 0.831 / 0.632; shuffled-target controls -0.10 to
+-0.01 for every feature set. Reading: weighted phase carries direction information beyond magnitude
+(+0.17 lr, +0.27 fb in R^2) and beyond raw phase in front-back (+0.21); raw phase already carries the
+left-right information, so the -18% of the raw-phase run is a failure of how the planes enter the model,
+not an absence of cue. Gate passed (clip-level decodability; it says nothing yet about pixel placement).
+(b) *Resize confound.* `wcoh` resamples time bilinearly, the raw planes use nearest, so `geoF_ipdw_det_s0`
+changes weighting and resize together: it is marked **confounded (weighting + resize)** and kept, not
+deleted. Added mode `wcohn` (same weighting, nearest resize) and arm `geoF_ipdwn_det_s0`
+(`phaseF.sh <card> ipdwn 0`, ~8 GPU-h, seed 0, warmup 8): ipdwn vs ipd isolates the weighting; ipdw vs
+ipdwn isolates the resize. Started on the first of this session's cards to free. Reading on hold until
+`geoF_ctrlw4_det_s0` reads (amendment 4).

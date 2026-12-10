@@ -1,0 +1,85 @@
+{
+ "n_train_pairs": 2000,
+ "n_val_pairs": 1000,
+ "targets": [
+  "lr",
+  "fb"
+ ],
+ "probe": {
+  "raw_phase": {
+   "yaw_sign": -1,
+   "val_r2": [
+    0.8029,
+    0.387
+   ],
+   "val_spearman": [
+    0.9031,
+    0.6405
+   ],
+   "shuffled_target_control_val_r2": [
+    -0.1043,
+    -0.0785
+   ]
+  },
+  "weighted_phase_nearest": {
+   "yaw_sign": -1,
+   "val_r2": [
+    0.809,
+    0.5927
+   ],
+   "val_spearman": [
+    0.9042,
+    0.7957
+   ],
+   "shuffled_target_control_val_r2": [
+    -0.0292,
+    -0.0423
+   ]
+  },
+  "weighted_phase_bilinear": {
+   "yaw_sign": -1,
+   "val_r2": [
+    0.815,
+    0.5908
+   ],
+   "val_spearman": [
+    0.9085,
+    0.7979
+   ],
+   "shuffled_target_control_val_r2": [
+    -0.0278,
+    -0.0439
+   ]
+  },
+  "magnitude_LR": {
+   "yaw_sign": -1,
+   "val_r2": [
+    0.6616,
+    0.3655
+   ],
+   "val_spearman": [
+    0.8532,
+    0.7009
+   ],
+   "shuffled_target_control_val_r2": [
+    -0.0214,
+    -0.0099
+   ]
+  },
+  "magnitude_LR+weighted_phase_nearest": {
+   "yaw_sign": -1,
+   "val_r2": [
+    0.831,
+    0.6322
+   ],
+   "val_spearman": [
+    0.9163,
+    0.8241
+   ],
+   "shuffled_target_control_val_r2": [
+    -0.0485,
+    -0.0521
+   ]
+  }
+ }
+}
