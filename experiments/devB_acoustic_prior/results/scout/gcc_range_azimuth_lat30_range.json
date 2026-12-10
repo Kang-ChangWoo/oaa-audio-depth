@@ -1,0 +1,61 @@
+{
+ "args": {
+  "n_cal": 160,
+  "n_eval": 300,
+  "win": 96,
+  "hopw": 24,
+  "up": 8,
+  "naz": 32,
+  "rmax": 5.0,
+  "dr": 0.25,
+  "lat_band": 30.0,
+  "depth_as_range": false,
+  "seed": 0,
+  "out": "experiments/devB_acoustic_prior/results/scout/gcc_range_azimuth_lat30_range.json"
+ },
+ "calibration": {
+  "r_train": 0.11654650731836594,
+  "sigma": 1,
+  "flip": -1,
+  "offset_deg": 180.0
+ },
+ "tau_max_samples_median": 9.25,
+ "summary": {
+  "gcc": {
+   "n": 300,
+   "mean_r": 0.12330914938496274,
+   "ci95_r": [
+    0.1081275997352209,
+    0.13834133280798008
+   ],
+   "mean_peak_err_deg": 77.29447169091863
+  },
+  "gcc_wrong_sigma": {
+   "n": 300,
+   "mean_r": 0.04304723210865033,
+   "ci95_r": [
+    0.027209865042850525,
+    0.057563356203078855
+   ],
+   "mean_peak_err_deg": 90.24624925546071
+  },
+  "ild": {
+   "n": 300,
+   "mean_r": 0.21550341453565589,
+   "ci95_r": [
+    0.1998269658923648,
+    0.2312253696505566
+   ],
+   "mean_peak_err_deg": 61.14881322176863
+  },
+  "shuffled_gt": {
+   "n": 300,
+   "mean_r": -0.00739707102267069,
+   "ci95_r": [
+    -0.020110668424979022,
+    0.006227322306281874
+   ],
+   "mean_peak_err_deg": 89.57934748292134
+  }
+ }
+}

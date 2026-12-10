@@ -36,6 +36,7 @@ ap.add_argument("--win", type=int, default=96); ap.add_argument("--hopw", type=i
 ap.add_argument("--up", type=int, default=8); ap.add_argument("--naz", type=int, default=32)
 ap.add_argument("--rmax", type=float, default=5.0); ap.add_argument("--dr", type=float, default=0.25)
 ap.add_argument("--lat-band", type=float, default=90.0, help="GT uses only pixels with |elevation| < this (deg)")
+ap.add_argument("--depth-as-range", action="store_true", help="legacy (wrong): treat the stored ERP value as range along the ray; default converts cubemap z-depth to range")
 ap.add_argument("--seed", type=int, default=0); ap.add_argument("--out", default="")
 A = ap.parse_args()
 rng = np.random.RandomState(A.seed)
@@ -102,6 +103,10 @@ def gt_map(scene, step, flip, off):
     lat = (0.5 - (np.arange(Hh) + 0.5) / Hh) * np.pi; wlat = np.cos(lat)[:, None] * np.ones((1, Ww))
     az = (np.arange(Ww) + 0.5) / Ww * 2 * np.pi; az = (flip * az + off) % (2 * np.pi)
     azi = np.minimum((az / (2 * np.pi) * A.naz).astype(int), A.naz - 1)[None, :].repeat(Hh, 0)
+    if not A.depth_as_range:                  # stored value = cubemap z-depth (verified: floor flat in z, CV 0.002); range = z / max|unit dir component|
+        LAT = lat[:, None] * np.ones((1, Ww)); AZ = np.ones((Hh, 1)) * ((np.arange(Ww) + 0.5) / Ww * 2 * np.pi)[None, :]
+        vx, vy, vz = np.cos(LAT) * np.cos(AZ), np.cos(LAT) * np.sin(AZ), np.sin(LAT)
+        dep = dep / np.maximum(np.maximum(np.abs(vx), np.abs(vy)), np.abs(vz))
     m = np.isfinite(dep) & (dep > 0) & (np.abs(np.degrees(lat))[:, None] < A.lat_band); ri = np.searchsorted(RB, dep) - 1; m &= (ri >= 0) & (ri < NR)
     G = np.zeros((NR, A.naz)); np.add.at(G, (ri[m], azi[m]), wlat[m]); return G
 
