@@ -4,7 +4,7 @@
 #   post_stage2.sh /abs/path/to/run_dir            (run_dir holds best.pth + train_done.json)
 set -euo pipefail
 run=$1; here=$(cd "$(dirname "$0")/../.." && pwd); cd "$here"; source env.local.sh
-export DATA_MODULE=data_0422 AUG_CAPTURE=0 EVAL_BS=8 PYTHONDONTWRITEBYTECODE=1
+export DATA_MODULE=${DATA_MODULE:-data_0422} AUG_CAPTURE=0 EVAL_BS=8 PYTHONDONTWRITEBYTECODE=1
 # device: a FREE card locked in the shared n1 ledger under a non-runner prefix (so the queue runner treats it as busy), else CPU
 LOCKDIR=/root/local1/changwoo/gpulock_n1; G=""
 while :; do   # the scorers need CUDA (no CPU path): wait for a free card (GPU3 is reserved for evaluation)
