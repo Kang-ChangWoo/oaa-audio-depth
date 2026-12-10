@@ -9,19 +9,21 @@ Purpose (HQ 18:00 KST decision, 2026-12-10): one table both lineages cite for th
 | 8 | no | 1 | 0.2691 | `oaa_r8_ctrl40_s1` (B, CDR line) |
 | 8 | no | 2 | 0.2792 | `oaa_r8_ctrl40_s2` (B, CDR line) |
 | 8 | yes | 0 | 0.2504 | `geoF_ctrl_det_s0` (A) |
-| 8 | yes | 1 | pending (~16:45 UTC 12-10) | `devB_S_wu8_p100_s1` (B) |
+| 8 | yes | 1 | **0.3156** (collapse) | `devB_S_wu8_p100_s1` (B) |
 | 4 | yes | 0 | 0.2376 | `devB_S_p100_s0` (B) |
 | 4 | yes | 1 | 0.2514 | `devB_S_p100_s1` (B) |
 | 4 | yes | 0 | pending | A's warmup-4 ctrl (Phase F amendment 4) -- doubles as a cross-machine/cross-fork reproducibility check of B's 0.2376 |
 
 Readings so far: (i) the published 0.2368 is reproduced from scratch by one deterministic warmup-4 seed and missed by the other (0.2514) -> it is one draw from a ~0.014 m spread; (ii) at seed 0, warmup 4 vs 8 = 0.2376 vs 0.2504 (0.013 m) -- same size as the seed term, so warm-up is not yet separable from seed until the 2 x 2 is complete; (iii) the non-deterministic warmup-8 seeds sit 0.02-0.04 m above the deterministic ones -- never use them as matched controls again.
 
+Reading added 2026-12-10 (B): at warmup 8 the deterministic scratch recipe is unstable (seed term 0.065 m; seed 1 collapses to 0.3156), at warmup 4 it is not (0.014 m). For comparison, B's SSL-initialised arms span 0.2388-0.2474 over 7 deterministic runs (warmup 4 and 8, three pools). Consequence for both lineages: at warmup 8 a single-seed ctrl is not a usable reference; warmup 4 is the stabler scratch reference.
+
 ## 2. Measured run-to-run floors
 | floor | value (m) | source (owner) |
 |---|---|---|
 | deterministic scratch, seed 0 vs 1, warmup 4, 100 % | 0.0138 [0.0119, 0.0157] | B verdict 16 |
 | no-information control (constant phase planes) vs ctrl, warmup 8, 100 % | 0.0089 [0.0069, 0.0110] (CI excludes 0) | A `geoF_ipdmean_det_s0` |
-| deterministic scratch, seed 0 vs 1, warmup 8, 100 % | pending (needs `devB_S_wu8_p100_s1`) | A + B |
+| deterministic scratch, seed 0 vs 1, warmup 8, 100 % | **0.0652** (0.2504 vs 0.3156) | A (s0) + B (s1) |
 | SSL B1 seed 0 vs 1, 10 % (B's stage-2 recipe) | 0.0234 | B verdict 4b |
 | A frozen decoder seed term, 10 % | 0.0082 | A |
 Rule both lineages apply: a method effect counts only if it has the same sign on 2 seeds and |paired diff| exceeds the floor of its recipe; a per-image CI that excludes 0 is not sufficient.
@@ -31,5 +33,5 @@ B: `experiments/devB_acoustic_prior/RUNS.md` "Noise-floor re-read of all verdict
 A: VERIFIED_KNOWLEDGE.md re-read table (main 4647a65) -- Phase A 10 % effects withdrawn; Phase F phase planes -0.0455 and the null-control floor kept.
 
 ## 4. Open cells
-- warmup-8 deterministic seed 1 scratch (B, running) -> completes the 2 x 2 in section 1 with A's warmup-4 ctrl.
+- DONE: warmup-8 deterministic seed 1 scratch (B) = 0.3156; the 2 x 2 needs only A's warmup-4 ctrl (reproducibility of 0.2376 across forks).
 - MP3D deterministic pair seed 0 (B: scratch `devB_S_mp3d_s0` vs SSL x1.0, ~19:30 UTC 12-11) + published MP3D re-scored per image -> first MP3D floor-type number.
