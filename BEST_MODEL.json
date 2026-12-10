@@ -55,13 +55,13 @@
  "start_next_work_from": "best_low_pair (frozen pretrained decoder), not from the scratch recipe",
  "main_setting": "full pairs; reference_full_pairs is the model to beat (direction reset 2026-12-09)",
  "same_harness_full_pairs": {
-  "run": "geoF_ctrl_det_s0",
-  "what": "reference recipe in this harness, deterministic, seed 0 (not a new method; the matched baseline for Phase F arms)",
-  "test_mae_m": 0.2504,
-  "val_mae_m_per_image": 0.2862,
+  "run": "geoF_ctrlw4_det_s0",
+  "what": "reference recipe with warmup 4, deterministic, seed 0 (baseline for all later arms)",
+  "test_mae_m": 0.2377,
+  "val_mae_m_per_image": 0.2652,
   "aggregation": "per_image",
-  "checkpoint_md5": "8ac39057d91fd9b63bd6bb0b0e471975",
-  "launcher": "hq_launch/phaseF.sh <card> ctrl 0",
-  "note": "published checkpoint 0.2368 is a selected seed; Developer B's matched seeds 0.2691 / 0.2792; warmup-8 ctrl may be under-tuned: B's deterministic warmup-4 scratch is 0.2376; geoF_ctrlw4_det_s0 running"
+  "checkpoint_md5": "4fb760dbe65a39efc955b357a50db52d",
+  "launcher": "hq_launch/phaseF.sh <card> ctrlw4 0",
+  "note": "warmup-8 ctrl 0.2504; B's deterministic warmup-4 scratch 0.2376; published 0.2368"
  }
 }

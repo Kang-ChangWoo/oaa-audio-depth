@@ -511,3 +511,15 @@ so it is "undecided" under (i) regardless); ctrlw4 within 0.010 m of 0.2376, or 
 `geoF_dualw4_det_s0` (`phaseF.sh <card> dualw4 0`: dual at warmup 4, seed 0, ~8 GPU-h) read against
 ctrlw4. Between the two bands: report the number, run dualw4 as well (warmup 4 is then the better
 recipe). Started automatically on the first freed card by the rule above.
+
+**Phase F: warmup-4 control read and amendment 8 (2026-12-10).** `geoF_ctrlw4_det_s0` test **0.2377**
+(val 0.2652): vs the warmup-8 ctrl +0.0127 m [0.0104, 0.0151], +5.1%, scenes +7.3 / -0.4 / +8.3%. It
+matches Developer B's deterministic warmup-4 scratch on B's trainer (0.2376) -> the 5% gap between the
+two harnesses was warmup, not the trainer fork; warmup 4 is the better recipe and the baseline from now
+on (published 0.2368 reproduced in this harness too). Branch of amendment 7: ctrlw4 is 0.0127 from
+0.2504 -> `geoF_dualw4_det_s0` runs. The warmup-8 dual (0.2373) vs ctrlw4: +0.0005 m [-0.0012, 0.0022]
+-> **its +5.3% over the warmup-8 ctrl was warmup-level recovery; no evidence for the short-window cue yet.**
+Amendment 8 (before launch): per amendment 4, the weighting-only phase arm runs at warmup 4 as
+`geoF_ipdwnw4_det_s0` (`phaseF.sh <card> ipdwnw4 0`) and is read against ctrlw4; the warmup-8 `ipdwn`
+is not run. Its comparison with raw phase (warmup 8) is lost; the question it answers is the one that
+matters for the method: does weighted phase add to the best scratch. Bar 0.014 m (amendment 7).
