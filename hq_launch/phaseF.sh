@@ -14,8 +14,11 @@ WU=8
 # ctrlw4 = ctrl with warmup 4 (the setting under which a deterministic scratch reproduces the published 0.2368)
 # ipdw = H-d: magnitude- and coherence-weighted phase planes, bilinear time resampling (data_0422 IPD_MODE=wcoh)
 case "$ARM" in ctrl) EXTRA="" ;; ipdw) EXTRA="--pair-feat ipd"; export IPD_MODE=wcoh IPD_W_SCALE=1.6837 ;;
-  ipdwn) EXTRA="--pair-feat ipd"; export IPD_MODE=wcohn IPD_W_SCALE=1.6837 ;;
-  ipdwnw4) EXTRA="--pair-feat ipd"; WU=4; export IPD_MODE=wcohn IPD_W_SCALE=1.6837 ;;  # weighting only, nearest resize like raw ctrlw4) EXTRA=""; WU=4 ;; dualw4) EXTRA="--pair-feat dualres"; WU=4 ;; ipd) EXTRA="--pair-feat ipd" ;;
+  ipdwn) EXTRA="--pair-feat ipd"; export IPD_MODE=wcohn IPD_W_SCALE=1.6837 ;;   # weighting only, nearest resize like raw
+  ipdwnw4) EXTRA="--pair-feat ipd"; WU=4; export IPD_MODE=wcohn IPD_W_SCALE=1.6837 ;;
+  ctrlw4) EXTRA=""; WU=4 ;;
+  dualw4) EXTRA="--pair-feat dualres"; WU=4 ;;
+  ipd) EXTRA="--pair-feat ipd" ;;
   ipdmean) [ -f $IPDM ] || { echo "missing $IPDM - run ipd_mean.py first"; exit 1; }; EXTRA="--pair-feat ipd --ipd-const $IPDM" ;;
   dual) EXTRA="--pair-feat dualres" ;;
   ipdz) EXTRA="--pair-feat ipd --extra-plane-zero-init" ;; dualz) EXTRA="--pair-feat dualres --extra-plane-zero-init" ;; relpose) EXTRA="--rel-pose-inter" ;; *) echo "unknown arm $ARM"; exit 1 ;; esac
