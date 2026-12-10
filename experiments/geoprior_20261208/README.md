@@ -429,3 +429,24 @@ zero-init run).** The control decides between two readings when it finishes:
 - ipdmean ends near ctrl: the sample's own phase planes are what hurts; ipd is dropped, `dual` runs as
   registered, no ipdz.
 Bar for ipdz / dualz vs ctrl: amendment 1 (CI lower end above 0.010 m, three scenes agree).
+
+**Phase F results, control and relative-pose arm (2026-12-10; per-image test n 1200, same ctrl 0.2504).**
+| arm | test | vs ctrl (m) | image CI | rel | scenes (apartment_2 / frl_apartment_5 / office_4) | val | 11-90 deg part (val) |
+|---|---|---|---|---|---|---|---|
+| ctrl | 0.2504 | - | - | - | - | 0.2862 | 0.106 |
+| ipd (phase planes) | 0.2960 | -0.0455 | [-0.0498, -0.0412] | -18.2% | -2.1 / -47.8 / -6.5% | 0.3326 | 0.123 |
+| ipdmean (constant planes) | 0.2415 | +0.0089 | [0.0069, 0.0110] | +3.6% | +5.4 / -1.1 / +6.4% | 0.2766 | 0.104 |
+| relpose (relative-pose inter attention) | 0.2465 | +0.0039 | [0.0020, 0.0058] | +1.6% | +2.9 / +1.9 / -0.9% | 0.2790 | 0.105 |
+Readings by the registered rules:
+- Amendment 3 branch: the control is 0.0545 m from ipd and 0.0089 m from ctrl -> the sample's own phase
+  planes are what hurts, not the extra-plane layout. ipd dropped; `dual` runs as registered (started on
+  the freed card); ipdz / dualz not run. My mid-run guess (layout) was wrong.
+- relpose: CI lower end 0.0020 m, below the 0.010 m bar, one scene negative, placement part unchanged
+  (0.105 vs 0.106) -> **undecided (inside the seed term)**, i.e. no supported gain. H-a in this form
+  (channel-to-channel half only, pose embedding kept) does not move the placement error. The combined
+  arm with Developer B's encoder is therefore not launched (HQ condition).
+- A calibration that comes for free: a control with no information about the sample "gains" 0.0089 m
+  with an image-level CI that excludes 0 ([0.0069, 0.0110]). So in this harness an image-level CI above
+  zero means nothing by itself; differences up to ~0.01 m between two deterministic runs are
+  run-to-run variation (here triggered by two constant input planes). The 0.010 m bar of amendment 1 is
+  confirmed as the minimum, and relpose's +0.0039 is smaller than the null control's +0.0089.
