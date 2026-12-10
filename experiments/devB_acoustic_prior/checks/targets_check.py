@@ -18,6 +18,7 @@ Shortcut check for T1: L1 between a hidden heading's token-grid log-spectrogram 
 import os, sys, json, argparse, math
 ap = argparse.ArgumentParser(); ap.add_argument("--n", type=int, default=200); ap.add_argument("--rel-db", type=float, default=-30.0)
 ap.add_argument("--seed", type=int, default=0); ap.add_argument("--out", default=""); ap.add_argument("--skip", type=int, default=96)
+ap.add_argument("--z-to-range", action="store_true", help="convert the stored cubemap z-depth to range along the ray (verified unit, 2026-12-10)")
 A = ap.parse_args()
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")); sys.path.insert(0, REPO); os.chdir(REPO)
 os.environ.setdefault("DATA_MODULE", "data_0422"); os.environ.pop("REPLICA_SPEC_CACHE", None)
@@ -67,6 +68,10 @@ rows = []; prof_rho = {1: [], -1: []}; copy = {"mean": [], "near90": [], "mirror
 specs_all = []
 for j, i in enumerate(idx):
     s = ds[int(i)]; w = s["wave"].numpy(); depth = s["depth"][0].numpy(); mask = s["mask"][0].numpy()
+    if A.z_to_range:
+        _H, _W = depth.shape; _lat = (0.5 - (np.arange(_H) + 0.5) / _H) * np.pi; _az = (np.arange(_W) + 0.5) / _W * 2 * np.pi
+        _L = _lat[:, None]; _Z = _az[None, :]
+        depth = depth / np.maximum(np.maximum(np.abs(np.cos(_L) * np.cos(_Z)), np.abs(np.cos(_L) * np.sin(_Z))), np.abs(np.sin(_L)) * np.ones_like(_Z))
     spec = D._stft_mag(torch.from_numpy(w)) if False else torch.stack([D._stft_mag(torch.from_numpy(w[k:k+1]))[0] for k in range(8)])  # (8,256,512)
     tok = torch.nn.functional.avg_pool2d(torch.log1p(spec).unsqueeze(1), 4).squeeze(1).numpy()   # (8,64,128)
     specs_all.append(tok)
