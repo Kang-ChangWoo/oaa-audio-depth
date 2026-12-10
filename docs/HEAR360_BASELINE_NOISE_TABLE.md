@@ -35,3 +35,7 @@ A: VERIFIED_KNOWLEDGE.md re-read table (main 4647a65) -- Phase A 10 % effects wi
 ## 4. Open cells
 - DONE: warmup-8 deterministic seed 1 scratch (B) = 0.3156; the 2 x 2 needs only A's warmup-4 ctrl (reproducibility of 0.2376 across forks).
 - MP3D deterministic pair seed 0 (B: scratch `devB_S_mp3d_s0` vs SSL x1.0, ~19:30 UTC 12-11) + published MP3D re-scored per image -> first MP3D floor-type number.
+
+## 5. Units (added by B, 2026-12-10)
+The stored Replica ERP depth (`erp_depth_*.npy`) is **cubemap z-depth**, not range along the ray: on the floor (elev < -60 deg) the stored value is constant (robust CV 0.0019 over 40 random panoramas) while d*sin(-elev) varies (CV 0.033); 37/40 samples. Acoustic range = z / max(|v_x|, |v_y|, |v_z|) for the unit view direction v (up to 1.73x off-axis). A's `plane_oracle.py` already uses this reading. Needs re-checking in both lineages: any analysis comparing echo-derived range with GT depth (B: onset vs nearest surface, range-energy profile vs depth histogram, J1; A: `support_baseline.py`, `evidence_profile_check.py`, `profile_as_support.py`). Model training and the table metric are unaffected. B's corrected scout C2 (z -> range): GCC map r 0.143 vs ILD 0.239.
+
