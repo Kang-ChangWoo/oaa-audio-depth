@@ -450,3 +450,24 @@ Readings by the registered rules:
   zero means nothing by itself; differences up to ~0.01 m between two deterministic runs are
   run-to-run variation (here triggered by two constant input planes). The 0.010 m bar of amendment 1 is
   confirmed as the minimum, and relpose's +0.0039 is smaller than the null control's +0.0089.
+
+**Phase F amendment 4 (2026-12-10, Changwoo's review; registered before launch).** The ctrl of this
+harness (0.2504, warmup 8) is 5% weaker than Developer B's deterministic scratch on B's own trainer
+(0.2376, warmup 4, seed 0), and that gap is the size of the 0.010 m bar. Two differences: warmup and the
+trainer fork (`train_geo.py` here, B's `train_oaa.py`). Run `geoF_ctrlw4_det_s0` (`phaseF.sh <card>
+ctrlw4 0`): ctrl with warmup 4, same seed, deterministic, ~8 GPU-h. Reading: ctrlw4 near 0.2376 (within
+0.010 m) -> the gap is warmup and the forks agree; ctrlw4 near 0.2504 -> the gap comes from the fork and
+is found by diffing the two trainers before any further arm. **Until it reads, every Phase F arm that
+beats ctrl (including dual, ipdz, dualz) is "reading on hold": a gain could be warmup recovery, not a cue.**
+If warmup 4 is the better recipe, every later arm uses it and is compared with ctrlw4.
+
+**Scope of the phase-input negative result.** The phase planes (`data_0422.py`, IPD branch) carry no
+magnitude or coherence weighting (one global constant 0.6476), so phase in silent / noise-only bins enters
+with the same variance as the magnitude plane, and nearest time resampling replicates frames many times.
+The -18% therefore belongs to that form (unweighted per-bin phase, replicated in time). Not tested:
+magnitude- or coherence-weighted phase with matched resampling; recorded as a hypothesis, not run.
+
+**Relative-pose attention, scope (review item 3).** The rig has four yaws {0, 90, 180, 270}: harmonic 4
+of the yaw is identical to harmonic 0 (a dead dimension) and the relative score can take only 8 distinct
+pose values (4 yaw differences x same/other ear). The undecided result is a limit of this rig, not a
+test of H-a: "not measurable on this rig; needs continuous pose data". Not retried here.
