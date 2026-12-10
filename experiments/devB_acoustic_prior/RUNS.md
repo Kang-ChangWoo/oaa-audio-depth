@@ -321,7 +321,7 @@ Rule adopted from A's harness finding (a constant-plane control moves test MAE b
 | 9b/9d (100 %) | Replica-only x0.1 +2.0 / +4.9 % | vs withdrawn comparator | 0.014 | WITHDRAWN (vs det scratch s1: -1.8 %) |
 | 10 / 11 (100 %) | x1.0 +8.5 / +11.2 % | vs withdrawn comparator | 0.014 | WITHDRAWN (verdict 16: no effect) |
 | 10 (100 %) | x1.0 vs x0.1 same encoder/seed +8.4 % / +6.2 % | 0.022 / 0.016 | 0.014 | STANDS (above floor, both pools) |
-| 12 (100 %) | geometric x1.0 vs plain-MAE x1.0 +13.0 % | 0.033 | 0.014 | STANDS (one seed) |
+| 12 (100 %) | geometric x1.0 vs plain-MAE x1.0 +13.0 % | 0.037 (CI 0.033-0.040; corrected 2026-12-10, was the CI lower bound) | 0.014 | STANDS (one seed) |
 | 12 (100 %) | Replica-only vs pooled x1.0 s1 -2.9 % | 0.007 | 0.014 | UNDECIDED |
 | 13 (100 %) | MP3D-only = pooled = Replica-only | <= 0.0025 | 0.014 | consistent with "no difference" (equality only) |
 | 14 (100 %) | SSL arms -3.1 .. -4.1 % vs det scratch s0 | 0.007-0.010 | 0.014 | UNDECIDED; sign reverses on s1 (verdict 16) |
