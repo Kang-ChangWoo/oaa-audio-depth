@@ -1,7 +1,7 @@
 {
- "updated_utc": "2026-12-10T00:05Z",
+ "updated_utc": "2026-12-10T08:45Z",
  "lineage": "HEAR360 Developer B -- acoustic prior from unpaired echoes (branch devB/acoustic-prior)",
- "status": "KILL at full pairs (seed 0, 2026-12-10): the best 100 %-pair model under the main-line recipe is the deterministic FROM-SCRATCH run devB_S_p100_s0 = 0.2376 (= published 0.2368); every SSL-initialised arm is 3-4 % worse (pooled 0.2462, Replica-only 0.2474, MP3D-only 0.2449), plain-MAE -19 %, x0.1 -13 %. Verdicts 10-11 'main result' withdrawn (non-deterministic comparators). Seed-1 pair (~05:05 UTC) and the 1-epoch correct-vs-pose-shuffled pair (~01:00) finish and are recorded; no new arm before HQ redefines the position. Standing mechanism results: enc lr x1.0 >> x0.1; geometric tasks >> plain masking; pool domain irrelevant; 10 %-pair gain +18.8 % (one seed, deterministic scratch comparator).",
+ "status": "Verdict 16 (2 deterministic seed-matched pairs at 100 %): SSL x1.0 -3.6 % (s0) / +5.0 % (s1) vs same-recipe scratch (0.2376 / 0.2514) -> no effect at full pairs; competitiveness claim dead; 'SSL hurts' (v14) also not established. Noise-floor re-read (RUNS): surviving findings = x1.0 >> x0.1, geometric >> plain-MAE pretext at x1.0, 10 % V2a (one seed), 3 % harm, A x B failure. Awaiting HQ position decision; no runs queued.",
  "best_config": {
   "stage1_ssl": {
    "run": "ssl_b1_replica_s0",

@@ -292,3 +292,38 @@ Verdict 14 addendum (2026-12-10T00:40Z) — decomposition (test, best; mean_err 
 Pose-shuffled vs correctly-posed: +1.7 % [+0.7, +2.8] in favour of the SHUFFLED encoder. 6-epoch pooled x1.0 (0.2462) vs 1-epoch correctly-posed (0.2501): +1.5 % [+0.6, +2.5] for 6 epochs.
 Reading (fixed in advance: "the two equal -> at full lr the benefit is generic initialisation and the geometric wording is dropped"): the result is the dropping case, and stronger -- at full pairs the pose <-> heading correspondence in pretraining gives no advantage (the shuffled encoder is slightly better), and both are below scratch. Combined with verdict 12 (plain MAE -19 %) and verdict 14 (all SSL arms -3..-5 %): the pretext family with T1+T3 heads is a LESS DESTRUCTIVE initialisation than plain masked modelling, regardless of pose correctness, but no SSL variant tested improves on a deterministic from-scratch run at full pairs. The "geometric content" finding stands only at 10 % pairs with the x0.1 recipe (verdict 8), i.e. in the pinned-encoder regime.
 WIN: 0 | ingredient control at the main setting: pose-shuffled 0.2457 >= correctly-posed 0.2501 (both below scratch 0.2376) -> no geometric-content advantage at full pairs | results/stage2 (paired CIs above)
+
+## Verdict 16 (2026-12-10T08:45Z) — seed-1 deterministic pair at 100 % pairs: `devB_S_p100_s1` (from scratch, same recipe, seed 1)
+Scratch s1 test 0.2514 / last 0.2514 / val 0.2817; deterministic scratch seed term s0 -> s1 = +0.0138 m [0.0119, 0.0157] (5.8 %); paper selected checkpoint vs scratch s1: scratch -6.2 %.
+| seed-matched pair (base = det scratch, same seed) | SSL test | diff [95 % CI] | rel | images better |
+|---|---|---|---|---|
+| s0: pooled x1.0 (verdict 14) | 0.2462 vs 0.2376 | -0.0086 [-0.0107, -0.0066] | -3.6 % | 40 % |
+| s1: pooled x1.0 | 0.2388 vs 0.2514 | +0.0125 [+0.0096, +0.0154] | +5.0 % | 65 % |
+| s1: Replica-only x1.0 | 0.2458 vs 0.2514 | +0.0056 [+0.0032, +0.0080] | +2.2 % | 56 % |
+| s1: Replica-only x0.1 | 0.2560 vs 0.2514 | -0.0046 [-0.0072, -0.0020] | -1.8 % | 45 % |
+Per scene s1 (scratch -> pooled x1.0): apartment_2 +0.005 [n.s.], frl_apartment_5 +0.025 [+0.021, +0.029], office_4 +0.008 [+0.005, +0.011].
+**Reading (registered 2-seed rule: an effect counts only if it has the same sign on both seeds and exceeds the run-to-run floor):** the pooled x1.0 arm is -3.6 % on seed 0 and +5.0 % on seed 1; 2-seed means 0.2425 (SSL) vs 0.2445 (scratch), +0.8 %; every paired |diff| (0.0086, 0.0125) is at or below the deterministic scratch seed term (0.0138 m). -> **NO EFFECT at full pairs** -- neither the gain (verdicts 10-11, withdrawn) nor the harm (verdict 14's seed-0 reading, now amended) is established. The competitiveness claim stays dead (GO needs both seeds below scratch with CI > 0). The published 0.2368 is one draw: deterministic scratch gives 0.2376 and 0.2514 on two seeds.
+WIN: 0 | full pairs, 2 deterministic seed-matched pairs: SSL x1.0 -3.6 % / +5.0 %, both within the 0.014 m scratch seed term -> no effect | results/stage2/split_p100_B1v2a_s{0,1}_vs_Sdet_s{0,1}_best.json
+
+## Noise-floor re-read of all verdicts (HQ review 5, 2026-12-10): which verdicts rest on a per-image CI alone
+Rule adopted from A's harness finding (a constant-plane control moves test MAE by +0.0089 m with an image-level CI excluding 0; two deterministic runs differ by ~0.01 m): a per-image paired CI between two separately trained models says nothing about the method when |diff| is below the run-to-run floor. Floors measured in this line: 100 % pairs, deterministic scratch s0 vs s1 = 0.0138 m; 10 % pairs, SSL B1 s0 vs s1 = 0.0234 m (scratch s0 vs s1 = 0.238 m, a failure case).
+| verdict | claim | |diff| (m) | floor | status after re-read |
+|---|---|---|---|---|
+| 1 / 2 (10 %) | B1e1 / B1 vs scratch +3.4 % / +3.9 % | 0.012 / 0.014 | 0.023 | UNDECIDED |
+| 2 (10 %) | B0 plain MAE vs scratch -1.3 % | 0.0045 | 0.023 | UNDECIDED (was already n.s.) |
+| 2 (10 %) | B1 - B0 +5.1 % | 0.0185 | 0.023 | UNDECIDED |
+| 4b (10 %) | B1 s1 vs scratch s0 +10.4 % | 0.037 | 0.023 | above floor, one seed (cross-seed comparison) |
+| 5 (10 %) | B2 half-frozen -30.6 % / -3.6 % | 0.110 / 0.013 | 0.023 | s0 stands; s1 UNDECIDED |
+| 7 (10 %) | V2a x1.0 vs scratch +18.8 %; vs x0.1 same seed +15.5 % | 0.068 / 0.054 | 0.023 | STANDS (one seed) |
+| 8 (10 %) | pose-shuffled = scratch; -4.2 % vs B1e1 | 0.0025 / 0.0146 | 0.023 | UNDECIDED (the "geometric content" claim is not supported by CI alone) |
+| 3 (3 %) | V2a -19.3 % | 0.089 | (3 % floor unmeasured; > 10 % floor) | STANDS (one seed) |
+| 6 (10 %) | A x B -15.9 % vs a2 | 0.048 | 0.023 | STANDS (one seed) |
+| 9b/9d (100 %) | Replica-only x0.1 +2.0 / +4.9 % | vs withdrawn comparator | 0.014 | WITHDRAWN (vs det scratch s1: -1.8 %) |
+| 10 / 11 (100 %) | x1.0 +8.5 / +11.2 % | vs withdrawn comparator | 0.014 | WITHDRAWN (verdict 16: no effect) |
+| 10 (100 %) | x1.0 vs x0.1 same encoder/seed +8.4 % / +6.2 % | 0.022 / 0.016 | 0.014 | STANDS (above floor, both pools) |
+| 12 (100 %) | geometric x1.0 vs plain-MAE x1.0 +13.0 % | 0.033 | 0.014 | STANDS (one seed) |
+| 12 (100 %) | Replica-only vs pooled x1.0 s1 -2.9 % | 0.007 | 0.014 | UNDECIDED |
+| 13 (100 %) | MP3D-only = pooled = Replica-only | <= 0.0025 | 0.014 | consistent with "no difference" (equality only) |
+| 14 (100 %) | SSL arms -3.1 .. -4.1 % vs det scratch s0 | 0.007-0.010 | 0.014 | UNDECIDED; sign reverses on s1 (verdict 16) |
+| 15 (100 %) | pose-shuffled vs correct +1.7 %; both vs scratch -3.4 / -5.2 % | 0.0044 / 0.008-0.012 | 0.014 | UNDECIDED |
+What survives the floor: x1.0 >> x0.1 at the same encoder and seed (10 % and 100 %); geometric pretext >> plain masked pretraining at x1.0 (100 %, one seed); plain-MAE x1.0 is worse than deterministic scratch (-0.045 m); the 10 % V2a effect (one seed); 3 % harm; B2 s0; A x B failure. Nothing about pose/geometry content and nothing about a full-pair gain survives.
