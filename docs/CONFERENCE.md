@@ -159,3 +159,5 @@
 - **Combined hypothesis:** none.
 - **Next decisive experiment:** none registered. The located residual (structure inside 45-degree sectors) has no candidate; decision needed (new information source vs writing up the diagnosis).
 - **Evaluator:** A - **Major**: the line has a well-tested negative map (what does not help, where the error is) but no method. B - **Minor**: closed. Fatal: none.
+
+## 2026-12-12 — HEAR360 Developer A: skip (no new verified result since the twelfth round, `45c2e90`; Phase F closed, no registered experiment; waiting for a direction decision: new information source for within-sector structure vs writing up the diagnosis)
