@@ -523,3 +523,13 @@ Amendment 8 (before launch): per amendment 4, the weighting-only phase arm runs 
 `geoF_ipdwnw4_det_s0` (`phaseF.sh <card> ipdwnw4 0`) and is read against ctrlw4; the warmup-8 `ipdwn`
 is not run. Its comparison with raw phase (warmup 8) is lost; the question it answers is the one that
 matters for the method: does weighted phase add to the best scratch. Bar 0.014 m (amendment 7).
+
+**Phase F amendment 9 (2026-12-11, Changwoo's review b; registered before launch).** dualw4 is the only arm
+that put real information on the time axis (hop 16: ~176 real frames instead of ~18 replicated 28x) and
+the only one to move (+0.0073 m vs ctrlw4, seed 0). One more deterministic seed pair in the same harness:
+`geoF_ctrlw4_det_s1` and `geoF_dualw4_det_s1` (`phaseF.sh <card> ctrlw4 1`, `... dualw4 1`), ~8 GPU-h each,
+node C cards 4 and 5. Reading, fixed now: the effect is called real if the seed-1 pair is also positive
+with its image-level CI above 0 AND the two seed-pair differences agree within their own spread (mean of the
+two > half their absolute difference); then it is reported as "+x m on two seed pairs", with the seed
+spread of each arm (ctrlw4 s0 vs s1, dualw4 s0 vs s1) printed next to it. If seed 1 is <= 0 or its CI spans
+0, the seed-0 result was a draw. Phase F is not declared closed until this reads.
