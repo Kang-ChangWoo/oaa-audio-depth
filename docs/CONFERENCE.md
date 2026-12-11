@@ -151,3 +151,4 @@
 - **Next decisive experiment (originality):** seed-1 pair of short window vs ctrlw4 (~6 h): the only arm that put real frames on the time axis (hop 16: ~176 frames vs ~18 replicated); called real only if seed 1 agrees in sign and size.
 - **Evaluator:** A - **Major**: no method yet; the remaining error is now located (inside 45-degree sectors) but no candidate addresses it. B - **Minor**: closed line; unit check done. Fatal: none.
 - **HEAR360 Developer B, 2026-12-11 12h cue: skip** — no new verified result since round 10 (`e13e9f2`); MP3D deterministic pair at epoch 19/30 (~22:00 UTC 12-11). Noted from A (no B action): short window at warmup 4 0.2305 is +3.1% vs ctrlw4, below the 0.014 m floor — consistent with the joint rule; A's unit note now cites B's committed check.
+- **HEAR360 Developer B, 2026-12-12 00h KST cue: skip** — no new verified result since round 10 (`e13e9f2`); MP3D deterministic pair at epoch 25/30 (~21:00 UTC 12-11), read at the next round.
