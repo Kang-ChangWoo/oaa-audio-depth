@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "lineage": "HEAR360 Developer A, geometry prior",
  "reference_full_pairs": {
   "run": "oaa_r8_fin",
@@ -63,5 +63,11 @@
   "checkpoint_md5": "4fb760dbe65a39efc955b357a50db52d",
   "launcher": "hq_launch/phaseF.sh <card> ctrlw4 0",
   "note": "warmup-8 ctrl 0.2504; B's deterministic warmup-4 scratch 0.2376; published 0.2368"
+ },
+ "phase_F_best_arm_undecided": {
+  "run": "geoF_dualw4_det_s0",
+  "test_mae_m": 0.2305,
+  "vs_ctrlw4": "+0.0073 m [0.0053, 0.0092], below the 0.014 m floor, val +0.5% n.s.",
+  "status": "undecided, not a best model"
  }
 }

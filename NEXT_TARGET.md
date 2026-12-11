@@ -1,9 +1,10 @@
-# NEXT_TARGET — one bottleneck (updated 2026-12-10)
+# NEXT_TARGET — one bottleneck (updated 2026-12-11)
 
-**Fix the baseline before reading any arm: why is this harness's deterministic scratch 0.2504 (warmup 8)
-while Developer B's is 0.2376 (warmup 4)?** `geoF_ctrlw4_det_s0` (running) decides warmup vs trainer fork.
-Every Phase F arm that beats ctrl is on hold until then. Noise floor: 0.010 m between two deterministic runs.
+Baseline: `geoF_ctrlw4_det_s0` 0.2377 (deterministic, warmup 4, = published 0.2368). Noise floor 0.014 m.
 
-Then the placement bottleneck stands (error at 11-90 deg, VERIFIED_KNOWLEDGE): phase planes as-is hurt,
-relative-pose attention is not measurable on this four-yaw rig, short-window STFT arm `geoF_dual_det_s0`
-is finishing. Next candidate: weighted phase (H-d), CPU check first.
+**Bottleneck unchanged and now sharper: the 11-90 degree placement error (0.099 m of 0.265 m val) is not
+moved by any input cue tried (raw / weighted phase, short-window STFT) nor by relative-pose attention.**
+Clip-level probes show the cue exists (weighted phase + magnitude: left-right R^2 0.83, front-back 0.63),
+so the open question is architectural: how the model turns per-channel direction evidence into
+per-pixel placement. Candidates to register next (cheapest check first, on existing checkpoints):
+H-c learned assignment (HQ: learned, not analytic DOA), or an explicit per-direction readout.

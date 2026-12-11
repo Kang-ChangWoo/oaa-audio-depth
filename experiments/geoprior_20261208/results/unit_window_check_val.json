@@ -1,0 +1,66 @@
+{
+  "split": "off3/val",
+  "data_module": "data_0422",
+  "grid_hw": [
+    256,
+    512
+  ],
+  "audio_window_samples": 2799,
+  "threshold_m": 10.0,
+  "run": "comparison_geoprior/geoF_ctrlw4_det_s0",
+  "checkpoint": "best",
+  "batch_size": 2,
+  "autocast_dtype": "bfloat16",
+  "n_images": 1200,
+  "weighting": "cosine of the 256x512 ERP row-center latitude, pooled over valid pixels",
+  "range_geometry": "nearest-resized raw cubemap z divided by max(abs(ERP ray)) at evaluation cell centers",
+  "all_valid_pixel_fractions": {
+    "range_gt_10m": 0.0008394898322499584,
+    "z_gt_10m": 0.0006538336977585761,
+    "z_le_10m_and_range_gt_10m": 0.00018565613449138233
+  },
+  "per_scene_valid_pixel_fractions": {
+    "apartment_1": {
+      "n_images": 400,
+      "range_gt_10m": 2.4214496640757906e-05,
+      "z_gt_10m": 1.0798456590418747e-06,
+      "z_le_10m_and_range_gt_10m": 2.313465098171603e-05
+    },
+    "frl_apartment_4": {
+      "n_images": 400,
+      "range_gt_10m": 0.003080480853139535,
+      "z_gt_10m": 0.0024221053089455453,
+      "z_le_10m_and_range_gt_10m": 0.0006583755441939899
+    },
+    "office_3": {
+      "n_images": 400,
+      "range_gt_10m": 0.0,
+      "z_gt_10m": 0.0,
+      "z_le_10m_and_range_gt_10m": 0.0
+    }
+  },
+  "per_image_z_le_10m_and_range_gt_10m": {
+    "n_images_with_valid_pixels": 1200,
+    "mean": 0.0002903118795253318,
+    "median": 0.0,
+    "p90": 0.0003976404842411662
+  },
+  "model_pooled_weighted_mae_m": 0.2605066798172485,
+  "model_error_by_group": {
+    "range_le_10m": {
+      "weighted_mean_abs_error_m": 0.258852093962075,
+      "weighted_pixel_share": 0.9991605101677501,
+      "weighted_error_share": 0.9928144278011432
+    },
+    "z_le_10m_and_range_gt_10m": {
+      "weighted_mean_abs_error_m": 3.4386323675481645,
+      "weighted_pixel_share": 0.00018565613449138233,
+      "weighted_error_share": 0.0024506212038163367
+    },
+    "z_gt_10m": {
+      "weighted_mean_abs_error_m": 1.8865444944852248,
+      "weighted_pixel_share": 0.0006538336977585761,
+      "weighted_error_share": 0.004734950995040425
+    }
+  }
+}
