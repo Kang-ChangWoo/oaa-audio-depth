@@ -64,10 +64,9 @@
   "launcher": "hq_launch/phaseF.sh <card> ctrlw4 0",
   "note": "warmup-8 ctrl 0.2504; B's deterministic warmup-4 scratch 0.2376; published 0.2368"
  },
- "phase_F_best_arm_undecided": {
-  "run": "geoF_dualw4_det_s0",
-  "test_mae_m": 0.2305,
-  "vs_ctrlw4": "+0.0073 m [0.0053, 0.0092], below the 0.014 m floor, val +0.5% n.s.",
-  "status": "undecided, not a best model"
+ "phase_F_status": {
+  "best_model": "geoF_ctrlw4_det_s0 (no Phase F arm replaces it)",
+  "open": "geoF_dualw4_det_s0 0.2305 vs ctrlw4 0.2377 (+0.0073 m, seed 0): undecided, smaller than the seed spread 0.014 m; seed-1 pair running (README amendment 9)",
+  "closed": "raw phase -18%, weighted phase (nearest, warmup 4) no effect, relative-pose not measurable on the four-yaw rig"
  }
 }
