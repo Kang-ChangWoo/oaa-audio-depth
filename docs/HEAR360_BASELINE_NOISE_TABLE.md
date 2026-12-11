@@ -12,7 +12,7 @@ Purpose (HQ 18:00 KST decision, 2026-12-10): one table both lineages cite for th
 | 8 | yes | 1 | **0.3156** (collapse) | `devB_S_wu8_p100_s1` (B) |
 | 4 | yes | 0 | 0.2376 | `devB_S_p100_s0` (B) |
 | 4 | yes | 1 | 0.2514 | `devB_S_p100_s1` (B) |
-| 4 | yes | 0 | pending | A's warmup-4 ctrl (Phase F amendment 4) -- doubles as a cross-machine/cross-fork reproducibility check of B's 0.2376 |
+| 4 | yes | 0 | **0.2377** | A's `ctrlw4` (Phase F amendment 4) -- reproduces B's 0.2376 across forks/machines |
 
 Readings so far: (i) the published 0.2368 is reproduced from scratch by one deterministic warmup-4 seed and missed by the other (0.2514) -> it is one draw from a ~0.014 m spread; (ii) at seed 0, warmup 4 vs 8 = 0.2376 vs 0.2504 (0.013 m) -- same size as the seed term, so warm-up is not yet separable from seed until the 2 x 2 is complete; (iii) the non-deterministic warmup-8 seeds sit 0.02-0.04 m above the deterministic ones -- never use them as matched controls again.
 
