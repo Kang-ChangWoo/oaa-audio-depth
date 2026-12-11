@@ -18,7 +18,7 @@ Root H: geometry-prior learning (stage 1, no audio) and acoustic->geometry ident
     efficiency / stability with Phase E (scratch vs frozen at 5% and 1% pairs). See NEXT_TARGET.md.
   - L1c input-patch masking (standard MAE) — implemented, not run; run only if L1b shows a
     decoder effect.
-- **L2 range support as the interface (method D V3)** — implemented, not run
+- **L2 range support as the interface (method D V3)** — implemented, not run. [DO NOT CITE until unit correction (2026-12-11): computed by a script that treats the stored cubemap z-depth as range]: every number in L2, L2c and J1 below
   - stage 1: depth-only decoder from direction-wise range histograms under echo-like corruption;
     stage 2: echo -> q with the decoder frozen. Arms d / dshuf / dscr / dft.
   - known risk (physics check): the magnitude input resolves direction at hemisphere scale, so
