@@ -65,8 +65,7 @@
   "note": "warmup-8 ctrl 0.2504; B's deterministic warmup-4 scratch 0.2376; published 0.2368"
  },
  "phase_F_status": {
-  "best_model": "geoF_ctrlw4_det_s0 (no Phase F arm replaces it)",
-  "open": "geoF_dualw4_det_s0 0.2305 vs ctrlw4 0.2377 (+0.0073 m, seed 0): undecided, smaller than the seed spread 0.014 m; seed-1 pair running (README amendment 9)",
-  "closed": "raw phase -18%, weighted phase (nearest, warmup 4) no effect, relative-pose not measurable on the four-yaw rig"
+  "best_model": "geoF_ctrlw4_det_s0 (no Phase F arm replaces it; seed spread of ctrlw4 is 0.018 m, s1 = 0.2560)",
+  "closed": "Phase F closed 2026-12-11: raw / constant / weighted phase, short-window STFT (seed 0 +0.0073, seed 1 -0.0039) and relative-pose attention give no effect beyond seed spread"
  }
 }

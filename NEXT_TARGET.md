@@ -1,10 +1,11 @@
 # NEXT_TARGET — one bottleneck (updated 2026-12-11)
 
-Baseline: `geoF_ctrlw4_det_s0` 0.2377 (deterministic, warmup 4, = published 0.2368). Noise floor 0.014 m.
+Baseline: deterministic warmup-4 scratch, two seeds 0.2377 / 0.2560 (seed spread 0.018 m). Any claim needs
+two seed pairs agreeing; a single pair below ~0.02 m is not readable.
 
-**Bottleneck: the 11-90 degree placement error (0.099 m of 0.265 m val). Open: the short-window arm (+0.0073 m on
-seed 0, inside the seed spread) - seed-1 pair running; the other cues and relative-pose attention did not move it.**
-Clip-level probes show the cue exists (weighted phase + magnitude: left-right R^2 0.83, front-back 0.63),
-so the open question is architectural: how the model turns per-channel direction evidence into
-per-pixel placement. Candidates to register next (cheapest check first, on existing checkpoints):
-H-c learned assignment (HQ: learned, not analytic DOA), or an explicit per-direction readout.
+Phase F is closed: no input cue (phase raw / weighted, short window) nor relative-pose attention helps at
+full pairs. The model already places ranges at hemisphere / 45-degree scale (R^2 0.96 / 0.91); the residual
+11-90 degree error is structure INSIDE sectors. No registered candidate addresses it. Next step is a
+decision, not a run: either a method that adds information about within-sector structure (e.g. scene
+priors learned from many rooms, which is what the original geometry-prior idea was about, now at full
+pairs), or reporting the diagnosis as the contribution. Needs HQ / Changwoo input.

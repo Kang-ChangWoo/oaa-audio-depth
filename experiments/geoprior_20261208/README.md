@@ -533,3 +533,12 @@ with its image-level CI above 0 AND the two seed-pair differences agree within t
 two > half their absolute difference); then it is reported as "+x m on two seed pairs", with the seed
 spread of each arm (ctrlw4 s0 vs s1, dualw4 s0 vs s1) printed next to it. If seed 1 is <= 0 or its CI spans
 0, the seed-0 result was a draw. Phase F is not declared closed until this reads.
+
+**Phase F result, seed-1 pair (2026-12-11; per-image test n 1200, deterministic, warmup 4).**
+ctrlw4 s1 0.2560, dualw4 s1 0.2600: -0.0039 m [-0.0069, -0.0010] (val +0.0066). Seed 0 was +0.0073.
+The sign flips -> by amendment 9 **the seed-0 gain of the short window was a draw; no effect.**
+Seed spread of each arm on test: ctrlw4 s0 vs s1 0.0183 m (7.7%, all scenes), dualw4 0.0295 m (12.8%).
+So the deterministic seed spread at full pairs in this harness is 0.018-0.030 m, larger than the 0.014 m
+used as the bar, and the warmup-4 scratch that matched the published 0.2368 is the better of two seeds.
+**Phase F closed:** raw phase, constant planes, weighted phase, short-window STFT and relative-pose
+attention give no effect beyond seed spread at full pairs; none moves the 11-90 deg placement part.

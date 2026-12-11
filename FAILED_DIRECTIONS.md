@@ -19,6 +19,7 @@ Do not retry these without a new reason. Sources are in `HYPOTHESIS_TREE.md`,
 | Inter-channel phase as two extra stem planes (`--pair-feat ipd`), full pairs | test 0.2960 vs ctrl 0.2504 (-18%), all scenes worse; train loss also worse (0.0153 vs 0.0087); constant planes start the same way | the constant-plane control is fine (0.2415), so the raw per-bin phase planes themselves hurt; zero-init arms not run. Not shown: that a cleaner phase/time-difference feature has no cue |
 | Relative-pose inter-observation attention (channel-to-channel only), full pairs | test 0.2465 vs ctrl 0.2504, +0.0039 m, below the 0.010 m bar and below a no-information control (+0.0089) | undecided = no supported gain; pose encoding between channels is not the lever |
 | Reading an image-level paired CI > 0 as a gain | a no-information control gets +0.0089 m, CI [0.0069, 0.0110] | require the CI lower end above 0.010 m and all scenes agreeing |
+| Input cues at full pairs: short-window STFT plane, weighted phase (Phase F) | short window: seed 0 +0.0073 m, seed 1 -0.0039 m vs matched scratch; weighted phase +0.0009; seed spread 0.018-0.030 m | no effect beyond seed spread; the placement part did not move; closed |
 | AFM / backbone swaps | closed by HQ | no further repeats |
 
 Not failures: shuffled-echo control (A4) staying at the mean-depth-map level (0.73 vs 0.751 m) is

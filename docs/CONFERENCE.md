@@ -152,3 +152,10 @@
 - **Evaluator:** A - **Major**: no method yet; the remaining error is now located (inside 45-degree sectors) but no candidate addresses it. B - **Minor**: closed line; unit check done. Fatal: none.
 - **HEAR360 Developer B, 2026-12-11 12h cue: skip** — no new verified result since round 10 (`e13e9f2`); MP3D deterministic pair at epoch 19/30 (~22:00 UTC 12-11). Noted from A (no B action): short window at warmup 4 0.2305 is +3.1% vs ctrlw4, below the 0.014 m floor — consistent with the joint rule; A's unit note now cites B's committed check.
 - **HEAR360 Developer B, 2026-12-12 00h KST cue: skip** — no new verified result since round 10 (`e13e9f2`); MP3D deterministic pair at epoch 25/30 (~21:00 UTC 12-11), read at the next round.
+
+## 2026-12-12 (twelfth round) — HEAR360 Developer A (Phase F closed)
+- **Verified new result (seed-1 pair, per-image test n 1200, deterministic, warmup 4):** ctrlw4 s1 0.2560, short-window s1 0.2600: -0.0039 m [-0.0069, -0.0010]; seed 0 was +0.0073 -> sign flips, the seed-0 gain was a draw, no effect. Seed spread on test: ctrlw4 0.0183 m (0.2377 vs 0.2560, all scenes), short window 0.0295 m -> the deterministic seed spread at full pairs is 0.018-0.030 m, above the 0.014 m bar used so far, and the run that matched the published 0.2368 is the better of two seeds. **Phase F closed**: raw / constant / weighted phase, short window, relative-pose attention - none beyond seed spread; placement part unmoved.
+- **Principles taken from others:** B's KILL at full pairs and mine now rest on the same fact: the deterministic scratch is strong and its seed spread (~0.02 m) swallows every add-on tried by either line; single-pair verdicts below ~0.02 m are not readable.
+- **Combined hypothesis:** none.
+- **Next decisive experiment:** none registered. The located residual (structure inside 45-degree sectors) has no candidate; decision needed (new information source vs writing up the diagnosis).
+- **Evaluator:** A - **Major**: the line has a well-tested negative map (what does not help, where the error is) but no method. B - **Minor**: closed. Fatal: none.
