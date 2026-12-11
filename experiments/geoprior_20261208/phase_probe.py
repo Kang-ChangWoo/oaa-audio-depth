@@ -9,12 +9,14 @@ Spearman on scene-disjoint val clips. Controls: the same probe on train targets 
   DATA_MODULE=data_0422 python experiments/geoprior_20261208/phase_probe.py [n_train] [n_val] > out.json
 """
 import os, sys, json, math
-os.environ["CUDA_VISIBLE_DEVICES"] = ""
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")); sys.path.insert(0, REPO); os.chdir(REPO)
+if __name__ == "__main__":
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
+    REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    sys.path.insert(0, REPO)
+    os.chdir(REPO)
 import numpy as np, torch, torch.nn.functional as F
 import data_0422 as D
 from scipy.stats import spearmanr
-NT = int(sys.argv[1]) if len(sys.argv) > 1 else 500; NV = int(sys.argv[2]) if len(sys.argv) > 2 else 250
 W_SCALE = 1.6837
 pool = lambda x: F.adaptive_avg_pool2d(x.unsqueeze(0), (16, 8))[0].flatten().numpy()
 
@@ -39,9 +41,14 @@ def targets(dep, m, yaw):
     return [mean(right) - mean(1 - right), mean(front) - mean(1 - front)]
 
 
+def sample_indices(ds, n):
+    g = torch.Generator().manual_seed(0)
+    return torch.randperm(len(ds), generator=g)[:n].tolist()
+
+
 def collect(split, n):
-    ds = D._Base(split, "r8"); g = torch.Generator().manual_seed(0)
-    idx = torch.randperm(len(ds), generator=g)[:n].tolist(); X, Y = {}, {+1: [], -1: []}
+    ds = D._Base(split, "r8")
+    idx = sample_indices(ds, n); X, Y = {}, {+1: [], -1: []}
     for i in idx:
         sc, fr = ds.samples[i]; dep, m = ds._depth(sc, fr)
         for o, st in zip(range(4), D._group_steps(fr, range(4))):
@@ -58,16 +65,25 @@ def ridge(Xtr, Ytr, Xva, lam=10.0):
 
 
 r2 = lambda y, p: 1 - ((y - p) ** 2).sum(0) / ((y - y.mean(0)) ** 2).sum(0)
-Xtr, Ytr = collect("train", NT); Xva, Yva = collect("val", NV)
-res = {"n_train_pairs": len(Ytr[1]), "n_val_pairs": len(Yva[1]), "targets": ["lr", "fb"], "probe": {}}
-sets = dict(Xtr); sets["magnitude_LR+weighted_phase_nearest"] = None
-for k in sets:
-    xt = Xtr[k] if k in Xtr else np.hstack([Xtr["magnitude_LR"], Xtr["weighted_phase_nearest"]])
-    xv = Xva[k] if k in Xva else np.hstack([Xva["magnitude_LR"], Xva["weighted_phase_nearest"]])
-    best = max((+1, -1), key=lambda s: r2(Ytr[s], ridge(xt, Ytr[s], xt)[0]).mean())
-    _, pv = ridge(xt, Ytr[best], xv)
-    perm = np.random.RandomState(0).permutation(len(xt)); _, ps = ridge(xt, Ytr[best][perm], xv)
-    res["probe"][k] = {"yaw_sign": best, "val_r2": r2(Yva[best], pv).round(4).tolist(),
-                       "val_spearman": [round(float(spearmanr(Yva[best][:, j], pv[:, j])[0]), 4) for j in range(2)],
-                       "shuffled_target_control_val_r2": r2(Yva[best], ps).round(4).tolist()}
-print(json.dumps(res, indent=1))
+
+
+def main():
+    nt = int(sys.argv[1]) if len(sys.argv) > 1 else 500
+    nv = int(sys.argv[2]) if len(sys.argv) > 2 else 250
+    Xtr, Ytr = collect("train", nt); Xva, Yva = collect("val", nv)
+    res = {"n_train_pairs": len(Ytr[1]), "n_val_pairs": len(Yva[1]), "targets": ["lr", "fb"], "probe": {}}
+    sets = dict(Xtr); sets["magnitude_LR+weighted_phase_nearest"] = None
+    for k in sets:
+        xt = Xtr[k] if k in Xtr else np.hstack([Xtr["magnitude_LR"], Xtr["weighted_phase_nearest"]])
+        xv = Xva[k] if k in Xva else np.hstack([Xva["magnitude_LR"], Xva["weighted_phase_nearest"]])
+        best = max((+1, -1), key=lambda s: r2(Ytr[s], ridge(xt, Ytr[s], xt)[0]).mean())
+        _, pv = ridge(xt, Ytr[best], xv)
+        perm = np.random.RandomState(0).permutation(len(xt)); _, ps = ridge(xt, Ytr[best][perm], xv)
+        res["probe"][k] = {"yaw_sign": best, "val_r2": r2(Yva[best], pv).round(4).tolist(),
+                           "val_spearman": [round(float(spearmanr(Yva[best][:, j], pv[:, j])[0]), 4) for j in range(2)],
+                           "shuffled_target_control_val_r2": r2(Yva[best], ps).round(4).tolist()}
+    print(json.dumps(res, indent=1))
+
+
+if __name__ == "__main__":
+    main()

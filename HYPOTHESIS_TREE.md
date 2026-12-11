@@ -144,3 +144,13 @@ has ray queries, a per-observation pose embedding and a ray-to-observation geome
   resampled by averaging instead of replication. Cheapest check first, CPU: per bin, how well does
   weighted vs raw phase predict the direction of the nearest surface on train clips. Run only if that check
   shows weighted phase carries direction information the raw planes bury.
+- **Readout check before H-c (2026-12-11, eval only, `readout_check.py` by Codex Sol, reviewed; `results/readout_check_val.json`):**
+  on the same 1000 val pairs as the phase probe, the asymmetry computed from the ctrlw4 model's PREDICTED map
+  matches the GT asymmetry with R^2 0.962 (left-right and front-back; Spearman 0.98), and the 8 x 45-degree
+  sector profile with R^2 0.910 - above the single-pair audio probe (0.831 / 0.632 / 0.556). Caveat: the model
+  sees all four headings, the probe one pair, so this is not a like-for-like contest of cues. Reading: the
+  model already places ranges correctly at hemisphere and 45-degree-sector scale; the 11-90 degree error is
+  not a failure to read direction evidence at that scale. H-c (learned assignment of reflections to planes)
+  aimed at coarse placement therefore has little headroom; not registered as a run. The remaining error is
+  structure inside sectors (which surface, at which elevation / sub-sector position), which the input cues
+  tried so far do not carry.

@@ -1,0 +1,192 @@
+{
+  "run": "comparison_geoprior/geoF_ctrlw4_det_s0",
+  "checkpoint": "best",
+  "split": "off3/val",
+  "selection": "torch.randperm over _Base('val', 'r8'), generator seed 0, first 250 in order",
+  "n_val_samples": 250,
+  "n_val_pairs": 1000,
+  "heading_slots": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "yaw_sign": -1,
+  "weighting": "cosine of ERP row-center latitude times GT valid mask for both maps",
+  "batch_size": 2,
+  "autocast_dtype": "bfloat16",
+  "ridge_split": {
+    "fit_samples": 125,
+    "test_samples": 125,
+    "fit_pairs": 500,
+    "test_pairs": 500,
+    "order": "first 125 selected samples for fit, next 125 for test, all four pairs per sample",
+    "scenes_in_both": [
+      "apartment_1",
+      "frl_apartment_4",
+      "office_3"
+    ],
+    "position_groups_in_both": 34,
+    "audio_features": "magnitude_LR+weighted_phase_nearest",
+    "lam": 10.0
+  },
+  "hemispheres": {
+    "targets": [
+      "lr",
+      "fb"
+    ],
+    "reference_audio_probe": {
+      "file": "experiments/geoprior_20261208/results/phase_probe_val.json",
+      "n_train_pairs": 2000,
+      "yaw_sign": -1,
+      "val_r2": [
+        0.831,
+        0.6322
+      ],
+      "val_spearman": [
+        0.9163,
+        0.8241
+      ],
+      "shuffled_target_control_val_r2": [
+        -0.0485,
+        -0.0521
+      ]
+    },
+    "model_readout_r2": [
+      0.9620613459657574,
+      0.9620613459657574
+    ],
+    "model_readout_spearman": [
+      0.981461763350534,
+      0.981461763350534
+    ],
+    "heldout_pairs": {
+      "model_readout_r2": [
+        0.9627896792652995,
+        0.9627896792652995
+      ],
+      "audio_only_ridge_r2": [
+        0.897829296768115,
+        0.6708116140151203
+      ],
+      "audio_plus_model_ridge_r2": [
+        0.9475668261372409,
+        0.9407800922807042
+      ],
+      "ridge_r2_delta_from_model_columns": [
+        0.0497375293691259,
+        0.2699684782655839
+      ]
+    }
+  },
+  "sectors": {
+    "relative_azimuth_edges_deg": [
+      -180,
+      -135,
+      -90,
+      -45,
+      0,
+      45,
+      90,
+      135,
+      180
+    ],
+    "target": "weighted sector mean minus weighted whole-image mean, computed per map",
+    "reference_audio_probe": {
+      "split": "off3 train to scene-disjoint val, same sample selection as phase_probe",
+      "n_train_pairs": 2000,
+      "val_r2": [
+        0.4999486872385325,
+        0.5888673756125183,
+        0.5543845516313606,
+        0.5785036022786041,
+        0.5851854161351997,
+        0.576432657725947,
+        0.5795178271400001,
+        0.48338149518242846
+      ],
+      "mean_val_r2": 0.5557777016180738,
+      "val_spearman": [
+        0.7250974706572604,
+        0.7978249929524677,
+        0.7854437507121023,
+        0.7907311897930062,
+        0.7912011589293259,
+        0.7978272009571861,
+        0.7898078479727192,
+        0.7224847759503806
+      ],
+      "mean_val_spearman": 0.775052298490556
+    },
+    "model_readout_r2": [
+      0.9005223709755839,
+      0.9196873464836487,
+      0.9005223709755839,
+      0.9196873464836487,
+      0.9005223709755839,
+      0.9196873464836487,
+      0.9005223709755839,
+      0.9196873464836487
+    ],
+    "model_readout_spearman": [
+      0.9507177258306452,
+      0.9566711442412926,
+      0.9507177258306452,
+      0.9566711442412926,
+      0.9507177258306452,
+      0.9566711442412926,
+      0.9507177258306452,
+      0.9566711442412926
+    ],
+    "heldout_pairs": {
+      "model_readout_r2": [
+        0.8993961354953421,
+        0.9137573356704077,
+        0.8993961354953421,
+        0.9137573356704077,
+        0.8993961354953421,
+        0.9137573356704077,
+        0.8993961354953421,
+        0.9137573356704077
+      ],
+      "audio_only_ridge_r2": [
+        0.6103815722340333,
+        0.7466970275919518,
+        0.6921343973120959,
+        0.6475219329406676,
+        0.7076703422604538,
+        0.7393719694882885,
+        0.7483547676688298,
+        0.6580796784839978
+      ],
+      "audio_plus_model_ridge_r2": [
+        0.8884901232205777,
+        0.9093755526974985,
+        0.8752462926167719,
+        0.9062491883038672,
+        0.8964463298263393,
+        0.9143935155817575,
+        0.8967743879196688,
+        0.9199311648195716
+      ],
+      "ridge_r2_delta_from_model_columns": [
+        0.2781085509865444,
+        0.1626785251055467,
+        0.18311189530467598,
+        0.2587272553631996,
+        0.18877598756588554,
+        0.17502154609346898,
+        0.148419620250839,
+        0.26185148633557376
+      ]
+    },
+    "mean_model_readout_r2": 0.9101048587296163,
+    "mean_model_readout_spearman": 0.9536944350359688,
+    "heldout_pairs_mean_r2": {
+      "model_readout_r2": 0.9065767355828749,
+      "audio_only_ridge_r2": 0.6937764609975398,
+      "audio_plus_model_ridge_r2": 0.9008633193732566,
+      "ridge_r2_delta_from_model_columns": 0.20708685837571675
+    }
+  }
+}
