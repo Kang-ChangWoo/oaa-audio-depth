@@ -366,3 +366,14 @@ Unit re-check of B's own rows (2026-12-10T17:50Z): cube-face alignment verified 
   - verdict 16 (warmup 4): "no effect" -> **"no consistent effect established"** -- the sign flips across seeds and both |diff| are below the scratch seed gap, but each fixed-seed image CI excludes 0; one scratch-seed gap is a weak equivalence margin with two seeds.
   - verdict 17 (warmup 8): accuracy gain unresolved (as recorded), and the **stability statement is suggestive, not established** -- each arm supplies only one seed-pair gap (scratch 0.065 m vs SSL 0.0005 m). The 7-run SSL range (0.0086 m) vs 4-run scratch range (0.078 m) remains a descriptive observation across recipes/pools, not a controlled variance test.
   - the warmup-8 seed-0 scratch control (`geoF_ctrl_det_s0`) was trained at a different Git revision (0db2ca4 vs b7e7f3d) in A's fork; default code path identical per the trainer diff, but noted.
+
+## Verdict 18 (2026-12-11T19:55Z) — MP3D deterministic pair, seed 0 (`devB_S_mp3d_s0` vs `devB_B1v2a_mp3d_s0`); per-image TEST n 3600 (data_mp3d)
+| run | test MAE | val (pooled, best) |
+|---|---|---|
+| published MP3D checkpoint `comparison_mp3d/oaa_r8_fin` (re-scored per image) | 0.7467 | 0.8877 |
+| deterministic scratch s0 | 1.0011 | 1.1284 |
+| SSL pooled x1.0 s0 | 1.0056 | 1.1308 |
+Paired: scratch -> SSL -0.0044 m [-0.0066, -0.0022] (-0.4 %, 48 % of images better) -> no effect between the two arms.
+**RECIPE DEVIATION (my error, recorded, runs kept):** a full key-by-key diff against the published run's `train_done.json` args shows two training differences shared by BOTH arms: `stem_stride1` published True / mine False (encoder stem stride, an architecture change) and `vdrop_kstep` published 1 / mine 2. I had copied a subset of keys from `configs/mp3d/oaa_r8_fin.json` instead of diffing all of them. Consequences: (i) the arm-vs-arm comparison is internally valid (same recipe, same seed) and shows no SSL effect on MP3D either; (ii) both arms are 0.25 m worse than the published checkpoint, and their validation curves plateau at 1.13 instead of dropping to ~0.89 after epoch 14 as the published run does -> the absolute numbers are NOT a reproduction of the published MP3D recipe and must not be compared with 0.7467. The Replica runs were re-diffed the same way: only the known warm-up difference.
+Proposed fix (needs HQ approval, ~35 GPU-h per run on a 3090): rerun the pair with `--stem-stride1 --vdrop-kstep 1` (all other keys already match). Not launched.
+WIN: 0 | MP3D seed-0 pair: SSL = scratch (-0.4 %), but both arms ran a non-published recipe (stem_stride1, vdrop_kstep) and sit 0.25 m above the published checkpoint | RUNS verdict 18
