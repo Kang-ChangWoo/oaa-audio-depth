@@ -1,0 +1,67 @@
+{
+  "dataset": "data_0422/off3/r8",
+  "n_train": 4800,
+  "n_val": 1200,
+  "resolution_hw": [
+    64,
+    128
+  ],
+  "metric": "per-image cos-latitude x fractional-mask weighted MAE in metres, averaged over images",
+  "descriptor": "GT means for eight azimuth bins [-180, -135, ..., 180] and each bin's upper and lower halves; 0 deg at column centre",
+  "ridge": {
+    "pca_components": 64,
+    "pca_seed": 0,
+    "alpha": 10.0
+  },
+  "knn": {
+    "k": 8,
+    "distance": "Euclidean on raw descriptor values",
+    "aligned_yaw_shifts": 128,
+    "aligned": "shift the same eight neighbours",
+    "aligned_retrieval": "select eight neighbours by their best-shift distance"
+  },
+  "mae_m": {
+    "a_piecewise": 0.623716,
+    "b_train_mean_offset": 0.729765,
+    "c_pca_ridge": 0.333663,
+    "d_knn": 0.283157,
+    "d_knn_aligned": 0.26506,
+    "d_knn_aligned_retrieval": 0.265857
+  },
+  "mae_m_by_scene": {
+    "apartment_1": {
+      "a_piecewise": 0.569184,
+      "b_train_mean_offset": 0.61385,
+      "c_pca_ridge": 0.318724,
+      "d_knn": 0.269846,
+      "d_knn_aligned": 0.26693,
+      "d_knn_aligned_retrieval": 0.290483
+    },
+    "frl_apartment_4": {
+      "a_piecewise": 0.684917,
+      "b_train_mean_offset": 0.893183,
+      "c_pca_ridge": 0.374008,
+      "d_knn": 0.286819,
+      "d_knn_aligned": 0.262265,
+      "d_knn_aligned_retrieval": 0.234626
+    },
+    "office_3": {
+      "a_piecewise": 0.617048,
+      "b_train_mean_offset": 0.682263,
+      "c_pca_ridge": 0.308256,
+      "d_knn": 0.292807,
+      "d_knn_aligned": 0.265985,
+      "d_knn_aligned_retrieval": 0.272462
+    }
+  },
+  "full_pair_reference": {
+    "run": "geoF_ctrlw4_det_s0",
+    "val_mae_m": 0.265,
+    "resolution_hw": [
+      256,
+      512
+    ],
+    "source": "experiments/geoprior_20261208/README.md"
+  },
+  "e_model_prediction_descriptor": "skipped (GPU inference outside CPU-only scope)"
+}

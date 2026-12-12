@@ -154,3 +154,11 @@ has ray queries, a per-observation pose embedding and a ray-to-observation geome
   aimed at coarse placement therefore has little headroom; not registered as a run. The remaining error is
   structure inside sectors (which surface, at which elevation / sub-sector position), which the input cues
   tried so far do not carry.
+- **Depth-only layout prior given coarse layout (2026-12-12, CPU, `layout_prior_check.py` by Codex Sol, reviewed;
+  `results/layout_prior_check_val.json`):** from the GT coarse layout alone (8 azimuth sectors x {whole, upper, lower}
+  = 24 means), priors fit on train depth maps reconstruct val maps (64x128) at: piecewise-constant 0.624 m,
+  PCA ridge 0.334, kNN-8 0.283, kNN-8 with best azimuth shift 0.265 m - equal to the full-pair audio model (0.265,
+  256x512), not below it, even though the descriptor here is EXACT (the model's own coarse layout is R^2 0.91).
+  Reading: simple depth-only scene priors do not hold within-sector structure beyond what the audio model already
+  produces; a learned prior would have to beat kNN retrieval by a wide margin to be worth a method. Weak negative
+  (simple priors only, 8 neighbours, lower resolution); the depth-only-prior direction is not registered as a run.
