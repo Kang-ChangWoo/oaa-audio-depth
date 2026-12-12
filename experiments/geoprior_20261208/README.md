@@ -542,3 +542,23 @@ So the deterministic seed spread at full pairs in this harness is 0.018-0.030 m,
 used as the bar, and the warmup-4 scratch that matched the published 0.2368 is the better of two seeds.
 **Phase F closed:** raw phase, constant planes, weighted phase, short-window STFT and relative-pose
 attention give no effect beyond seed spread at full pairs; none moves the 11-90 deg placement part.
+
+## Phase G: conditional choice of the second heading (prereg 2026-12-12, HQ direction 1ce479c section 5; before any run)
+
+Question: with two observed headings instead of four, does choosing the SECOND heading from what the first
+heading's echo says reduce depth error over a fixed choice? Placement error falls from 0.220 to 0.159 m when
+observations go 2 -> 8, so the choice of which directions to listen to may matter.
+Model: the full-pair deterministic warmup-4 scratch, both seeds (`geoF_ctrlw4_det_s0`, `_s1`), no retraining.
+Two-heading input = the other two headings' channels set to zero, the same mechanism as its training-time
+subset augmentation (up to 4 of 8 channels zeroed), so this input is inside the training distribution.
+For every start heading h0 (each of the 4) and every val / test image, score the three candidates h0 + h
+(h != h0), per-image MAE (table metric). Policies, all keeping h0:
+random (mean of the three), farthest (h0 + 180 deg), best fixed relative offset (+90 / +180 / +270, chosen on
+VAL, applied on TEST), oracle per image (the best candidate on that image, an upper bound, uses the answer).
+Reading, fixed now: headroom = best-fixed minus oracle on test, paired per image, per seed and per start
+heading. If headroom is small (oracle within 0.01 m of best fixed on both seeds), conditional selection is
+closed. Only if headroom is clear on both seeds is a small selector built (input: the first heading's echo
+only; backbone frozen; unseen audio not allowed) and it must beat best-fixed on test (unseen rooms) with a
+paired difference whose sign agrees on both seeds. Budget: eval only, <= 2 GPU-h, node C card 5.
+Prior work to cite and separate from: AIR, FewShotRIR + Active (HQ note); this test is echo-only, fixed
+position, yaw choice at equal acquisition cost.
