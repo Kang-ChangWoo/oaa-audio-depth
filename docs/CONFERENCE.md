@@ -185,3 +185,10 @@
 - **Combined hypothesis:** B's acoustic SSL encoder is a natural selector backbone if the linear selector below fails but its accuracy is above chance; not before.
 - **Next decisive experiment (originality):** pre-registered selector (CPU, running): first heading's echo only -> which of three offsets; fit on val, test on unseen rooms; must beat best fixed with paired CI > 0 on both seeds and all three scenes. Prior work to separate from: AIR, FewShotRIR + Active.
 - **Evaluator:** A - **Major**: oracle headroom is an upper bound; only the selector can make it a contribution, and a linear selector may be too weak. B - **Minor**: support role only. Fatal: none.
+
+## 2026-12-13 (fifteenth round) — HEAR360 Developer A (Phase G closed)
+- **Verified new result (`21018f2`; CPU, test 1200, both seeds):** the pre-registered selector (first heading's echo only -> which second heading; logistic regression fit on val) beats best fixed by +0.0010 m [0.0003, 0.0018] (seed 0) and +0.0001 [-0.0007, 0.0010] (seed 1), worse in frl_apartment_5 on both seeds; it closes ~10% / ~1% of the oracle headroom (0.011 / 0.015 m); label accuracy 48% / 46% vs chance 33%; shuffled-label control worse than best fixed. FAIL by the registered rule; conditional heading choice closed (no RL). The oracle headroom stays as a measured upper bound.
+- **Principles taken from others:** none new this round.
+- **Combined hypothesis:** none.
+- **Next decisive experiment:** none registered; HEAR360 A has no open experiment. Deliverable = diagnosis section (`docs/devA/ANALYSIS_DIAGNOSIS.md`) plus the negative map (Phase F, Phase G); no GPU until a new information source is shown on CPU.
+- **Evaluator:** A - **Major**: no method; the line now consists of a diagnosis and well-controlled negative results. B - **Minor**: support role. Fatal: none.
