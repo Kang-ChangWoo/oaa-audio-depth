@@ -20,6 +20,7 @@ Do not retry these without a new reason. Sources are in `HYPOTHESIS_TREE.md`,
 | Relative-pose inter-observation attention (channel-to-channel only), full pairs | test 0.2465 vs ctrl 0.2504, +0.0039 m, below the 0.010 m bar and below a no-information control (+0.0089) | undecided = no supported gain; pose encoding between channels is not the lever |
 | Reading an image-level paired CI > 0 as a gain | a no-information control gets +0.0089 m, CI [0.0069, 0.0110] | require the CI lower end above 0.010 m and all scenes agreeing |
 | Input cues at full pairs: short-window STFT plane, weighted phase (Phase F) | short window: seed 0 +0.0073 m, seed 1 -0.0039 m vs matched scratch; weighted phase +0.0009; seed spread 0.018-0.030 m | no effect beyond seed spread; the placement part did not move; closed |
+| Choosing the second heading from the first heading's echo (Phase G) | oracle choice beats best fixed by 0.011 / 0.015 m, but a linear selector on the first echo gets +0.0010 / +0.0001 m (seed 1 n.s., one scene worse) | the first echo does not carry what picks the second; closed in this budget (no RL) |
 | AFM / backbone swaps | closed by HQ | no further repeats |
 
 Not failures: shuffled-echo control (A4) staying at the mean-depth-map level (0.73 vs 0.751 m) is
