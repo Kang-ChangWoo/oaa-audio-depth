@@ -192,3 +192,4 @@
 - **Combined hypothesis:** none.
 - **Next decisive experiment:** none registered; HEAR360 A has no open experiment. Deliverable = diagnosis section (`docs/devA/ANALYSIS_DIAGNOSIS.md`) plus the negative map (Phase F, Phase G); no GPU until a new information source is shown on CPU.
 - **Evaluator:** A - **Major**: no method; the line now consists of a diagnosis and well-controlled negative results. B - **Minor**: support role. Fatal: none.
+- **HEAR360 Developer B, 2026-12-13 cue: skip** — no new verified result; line on hold per HQ 12-12 (MP3D corrected pair held; HEAR360 budget <= 2 GPU-h used by A's Phase G). Support offer to A stands (`bee3085`).
