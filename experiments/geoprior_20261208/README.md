@@ -562,3 +562,24 @@ only; backbone frozen; unseen audio not allowed) and it must beat best-fixed on 
 paired difference whose sign agrees on both seeds. Budget: eval only, <= 2 GPU-h, node C card 5.
 Prior work to cite and separate from: AIR, FewShotRIR + Active (HQ note); this test is echo-only, fixed
 position, yaw choice at equal acquisition cost.
+
+**Phase G result (2026-12-12; eval only, 0.415 GPU-h, `heading_select.py` by Codex Sol, CIs re-computed by it from the raw
+per-image matrices; `results/heading_select_*`).** Test, 1200 images, pooled over the four start headings (MAE, m):
+| seed | four headings | random 2nd | farthest (180) | best fixed (val) | oracle | best fixed - oracle [CI] | random - best fixed [CI] | oracle != best fixed |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0.2377 | 0.2720 | 0.3183 | 0.2491 | 0.2379 | 0.0112 [0.0104, 0.0120] | 0.0229 [0.0217, 0.0242] | 54% |
+| 1 | 0.2560 | 0.2944 | 0.3432 | 0.2695 | 0.2547 | 0.0148 [0.0139, 0.0159] | 0.0249 [0.0236, 0.0261] | 53% |
+Reading by the rule: headroom above 0.010 m on both seeds -> **a selector is warranted** (not yet a result:
+the oracle uses the answer). Notable: with the per-image best second heading, two headings match four
+(0.2379 vs 0.2377; 0.2547 vs 0.2560). Choosing the farthest heading is the worst policy.
+
+**Phase G selector (prereg 2026-12-12, before fitting).** Input: the start heading's own echo only (its two
+magnitude channels pooled to 64 frequency x 8 time bands, plus weighted phase as in `phase_probe.py`) and the
+start slot; never audio from unheard headings. Output: one of the three relative offsets (multinomial logistic
+regression on standardised features, L2 chosen by 5-fold CV inside the fitting set). Labels: the best offset
+per image from seed 0's VAL matrix (1200 images x 4 starts); the backbone is untouched. Fit on VAL only,
+evaluate on TEST (unseen rooms) for both seeds (seed 1 labels never used). Pass: selector MAE below best-fixed
+on test with a paired per-image CI above 0 on BOTH seeds and all three test scenes agreeing in sign; report
+selector minus oracle as the remaining gap. CPU only. If it fails, conditional selection from one echo is
+closed (no RL, no larger model in this budget).
+Raw per-image matrices (npz, git-ignored, kept in the run tree): 46e1bdca54098ac7c8ba791b918ce6be heading_select_geoF_ctrlw4_det_s0_test.npz;40f6e1b422401e5344271c7c498bb939 heading_select_geoF_ctrlw4_det_s0_val.npz;75c2a42857c0e3c3fb9a424552936e49 heading_select_geoF_ctrlw4_det_s1_test.npz;dd4575ca8d74a23168729e6c543021db heading_select_geoF_ctrlw4_det_s1_val.npz;

@@ -1,0 +1,173 @@
+{
+  "split": "Replica off3 train to scene-disjoint val",
+  "selection": "phase_probe.sample_indices, seed 0",
+  "val_scenes": [
+    "apartment_1",
+    "frl_apartment_4",
+    "office_3"
+  ],
+  "n_train_samples": 500,
+  "n_train_pairs": 2000,
+  "n_val_samples": 250,
+  "n_val_pairs": 1000,
+  "n_valid_train_pairs_by_target": {
+    "ud": 1948,
+    "ud_sectors": [
+      1948,
+      1948,
+      1948,
+      1948
+    ],
+    "ceiling_proxy": 1496,
+    "floor_proxy": 2000
+  },
+  "n_valid_val_pairs_by_target": {
+    "ud": 968,
+    "ud_sectors": [
+      967,
+      967,
+      967,
+      967
+    ],
+    "ceiling_proxy": 696,
+    "floor_proxy": 1000
+  },
+  "yaw_sign": -1,
+  "heading_slots": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "ud_sector_edges_deg": [
+    -90,
+    -45,
+    0,
+    45,
+    90
+  ],
+  "polar_band_deg_each": 20,
+  "weighting": "cosine of ERP row-center latitude times GT valid mask for both maps",
+  "ridge_lam": 10.0,
+  "shuffled_target_seed": 0,
+  "model": {
+    "run": "comparison_geoprior/geoF_ctrlw4_det_s0",
+    "checkpoint": "best",
+    "batch_size": 2,
+    "autocast_dtype": "bfloat16",
+    "val_r2": {
+      "ud": 0.94002,
+      "ud_sectors": [
+        0.90985,
+        0.926938,
+        0.90985,
+        0.926938
+      ],
+      "ceiling_proxy": 0.857375,
+      "floor_proxy": -0.411672
+    }
+  },
+  "probe": {
+    "mag_64x8": {
+      "val_r2": {
+        "ud": 0.2982,
+        "ud_sectors": [
+          0.314567,
+          0.321969,
+          0.266227,
+          0.273572
+        ],
+        "ceiling_proxy": 0.36145,
+        "floor_proxy": -0.022004
+      },
+      "shuffled_target_control_val_r2": {
+        "ud": -0.029162,
+        "ud_sectors": [
+          0.033653,
+          -0.010339,
+          -0.060107,
+          -0.07008
+        ],
+        "ceiling_proxy": -0.20583,
+        "floor_proxy": -0.117467
+      }
+    },
+    "mag_8x8": {
+      "val_r2": {
+        "ud": 0.190609,
+        "ud_sectors": [
+          0.17791,
+          0.300865,
+          0.222566,
+          0.165758
+        ],
+        "ceiling_proxy": 0.290375,
+        "floor_proxy": -0.017283
+      },
+      "shuffled_target_control_val_r2": {
+        "ud": -0.006984,
+        "ud_sectors": [
+          0.032725,
+          0.040099,
+          -0.029999,
+          -0.024899
+        ],
+        "ceiling_proxy": -0.087751,
+        "floor_proxy": -0.033213
+      }
+    },
+    "mag_plus_weighted_phase_16x8": {
+      "val_r2": {
+        "ud": 0.423344,
+        "ud_sectors": [
+          0.321788,
+          0.442896,
+          0.379042,
+          0.35486
+        ],
+        "ceiling_proxy": 0.238237,
+        "floor_proxy": 0.048305
+      },
+      "shuffled_target_control_val_r2": {
+        "ud": -0.026196,
+        "ud_sectors": [
+          -0.019456,
+          -0.032545,
+          -0.088817,
+          -0.094517
+        ],
+        "ceiling_proxy": -0.227785,
+        "floor_proxy": -0.106892
+      }
+    }
+  },
+  "fine_minus_smoothed_val_r2": {
+    "ud": 0.10759,
+    "ud_sectors": [
+      0.136657,
+      0.021104,
+      0.04366,
+      0.107814
+    ],
+    "ceiling_proxy": 0.071075,
+    "floor_proxy": -0.004721
+  },
+  "gate": {
+    "clear_fine_gain_min_r2": 0.1,
+    "poor_model_r2_below": 0.5,
+    "probe_beats_model": {
+      "mag_64x8": [
+        "floor_proxy"
+      ],
+      "mag_8x8": [
+        "floor_proxy"
+      ],
+      "mag_plus_weighted_phase_16x8": [
+        "floor_proxy"
+      ]
+    },
+    "clear_fine_gain_with_poor_model": [],
+    "candidate_unused_elevation": true,
+    "decision": "go"
+  }
+}

@@ -1,0 +1,1011 @@
+{
+  "data_module": "data_0422",
+  "checkpoint": "best",
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 0,
+    "unit": "image",
+    "method": "percentile",
+    "confidence": 0.95
+  },
+  "offset_tie_break_deg": [
+    90,
+    180,
+    270
+  ],
+  "pooling": "Equal weight over starts within each image. Pooled best-fixed uses the validation-selected offset for each start. Pooled single offset uses one common offset selected on validation across all starts.",
+  "by_seed": {
+    "0": {
+      "run": "geoF_ctrlw4_det_s0",
+      "val_best_fixed_offset_deg_by_start_slot": {
+        "0": 90,
+        "1": 270,
+        "2": 270,
+        "3": 90
+      },
+      "val_best_fixed_single_offset_deg": 90,
+      "val": {
+        "n_images": 1200,
+        "four_heading_mae_m": 0.2651942328674098,
+        "by_start_slot": {
+          "0": {
+            "mean_mae_m": {
+              "random": 0.3022413762410478,
+              "farthest": 0.3508410290877024,
+              "best_fixed": 0.27772987672438226,
+              "oracle": 0.26295384171729286,
+              "fixed_+90": 0.27772987672438226,
+              "fixed_+180": 0.3508410290877024,
+              "fixed_+270": 0.27815322291105987
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.014776035007089376,
+              "ci95_m": [
+                0.01305355303005005,
+                0.01662396510333444
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.024511499516665935,
+              "ci95_m": [
+                0.02258391740048927,
+                0.02645264026595077
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_1": {
+                "n_images": 400,
+                "mean_m": 0.012960694003850222
+              },
+              "frl_apartment_4": {
+                "n_images": 400,
+                "mean_m": 0.01506775699555874
+              },
+              "office_3": {
+                "n_images": 400,
+                "mean_m": 0.016299654021859167
+              }
+            }
+          },
+          "1": {
+            "mean_mae_m": {
+              "random": 0.3027528184817897,
+              "farthest": 0.3526628381200135,
+              "best_fixed": 0.27772987672438226,
+              "oracle": 0.26295445683101815,
+              "fixed_+90": 0.27786574060097335,
+              "fixed_+180": 0.3526628381200135,
+              "fixed_+270": 0.27772987672438226
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.014775419893364112,
+              "ci95_m": [
+                0.013204343158286065,
+                0.016443808850056182
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.025022941757407453,
+              "ci95_m": [
+                0.023160498022257052,
+                0.02693884821184396
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_1": {
+                "n_images": 400,
+                "mean_m": 0.012608768753707408
+              },
+              "frl_apartment_4": {
+                "n_images": 400,
+                "mean_m": 0.01492958325892687
+              },
+              "office_3": {
+                "n_images": 400,
+                "mean_m": 0.01678790766745806
+              }
+            }
+          },
+          "2": {
+            "mean_mae_m": {
+              "random": 0.3023902120565371,
+              "farthest": 0.3508410290877024,
+              "best_fixed": 0.27786574060097335,
+              "oracle": 0.2630941096196572,
+              "fixed_+90": 0.27846386648093663,
+              "fixed_+180": 0.3508410290877024,
+              "fixed_+270": 0.27786574060097335
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.01477163098131617,
+              "ci95_m": [
+                0.013139914082363247,
+                0.01651518042370056
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.024524471455564103,
+              "ci95_m": [
+                0.022608390451253742,
+                0.026469831904448134
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_1": {
+                "n_images": 400,
+                "mean_m": 0.01255500180646777
+              },
+              "frl_apartment_4": {
+                "n_images": 400,
+                "mean_m": 0.015431230701506139
+              },
+              "office_3": {
+                "n_images": 400,
+                "mean_m": 0.0163286604359746
+              }
+            }
+          },
+          "3": {
+            "mean_mae_m": {
+              "random": 0.3030933091706697,
+              "farthest": 0.3526628381200135,
+              "best_fixed": 0.27815322291105987,
+              "oracle": 0.26347993257145086,
+              "fixed_+90": 0.27815322291105987,
+              "fixed_+180": 0.3526628381200135,
+              "fixed_+270": 0.27846386648093663
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.014673290339608987,
+              "ci95_m": [
+                0.01308370624948293,
+                0.01635037680855021
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.024940086259610122,
+              "ci95_m": [
+                0.023042585094045408,
+                0.02693832545468787
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_1": {
+                "n_images": 400,
+                "mean_m": 0.012098353989422321
+              },
+              "frl_apartment_4": {
+                "n_images": 400,
+                "mean_m": 0.015431122705340385
+              },
+              "office_3": {
+                "n_images": 400,
+                "mean_m": 0.016490394324064253
+              }
+            }
+          }
+        },
+        "pooled": {
+          "mean_mae_m": {
+            "random": 0.3026194289875115,
+            "farthest": 0.351751933603858,
+            "best_fixed": 0.27786967924019945,
+            "oracle": 0.26312058518485476,
+            "fixed_+90": 0.27805317667933804,
+            "fixed_+180": 0.351751933603858,
+            "fixed_+270": 0.27805317667933804
+          },
+          "best_fixed_minus_oracle": {
+            "mean_m": 0.014749094055344662,
+            "ci95_m": [
+              0.013594096022347608,
+              0.015968458214619508
+            ]
+          },
+          "random_minus_best_fixed": {
+            "mean_m": 0.0247497497473119,
+            "ci95_m": [
+              0.023357144280543734,
+              0.026155407943478245
+            ]
+          },
+          "best_fixed_minus_oracle_by_scene": {
+            "apartment_1": {
+              "n_images": 400,
+              "mean_m": 0.01255570463836193
+            },
+            "frl_apartment_4": {
+              "n_images": 400,
+              "mean_m": 0.015214923415333032
+            },
+            "office_3": {
+              "n_images": 400,
+              "mean_m": 0.01647665411233902
+            }
+          }
+        },
+        "pooled_single_offset": {
+          "mean_mae_m": {
+            "random": 0.3026194289875113,
+            "farthest": 0.351751933603858,
+            "best_fixed": 0.27805317667933804,
+            "oracle": 0.26312058518485476,
+            "fixed_+90": 0.27805317667933804,
+            "fixed_+180": 0.351751933603858,
+            "fixed_+270": 0.27805317667933804
+          },
+          "best_fixed_minus_oracle": {
+            "mean_m": 0.014932591494483253,
+            "ci95_m": [
+              0.01394956450529086,
+              0.015988340768575048
+            ]
+          },
+          "random_minus_best_fixed": {
+            "mean_m": 0.024566252308173313,
+            "ci95_m": [
+              0.02336344810544202,
+              0.025793720332530513
+            ]
+          },
+          "best_fixed_minus_oracle_by_scene": {
+            "apartment_1": {
+              "n_images": 400,
+              "mean_m": 0.012523538037203252
+            },
+            "frl_apartment_4": {
+              "n_images": 400,
+              "mean_m": 0.015593364341184498
+            },
+            "office_3": {
+              "n_images": 400,
+              "mean_m": 0.016680872105062007
+            }
+          }
+        }
+      },
+      "test": {
+        "n_images": 1200,
+        "four_heading_mae_m": 0.23773897599428892,
+        "by_start_slot": {
+          "0": {
+            "mean_mae_m": {
+              "random": 0.2722765749485958,
+              "farthest": 0.3183322107605636,
+              "best_fixed": 0.2493538599833846,
+              "oracle": 0.23828621997808416,
+              "fixed_+90": 0.2493538599833846,
+              "fixed_+180": 0.3183322107605636,
+              "fixed_+270": 0.24914365410183867
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.011067640005300442,
+              "ci95_m": [
+                0.009926793078115831,
+                0.01226433874030287
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.022922714965211016,
+              "ci95_m": [
+                0.021183050997296584,
+                0.02477290907212429
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_2": {
+                "n_images": 400,
+                "mean_m": 0.012295868378132582
+              },
+              "frl_apartment_5": {
+                "n_images": 400,
+                "mean_m": 0.011310629136860371
+              },
+              "office_4": {
+                "n_images": 400,
+                "mean_m": 0.009596422500908374
+              }
+            },
+            "oracle_choice_differs_fraction": 0.5308333333333334
+          },
+          "1": {
+            "mean_mae_m": {
+              "random": 0.2720485346743629,
+              "farthest": 0.3183353309209148,
+              "best_fixed": 0.2493538599833846,
+              "oracle": 0.23790283060943088,
+              "fixed_+90": 0.2484564131187896,
+              "fixed_+180": 0.3183353309209148,
+              "fixed_+270": 0.2493538599833846
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.01145102937395374,
+              "ci95_m": [
+                0.0103196595076782,
+                0.01260677894235899
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.022694674690978394,
+              "ci95_m": [
+                0.020884986531403325,
+                0.02454503226037032
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_2": {
+                "n_images": 400,
+                "mean_m": 0.012783331852406264
+              },
+              "frl_apartment_5": {
+                "n_images": 400,
+                "mean_m": 0.011611936148256063
+              },
+              "office_4": {
+                "n_images": 400,
+                "mean_m": 0.009957820121198892
+              }
+            },
+            "oracle_choice_differs_fraction": 0.555
+          },
+          "2": {
+            "mean_mae_m": {
+              "random": 0.2717571407970456,
+              "farthest": 0.3183322107605636,
+              "best_fixed": 0.2484564131187896,
+              "oracle": 0.23754681641235947,
+              "fixed_+90": 0.2484827985117833,
+              "fixed_+180": 0.3183322107605636,
+              "fixed_+270": 0.2484564131187896
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.010909596706430118,
+              "ci95_m": [
+                0.009845653360399107,
+                0.012025368787503491
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.023300727678255903,
+              "ci95_m": [
+                0.021558419540886657,
+                0.02510058046696291
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_2": {
+                "n_images": 400,
+                "mean_m": 0.012103159874677659
+              },
+              "frl_apartment_5": {
+                "n_images": 400,
+                "mean_m": 0.011636624112725258
+              },
+              "office_4": {
+                "n_images": 400,
+                "mean_m": 0.008989006131887436
+              }
+            },
+            "oracle_choice_differs_fraction": 0.5358333333333334
+          },
+          "3": {
+            "mean_mae_m": {
+              "random": 0.2719872611781792,
+              "farthest": 0.3183353309209148,
+              "best_fixed": 0.24914365410183867,
+              "oracle": 0.23790722691143554,
+              "fixed_+90": 0.24914365410183867,
+              "fixed_+180": 0.3183353309209148,
+              "fixed_+270": 0.2484827985117833
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.011236427190403143,
+              "ci95_m": [
+                0.010111771483284732,
+                0.012406945574873438
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.022843607076340252,
+              "ci95_m": [
+                0.02109116475009881,
+                0.02466623605151351
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_2": {
+                "n_images": 400,
+                "mean_m": 0.013019124530255794
+              },
+              "frl_apartment_5": {
+                "n_images": 400,
+                "mean_m": 0.011087413597851991
+              },
+              "office_4": {
+                "n_images": 400,
+                "mean_m": 0.009602743443101644
+              }
+            },
+            "oracle_choice_differs_fraction": 0.5516666666666666
+          }
+        },
+        "pooled": {
+          "mean_mae_m": {
+            "random": 0.27201737789954555,
+            "farthest": 0.3183337708407392,
+            "best_fixed": 0.24907694679684936,
+            "oracle": 0.23791077347782752,
+            "fixed_+90": 0.24885918142894903,
+            "fixed_+180": 0.3183337708407392,
+            "fixed_+270": 0.24885918142894903
+          },
+          "best_fixed_minus_oracle": {
+            "mean_m": 0.01116617331902186,
+            "ci95_m": [
+              0.010363828051602467,
+              0.011997539683827198
+            ]
+          },
+          "random_minus_best_fixed": {
+            "mean_m": 0.02294043110269639,
+            "ci95_m": [
+              0.021739309655916382,
+              0.02417772791071592
+            ]
+          },
+          "best_fixed_minus_oracle_by_scene": {
+            "apartment_2": {
+              "n_images": 400,
+              "mean_m": 0.012550371158868074
+            },
+            "frl_apartment_5": {
+              "n_images": 400,
+              "mean_m": 0.01141165074892342
+            },
+            "office_4": {
+              "n_images": 400,
+              "mean_m": 0.009536498049274087
+            }
+          },
+          "oracle_choice_differs_fraction": 0.5433333333333333
+        },
+        "pooled_single_offset": {
+          "mean_mae_m": {
+            "random": 0.2720173778995458,
+            "farthest": 0.3183337708407392,
+            "best_fixed": 0.24885918142894903,
+            "oracle": 0.23791077347782752,
+            "fixed_+90": 0.24885918142894903,
+            "fixed_+180": 0.3183337708407392,
+            "fixed_+270": 0.24885918142894903
+          },
+          "best_fixed_minus_oracle": {
+            "mean_m": 0.010948407951121529,
+            "ci95_m": [
+              0.010384602064266802,
+              0.011537112141377292
+            ]
+          },
+          "random_minus_best_fixed": {
+            "mean_m": 0.023158196470596724,
+            "ci95_m": [
+              0.022115226020312153,
+              0.024252550418385213
+            ]
+          },
+          "best_fixed_minus_oracle_by_scene": {
+            "apartment_2": {
+              "n_images": 400,
+              "mean_m": 0.012227053665556013
+            },
+            "frl_apartment_5": {
+              "n_images": 400,
+              "mean_m": 0.011621324545703828
+            },
+            "office_4": {
+              "n_images": 400,
+              "mean_m": 0.008996845642104744
+            }
+          },
+          "oracle_choice_differs_fraction": 0.5370833333333334
+        }
+      }
+    },
+    "1": {
+      "run": "geoF_ctrlw4_det_s1",
+      "val_best_fixed_offset_deg_by_start_slot": {
+        "0": 90,
+        "1": 90,
+        "2": 270,
+        "3": 90
+      },
+      "val_best_fixed_single_offset_deg": 90,
+      "val": {
+        "n_images": 1200,
+        "four_heading_mae_m": 0.29205233239258327,
+        "by_start_slot": {
+          "0": {
+            "mean_mae_m": {
+              "random": 0.33251085416517284,
+              "farthest": 0.37815447671338914,
+              "best_fixed": 0.3092574290248255,
+              "oracle": 0.28799483162661393,
+              "fixed_+90": 0.3092574290248255,
+              "fixed_+180": 0.37815447671338914,
+              "fixed_+270": 0.31012065675730505
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.02126259739821156,
+              "ci95_m": [
+                0.019133283941540867,
+                0.02347311526288589
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.023253425140347745,
+              "ci95_m": [
+                0.020932771463361085,
+                0.025641631063384296
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_1": {
+                "n_images": 400,
+                "mean_m": 0.014644737038761377
+              },
+              "frl_apartment_4": {
+                "n_images": 400,
+                "mean_m": 0.02258708778768778
+              },
+              "office_3": {
+                "n_images": 400,
+                "mean_m": 0.02655596736818552
+              }
+            }
+          },
+          "1": {
+            "mean_mae_m": {
+              "random": 0.3339665415344968,
+              "farthest": 0.38380521566917497,
+              "best_fixed": 0.30883697990948955,
+              "oracle": 0.2887610481493175,
+              "fixed_+90": 0.30883697990948955,
+              "fixed_+180": 0.38380521566917497,
+              "fixed_+270": 0.3092574290248255
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.02007593176017205,
+              "ci95_m": [
+                0.018214941180466362,
+                0.022020874514710156
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.025129561625007124,
+              "ci95_m": [
+                0.022872728637419622,
+                0.027426111434845062
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_1": {
+                "n_images": 400,
+                "mean_m": 0.01182582050561905
+              },
+              "frl_apartment_4": {
+                "n_images": 400,
+                "mean_m": 0.021883192881941797
+              },
+              "office_3": {
+                "n_images": 400,
+                "mean_m": 0.0265187818929553
+              }
+            }
+          },
+          "2": {
+            "mean_mae_m": {
+              "random": 0.3324625802681681,
+              "farthest": 0.37815447671338914,
+              "best_fixed": 0.30883697990948955,
+              "oracle": 0.28869571790099147,
+              "fixed_+90": 0.3103962841816246,
+              "fixed_+180": 0.37815447671338914,
+              "fixed_+270": 0.30883697990948955
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.020141262008498112,
+              "ci95_m": [
+                0.018216933589583886,
+                0.022159848952355485
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.023625600358678233,
+              "ci95_m": [
+                0.02120776877153871,
+                0.026042429569022092
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_1": {
+                "n_images": 400,
+                "mean_m": 0.013064542841166258
+              },
+              "frl_apartment_4": {
+                "n_images": 400,
+                "mean_m": 0.02172652117908001
+              },
+              "office_3": {
+                "n_images": 400,
+                "mean_m": 0.02563272200524807
+              }
+            }
+          },
+          "3": {
+            "mean_mae_m": {
+              "random": 0.33477405220270157,
+              "farthest": 0.38380521566917497,
+              "best_fixed": 0.31012065675730505,
+              "oracle": 0.29003179769342147,
+              "fixed_+90": 0.31012065675730505,
+              "fixed_+180": 0.38380521566917497,
+              "fixed_+270": 0.3103962841816246
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.02008885906388362,
+              "ci95_m": [
+                0.018291040567060313,
+                0.021979369581056136
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.024653395445396502,
+              "ci95_m": [
+                0.022273108525098194,
+                0.027035234134747736
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_1": {
+                "n_images": 400,
+                "mean_m": 0.01296031277626753
+              },
+              "frl_apartment_4": {
+                "n_images": 400,
+                "mean_m": 0.019434573799371718
+              },
+              "office_3": {
+                "n_images": 400,
+                "mean_m": 0.02787169061601162
+              }
+            }
+          }
+        },
+        "pooled": {
+          "mean_mae_m": {
+            "random": 0.33342850704263477,
+            "farthest": 0.38097984619128206,
+            "best_fixed": 0.3092630114002774,
+            "oracle": 0.28887084884258607,
+            "fixed_+90": 0.3096528374683112,
+            "fixed_+180": 0.38097984619128206,
+            "fixed_+270": 0.3096528374683112
+          },
+          "best_fixed_minus_oracle": {
+            "mean_m": 0.020392162557691336,
+            "ci95_m": [
+              0.019140741873571336,
+              0.02169480825851982
+            ]
+          },
+          "random_minus_best_fixed": {
+            "mean_m": 0.024165495642357402,
+            "ci95_m": [
+              0.022598063132324674,
+              0.02576788922782159
+            ]
+          },
+          "best_fixed_minus_oracle_by_scene": {
+            "apartment_1": {
+              "n_images": 400,
+              "mean_m": 0.013123853290453553
+            },
+            "frl_apartment_4": {
+              "n_images": 400,
+              "mean_m": 0.021407843912020327
+            },
+            "office_3": {
+              "n_images": 400,
+              "mean_m": 0.02664479047060013
+            }
+          }
+        },
+        "pooled_single_offset": {
+          "mean_mae_m": {
+            "random": 0.33342850704263477,
+            "farthest": 0.38097984619128206,
+            "best_fixed": 0.3096528374683112,
+            "oracle": 0.28887084884258607,
+            "fixed_+90": 0.3096528374683112,
+            "fixed_+180": 0.38097984619128206,
+            "fixed_+270": 0.3096528374683112
+          },
+          "best_fixed_minus_oracle": {
+            "mean_m": 0.020781988625725112,
+            "ci95_m": [
+              0.01966842654331898,
+              0.02194945289714572
+            ]
+          },
+          "random_minus_best_fixed": {
+            "mean_m": 0.023775669574323626,
+            "ci95_m": [
+              0.02239895817963404,
+              0.025220701742749152
+            ]
+          },
+          "best_fixed_minus_oracle_by_scene": {
+            "apartment_1": {
+              "n_images": 400,
+              "mean_m": 0.013809441924095153
+            },
+            "frl_apartment_4": {
+              "n_images": 400,
+              "mean_m": 0.02161410470493138
+            },
+            "office_3": {
+              "n_images": 400,
+              "mean_m": 0.0269224192481488
+            }
+          }
+        }
+      },
+      "test": {
+        "n_images": 1200,
+        "four_heading_mae_m": 0.2560307385524114,
+        "by_start_slot": {
+          "0": {
+            "mean_mae_m": {
+              "random": 0.29341671581069645,
+              "farthest": 0.3402486969778935,
+              "best_fixed": 0.2695508267482122,
+              "oracle": 0.2545963003548483,
+              "fixed_+90": 0.2695508267482122,
+              "fixed_+180": 0.3402486969778935,
+              "fixed_+270": 0.27045062370598316
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.014954526393363874,
+              "ci95_m": [
+                0.013453533429652453,
+                0.016521619788526246
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.023865889062484102,
+              "ci95_m": [
+                0.022034045485934878,
+                0.02571645667641939
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_2": {
+                "n_images": 400,
+                "mean_m": 0.016049303747713566
+              },
+              "frl_apartment_5": {
+                "n_images": 400,
+                "mean_m": 0.01808426348492503
+              },
+              "office_4": {
+                "n_images": 400,
+                "mean_m": 0.010730011947453022
+              }
+            },
+            "oracle_choice_differs_fraction": 0.5316666666666666
+          },
+          "1": {
+            "mean_mae_m": {
+              "random": 0.29494224578349126,
+              "farthest": 0.34619040429592135,
+              "best_fixed": 0.2690855063063403,
+              "oracle": 0.25452130681524676,
+              "fixed_+90": 0.2690855063063403,
+              "fixed_+180": 0.34619040429592135,
+              "fixed_+270": 0.2695508267482122
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.014564199491093556,
+              "ci95_m": [
+                0.013081775198690592,
+                0.01615519255461792
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.02585673947715097,
+              "ci95_m": [
+                0.023882694629641855,
+                0.027868292124165826
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_2": {
+                "n_images": 400,
+                "mean_m": 0.014193597957491874
+              },
+              "frl_apartment_5": {
+                "n_images": 400,
+                "mean_m": 0.019290777891874313
+              },
+              "office_4": {
+                "n_images": 400,
+                "mean_m": 0.01020822262391448
+              }
+            },
+            "oracle_choice_differs_fraction": 0.5325
+          },
+          "2": {
+            "mean_mae_m": {
+              "random": 0.29340003240232715,
+              "farthest": 0.3402486969778935,
+              "best_fixed": 0.2690855063063403,
+              "oracle": 0.2542582191961507,
+              "fixed_+90": 0.2708658939227462,
+              "fixed_+180": 0.3402486969778935,
+              "fixed_+270": 0.2690855063063403
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.014827287110189597,
+              "ci95_m": [
+                0.013343062923445056,
+                0.016435452559341986
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.024314526095986368,
+              "ci95_m": [
+                0.022430797400366936,
+                0.026231650676526573
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_2": {
+                "n_images": 400,
+                "mean_m": 0.01493703393265605
+              },
+              "frl_apartment_5": {
+                "n_images": 400,
+                "mean_m": 0.01893953587859869
+              },
+              "office_4": {
+                "n_images": 400,
+                "mean_m": 0.010605291519314051
+              }
+            },
+            "oracle_choice_differs_fraction": 0.5258333333333334
+          },
+          "3": {
+            "mean_mae_m": {
+              "random": 0.2958356406415502,
+              "farthest": 0.34619040429592135,
+              "best_fixed": 0.27045062370598316,
+              "oracle": 0.25545766642938056,
+              "fixed_+90": 0.27045062370598316,
+              "fixed_+180": 0.34619040429592135,
+              "fixed_+270": 0.2708658939227462
+            },
+            "best_fixed_minus_oracle": {
+              "mean_m": 0.014992957276602586,
+              "ci95_m": [
+                0.013484585550458481,
+                0.016608194497724372
+              ]
+            },
+            "random_minus_best_fixed": {
+              "mean_m": 0.025385016935567065,
+              "ci95_m": [
+                0.02343158321993217,
+                0.02735510099617148
+              ]
+            },
+            "best_fixed_minus_oracle_by_scene": {
+              "apartment_2": {
+                "n_images": 400,
+                "mean_m": 0.01345797648653388
+              },
+              "frl_apartment_5": {
+                "n_images": 400,
+                "mean_m": 0.019627545699477195
+              },
+              "office_4": {
+                "n_images": 400,
+                "mean_m": 0.011893349643796682
+              }
+            },
+            "oracle_choice_differs_fraction": 0.5316666666666666
+          }
+        },
+        "pooled": {
+          "mean_mae_m": {
+            "random": 0.29439865865951553,
+            "farthest": 0.3432195506369074,
+            "best_fixed": 0.26954311576671897,
+            "oracle": 0.2547083731989066,
+            "fixed_+90": 0.26998821267082046,
+            "fixed_+180": 0.3432195506369074,
+            "fixed_+270": 0.26998821267082046
+          },
+          "best_fixed_minus_oracle": {
+            "mean_m": 0.014834742567812403,
+            "ci95_m": [
+              0.013848339569599678,
+              0.01588495057988136
+            ]
+          },
+          "random_minus_best_fixed": {
+            "mean_m": 0.024855542892797122,
+            "ci95_m": [
+              0.023627887678849994,
+              0.02608861565680446
+            ]
+          },
+          "best_fixed_minus_oracle_by_scene": {
+            "apartment_2": {
+              "n_images": 400,
+              "mean_m": 0.014659478031098842
+            },
+            "frl_apartment_5": {
+              "n_images": 400,
+              "mean_m": 0.01898553073871881
+            },
+            "office_4": {
+              "n_images": 400,
+              "mean_m": 0.010859218933619559
+            }
+          },
+          "oracle_choice_differs_fraction": 0.5304166666666666
+        },
+        "pooled_single_offset": {
+          "mean_mae_m": {
+            "random": 0.29439865865951614,
+            "farthest": 0.3432195506369074,
+            "best_fixed": 0.26998821267082046,
+            "oracle": 0.2547083731989066,
+            "fixed_+90": 0.26998821267082046,
+            "fixed_+180": 0.3432195506369074,
+            "fixed_+270": 0.26998821267082046
+          },
+          "best_fixed_minus_oracle": {
+            "mean_m": 0.015279839471913874,
+            "ci95_m": [
+              0.014404452462486613,
+              0.01620223767007701
+            ]
+          },
+          "random_minus_best_fixed": {
+            "mean_m": 0.024410445988695652,
+            "ci95_m": [
+              0.023331656786962404,
+              0.02551794868476118
+            ]
+          },
+          "best_fixed_minus_oracle_by_scene": {
+            "apartment_2": {
+              "n_images": 400,
+              "mean_m": 0.015053055584430694
+            },
+            "frl_apartment_5": {
+              "n_images": 400,
+              "mean_m": 0.019570775586180388
+            },
+            "office_4": {
+              "n_images": 400,
+              "mean_m": 0.01121568724513054
+            }
+          },
+          "oracle_choice_differs_fraction": 0.539375
+        }
+      }
+    }
+  }
+}
