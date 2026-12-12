@@ -18,15 +18,28 @@ import numpy as np, torch, torch.nn.functional as F
 import data_0422 as D
 from scipy.stats import spearmanr
 W_SCALE = 1.6837
-pool = lambda x: F.adaptive_avg_pool2d(x.unsqueeze(0), (16, 8))[0].flatten().numpy()
+
+
+def pool(x, output_size=(16, 8)):
+    return F.adaptive_avg_pool2d(x.unsqueeze(0), output_size)[0].flatten().numpy()
+
+
+def weighted_phase_nearest(wav, output_size=(16, 8)):
+    D.IPD_MODE = "wcohn"
+    D.IPD_W_SCALE = W_SCALE
+    return pool(D._stft_ipd1(wav), output_size)
+
+
+def magnitude_lr(wav, output_size=(16, 8)):
+    return pool(torch.log1p(D._stft_mag(wav)), output_size)
 
 
 def feats(wav):
     out = {}
     D.IPD_MODE = "raw"; out["raw_phase"] = pool(D._stft_ipd1(wav))
-    D.IPD_MODE = "wcohn"; D.IPD_W_SCALE = W_SCALE; out["weighted_phase_nearest"] = pool(D._stft_ipd1(wav))
+    out["weighted_phase_nearest"] = weighted_phase_nearest(wav)
     D.IPD_MODE = "wcoh"; out["weighted_phase_bilinear"] = pool(D._stft_ipd1(wav))
-    m = D._stft_mag(wav); out["magnitude_LR"] = pool(torch.log1p(m))
+    out["magnitude_LR"] = magnitude_lr(wav)
     return out
 
 

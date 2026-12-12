@@ -1,0 +1,891 @@
+{
+  "win": 0,
+  "pass": false,
+  "pass_rule": "Positive pooled best-fixed minus selector MAE with a 95% paired image-bootstrap CI entirely above zero and positive gains in all three test scenes, for both seeds.",
+  "data_module": "data_0422",
+  "matrix_paths": {
+    "0": {
+      "val": "experiments/geoprior_20261208/results/heading_select_geoF_ctrlw4_det_s0_val.npz",
+      "test": "experiments/geoprior_20261208/results/heading_select_geoF_ctrlw4_det_s0_test.npz"
+    },
+    "1": {
+      "val": "experiments/geoprior_20261208/results/heading_select_geoF_ctrlw4_det_s1_val.npz",
+      "test": "experiments/geoprior_20261208/results/heading_select_geoF_ctrlw4_det_s1_test.npz"
+    }
+  },
+  "val_label_seed": 0,
+  "n_val_images": 1200,
+  "n_val_rows": 4800,
+  "n_features": 2052,
+  "features": {
+    "magnitude": "two log1p STFT magnitudes",
+    "phase": "wcohn real and imaginary",
+    "phase_scale": 1.6837,
+    "pool_frequency_time": [
+      64,
+      8
+    ],
+    "start_slot_one_hot": true
+  },
+  "fit": {
+    "model": "standardised multinomial logistic regression with L2 (Newton-CG)",
+    "scikit_learn_version": "1.7.2",
+    "cv": {
+      "splitter": "GroupKFold",
+      "grouping": "scene and front_step // 4",
+      "n_scene_locations": 300,
+      "n_folds": 5,
+      "test_fold_sizes_rows": [
+        960,
+        960,
+        960,
+        960,
+        960
+      ],
+      "metric": "mean held-out oracle-label accuracy",
+      "tie_break": "smallest C (strongest L2)",
+      "selected_c": 1e-05,
+      "grid": [
+        {
+          "c": 1e-06,
+          "mean_accuracy": 0.4625
+        },
+        {
+          "c": 1e-05,
+          "mean_accuracy": 0.495
+        },
+        {
+          "c": 0.0001,
+          "mean_accuracy": 0.49020833333333336
+        },
+        {
+          "c": 0.001,
+          "mean_accuracy": 0.4839583333333334
+        },
+        {
+          "c": 0.01,
+          "mean_accuracy": 0.47750000000000004
+        },
+        {
+          "c": 0.1,
+          "mean_accuracy": 0.4610416666666667
+        },
+        {
+          "c": 1.0,
+          "mean_accuracy": 0.4564583333333333
+        },
+        {
+          "c": 10.0,
+          "mean_accuracy": 0.45375
+        },
+        {
+          "c": 100.0,
+          "mean_accuracy": 0.4539583333333333
+        }
+      ]
+    }
+  },
+  "shuffled_control": {
+    "seed": 0,
+    "scope": "all VAL label rows",
+    "c": 1e-05
+  },
+  "offset_tie_break_deg": [
+    90,
+    180,
+    270
+  ],
+  "best_fixed": "Choose an offset per start slot on each seed's VAL matrix.",
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 0,
+    "unit": "image",
+    "method": "percentile",
+    "confidence": 0.95,
+    "pooling": "Equal weight per start within each image."
+  },
+  "by_seed": {
+    "0": {
+      "pooled": {
+        "n_images": 1200,
+        "mean_mae_m": {
+          "selector": 0.24803544314267734,
+          "best_fixed": 0.24907694679684936,
+          "oracle": 0.23791077347782752
+        },
+        "best_fixed_minus_selector": {
+          "mean_m": 0.0010415036541720232,
+          "ci95_m": [
+            0.00025403168164969735,
+            0.0018191042476100848
+          ]
+        },
+        "selector_minus_oracle": {
+          "mean_m": 0.010124669664849838,
+          "ci95_m": [
+            0.009416534164066737,
+            0.010885797171426626
+          ]
+        },
+        "oracle_label_accuracy": 0.4820833333333333
+      },
+      "by_scene": {
+        "apartment_2": {
+          "n_images": 400,
+          "mean_mae_m": {
+            "selector": 0.2826365294121206,
+            "best_fixed": 0.28473806169815363,
+            "oracle": 0.27218769053928554
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": 0.002101532286033034,
+            "ci95_m": [
+              0.0006510640463093296,
+              0.003558904006029479
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.01044883887283504,
+            "ci95_m": [
+              0.00915354008646682,
+              0.011803724210476502
+            ]
+          },
+          "oracle_label_accuracy": 0.4625
+        },
+        "frl_apartment_5": {
+          "n_images": 400,
+          "mean_mae_m": {
+            "selector": 0.2661912535596639,
+            "best_fixed": 0.2653729591052979,
+            "oracle": 0.2539613083563745
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": -0.0008182944543659687,
+            "ci95_m": [
+              -0.002364966031629592,
+              0.0006891419114544982
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.01222994520328939,
+            "ci95_m": [
+              0.010823209965834394,
+              0.013683438513544388
+            ]
+          },
+          "oracle_label_accuracy": 0.461875
+        },
+        "office_4": {
+          "n_images": 400,
+          "mean_mae_m": {
+            "selector": 0.19527854645624756,
+            "best_fixed": 0.19711981958709657,
+            "oracle": 0.18758332153782248
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": 0.0018412731308490038,
+            "ci95_m": [
+              0.0008697702053468674,
+              0.0027891477758530524
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.007695224918425083,
+            "ci95_m": [
+              0.006912592839915305,
+              0.008528068042942323
+            ]
+          },
+          "oracle_label_accuracy": 0.521875
+        }
+      },
+      "by_start_slot": {
+        "0": {
+          "n_images": 1200,
+          "mean_mae_m": {
+            "selector": 0.24852212397381662,
+            "best_fixed": 0.2493538599833846,
+            "oracle": 0.23828621997808416
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": 0.000831736009567976,
+            "ci95_m": [
+              -0.00026025939655179774,
+              0.0019119800431653857
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.010235903995732466,
+            "ci95_m": [
+              0.009189668982289732,
+              0.011384616249551376
+            ]
+          },
+          "oracle_label_accuracy": 0.4925
+        },
+        "1": {
+          "n_images": 1200,
+          "mean_mae_m": {
+            "selector": 0.24775203809762994,
+            "best_fixed": 0.2493538599833846,
+            "oracle": 0.23790283060943088
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": 0.0016018218857546647,
+            "ci95_m": [
+              0.0003412784840911627,
+              0.0028305042441934343
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.009849207488199075,
+            "ci95_m": [
+              0.00879868083804225,
+              0.011000595686491579
+            ]
+          },
+          "oracle_label_accuracy": 0.4925
+        },
+        "2": {
+          "n_images": 1200,
+          "mean_mae_m": {
+            "selector": 0.24780990716069937,
+            "best_fixed": 0.2484564131187896,
+            "oracle": 0.23754681641235947
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": 0.0006465059580902259,
+            "ci95_m": [
+              -0.0006409530776242415,
+              0.0019365725048507251
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.01026309074833989,
+            "ci95_m": [
+              0.009260913629240045,
+              0.011387437091519435
+            ]
+          },
+          "oracle_label_accuracy": 0.47
+        },
+        "3": {
+          "n_images": 1200,
+          "mean_mae_m": {
+            "selector": 0.24805770333856345,
+            "best_fixed": 0.24914365410183867,
+            "oracle": 0.23790722691143554
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": 0.001085950763275226,
+            "ci95_m": [
+              5.785245758791767e-05,
+              0.0021034372105884036
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.010150476427127918,
+            "ci95_m": [
+              0.009072248046441625,
+              0.011287058923393486
+            ]
+          },
+          "oracle_label_accuracy": 0.47333333333333333
+        }
+      },
+      "pass_checks": {
+        "pooled_gain_positive": true,
+        "pooled_ci_lower_positive": true,
+        "all_three_scene_gains_positive": false
+      },
+      "val_best_fixed_offset_deg_by_start_slot": {
+        "0": 90,
+        "1": 270,
+        "2": 270,
+        "3": 90
+      },
+      "shuffled_val_labels": {
+        "pooled": {
+          "n_images": 1200,
+          "mean_mae_m": {
+            "selector": 0.2500745784910396,
+            "best_fixed": 0.24907694679684936,
+            "oracle": 0.23791077347782752
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": -0.0009976316941902041,
+            "ci95_m": [
+              -0.001672481751612698,
+              -0.0003453044448591148
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.012163805013212065,
+            "ci95_m": [
+              0.0114137768195554,
+              0.012942420782172122
+            ]
+          },
+          "oracle_label_accuracy": 0.4266666666666667
+        },
+        "by_scene": {
+          "apartment_2": {
+            "n_images": 400,
+            "mean_mae_m": {
+              "selector": 0.2856231325631961,
+              "best_fixed": 0.28473806169815363,
+              "oracle": 0.27218769053928554
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.0008850708650425076,
+              "ci95_m": [
+                -0.002191737891407684,
+                0.00038830021210014805
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.013435442023910582,
+              "ci95_m": [
+                0.011838159392238595,
+                0.01513151176017709
+              ]
+            },
+            "oracle_label_accuracy": 0.4325
+          },
+          "frl_apartment_5": {
+            "n_images": 400,
+            "mean_mae_m": {
+              "selector": 0.2667474382882938,
+              "best_fixed": 0.2653729591052979,
+              "oracle": 0.2539613083563745
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.0013744791829958557,
+              "ci95_m": [
+                -0.002639910387108102,
+                -0.00012795378419104986
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.012786129931919276,
+              "ci95_m": [
+                0.011526509158080445,
+                0.014092152979108504
+              ]
+            },
+            "oracle_label_accuracy": 0.4325
+          },
+          "office_4": {
+            "n_images": 400,
+            "mean_mae_m": {
+              "selector": 0.19785316462162883,
+              "best_fixed": 0.19711981958709657,
+              "oracle": 0.18758332153782248
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.000733345034532249,
+              "ci95_m": [
+                -0.001625763156102039,
+                0.00012935124337673157
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.010269843083806336,
+              "ci95_m": [
+                0.009453183663077652,
+                0.011125196695444173
+              ]
+            },
+            "oracle_label_accuracy": 0.415
+          }
+        },
+        "by_start_slot": {
+          "0": {
+            "n_images": 1200,
+            "mean_mae_m": {
+              "selector": 0.25057083437219263,
+              "best_fixed": 0.2493538599833846,
+              "oracle": 0.23828621997808416
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.001216974388808012,
+              "ci95_m": [
+                -0.0020944426559532684,
+                -0.0003603981449268759
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.012284614394108455,
+              "ci95_m": [
+                0.011048515320445101,
+                0.01358450118964538
+              ]
+            },
+            "oracle_label_accuracy": 0.43833333333333335
+          },
+          "1": {
+            "n_images": 1200,
+            "mean_mae_m": {
+              "selector": 0.24954963166887562,
+              "best_fixed": 0.2493538599833846,
+              "oracle": 0.23790283060943088
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.00019577168549100559,
+              "ci95_m": [
+                -0.0015014835144393146,
+                0.0010704082405815522
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.011646801059444746,
+              "ci95_m": [
+                0.010534822174968818,
+                0.012840677359607072
+              ]
+            },
+            "oracle_label_accuracy": 0.43416666666666665
+          },
+          "2": {
+            "n_images": 1200,
+            "mean_mae_m": {
+              "selector": 0.24993529476225376,
+              "best_fixed": 0.2484564131187896,
+              "oracle": 0.23754681641235947
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.0014788816434641678,
+              "ci95_m": [
+                -0.0029430258326853314,
+                -3.4502259766062965e-05
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.012388478349894285,
+              "ci95_m": [
+                0.011203028952081999,
+                0.013585856355105837
+              ]
+            },
+            "oracle_label_accuracy": 0.42
+          },
+          "3": {
+            "n_images": 1200,
+            "mean_mae_m": {
+              "selector": 0.2502425531608363,
+              "best_fixed": 0.24914365410183867,
+              "oracle": 0.23790722691143554
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.001098899058997631,
+              "ci95_m": [
+                -0.0019664838020689787,
+                -0.0002716651209630072
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.012335326249400775,
+              "ci95_m": [
+                0.011132282053275653,
+                0.013580210089217871
+              ]
+            },
+            "oracle_label_accuracy": 0.4141666666666667
+          }
+        }
+      }
+    },
+    "1": {
+      "pooled": {
+        "n_images": 1200,
+        "mean_mae_m": {
+          "selector": 0.26943793111791214,
+          "best_fixed": 0.26954311576671897,
+          "oracle": 0.2547083731989066
+        },
+        "best_fixed_minus_selector": {
+          "mean_m": 0.00010518464880685011,
+          "ci95_m": [
+            -0.0007443476438056678,
+            0.000974403027173442
+          ]
+        },
+        "selector_minus_oracle": {
+          "mean_m": 0.014729557919005553,
+          "ci95_m": [
+            0.013757997579445753,
+            0.015769571722873174
+          ]
+        },
+        "oracle_label_accuracy": 0.45666666666666667
+      },
+      "by_scene": {
+        "apartment_2": {
+          "n_images": 400,
+          "mean_mae_m": {
+            "selector": 0.3030869871703908,
+            "best_fixed": 0.30386629049666225,
+            "oracle": 0.2892068124655634
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": 0.0007793033262714743,
+            "ci95_m": [
+              -0.0005781415784731508,
+              0.002241255938657559
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.013880174704827369,
+            "ci95_m": [
+              0.01210963172360789,
+              0.015780448130331932
+            ]
+          },
+          "oracle_label_accuracy": 0.439375
+        },
+        "frl_apartment_5": {
+          "n_images": 400,
+          "mean_mae_m": {
+            "selector": 0.30140568664763123,
+            "best_fixed": 0.30067313529085365,
+            "oracle": 0.2816876045521349
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": -0.0007325513567775488,
+            "ci95_m": [
+              -0.002510932237491943,
+              0.0010962440900038923
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.019718082095496355,
+            "ci95_m": [
+              0.017605168981011957,
+              0.021818644892191513
+            ]
+          },
+          "oracle_label_accuracy": 0.455
+        },
+        "office_4": {
+          "n_images": 400,
+          "mean_mae_m": {
+            "selector": 0.20382111953571438,
+            "best_fixed": 0.20408992151264102,
+            "oracle": 0.19323070257902145
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": 0.00026880197692662476,
+            "ci95_m": [
+              -0.0008583433011081069,
+              0.0013799659147625783
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.010590416956692933,
+            "ci95_m": [
+              0.00961641950509511,
+              0.011633202370023353
+            ]
+          },
+          "oracle_label_accuracy": 0.475625
+        }
+      },
+      "by_start_slot": {
+        "0": {
+          "n_images": 1200,
+          "mean_mae_m": {
+            "selector": 0.2691018757596612,
+            "best_fixed": 0.2695508267482122,
+            "oracle": 0.2545963003548483
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": 0.00044895098855098086,
+            "ci95_m": [
+              -0.0009961697557009756,
+              0.0018992045039000608
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.014505575404812893,
+            "ci95_m": [
+              0.013104072065092624,
+              0.01597982141825681
+            ]
+          },
+          "oracle_label_accuracy": 0.4583333333333333
+        },
+        "1": {
+          "n_images": 1200,
+          "mean_mae_m": {
+            "selector": 0.2690150993069013,
+            "best_fixed": 0.2690855063063403,
+            "oracle": 0.25452130681524676
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": 7.040699943900109e-05,
+            "ci95_m": [
+              -0.0013677445533685387,
+              0.001501896578663339
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.014493792491654556,
+            "ci95_m": [
+              0.01312106802004079,
+              0.015974304372444747
+            ]
+          },
+          "oracle_label_accuracy": 0.4533333333333333
+        },
+        "2": {
+          "n_images": 1200,
+          "mean_mae_m": {
+            "selector": 0.26918179348111154,
+            "best_fixed": 0.2690855063063403,
+            "oracle": 0.2542582191961507
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": -9.628717477122943e-05,
+            "ci95_m": [
+              -0.0016623830354462066,
+              0.0015112345572561023
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.014923574284960826,
+            "ci95_m": [
+              0.013490453416947275,
+              0.016465926124714314
+            ]
+          },
+          "oracle_label_accuracy": 0.44666666666666666
+        },
+        "3": {
+          "n_images": 1200,
+          "mean_mae_m": {
+            "selector": 0.2704529559239745,
+            "best_fixed": 0.27045062370598316,
+            "oracle": 0.25545766642938056
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": -2.332217991352081e-06,
+            "ci95_m": [
+              -0.0015132716515411932,
+              0.001453909090720117
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.014995289494593939,
+            "ci95_m": [
+              0.01346701420408984,
+              0.01664648204203695
+            ]
+          },
+          "oracle_label_accuracy": 0.4683333333333333
+        }
+      },
+      "pass_checks": {
+        "pooled_gain_positive": true,
+        "pooled_ci_lower_positive": false,
+        "all_three_scene_gains_positive": false
+      },
+      "val_best_fixed_offset_deg_by_start_slot": {
+        "0": 90,
+        "1": 90,
+        "2": 270,
+        "3": 90
+      },
+      "shuffled_val_labels": {
+        "pooled": {
+          "n_images": 1200,
+          "mean_mae_m": {
+            "selector": 0.270628731069155,
+            "best_fixed": 0.26954311576671897,
+            "oracle": 0.2547083731989066
+          },
+          "best_fixed_minus_selector": {
+            "mean_m": -0.0010856153024360537,
+            "ci95_m": [
+              -0.0018010417741412916,
+              -0.0003737570977148911
+            ]
+          },
+          "selector_minus_oracle": {
+            "mean_m": 0.015920357870248456,
+            "ci95_m": [
+              0.01491650625745145,
+              0.016989273172376366
+            ]
+          },
+          "oracle_label_accuracy": 0.45145833333333335
+        },
+        "by_scene": {
+          "apartment_2": {
+            "n_images": 400,
+            "mean_mae_m": {
+              "selector": 0.30478352451231333,
+              "best_fixed": 0.30386629049666225,
+              "oracle": 0.2892068124655634
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.0009172340156510473,
+              "ci95_m": [
+                -0.002014506169827655,
+                0.00017806265689432603
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.01557671204674989,
+              "ci95_m": [
+                0.013625016172183679,
+                0.01770146473625209
+              ]
+            },
+            "oracle_label_accuracy": 0.426875
+          },
+          "frl_apartment_5": {
+            "n_images": 400,
+            "mean_mae_m": {
+              "selector": 0.302016396606341,
+              "best_fixed": 0.30067313529085365,
+              "oracle": 0.2816876045521349
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.0013432613154873252,
+              "ci95_m": [
+                -0.0028879383427556603,
+                0.00018255801778286658
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.020328792054206134,
+              "ci95_m": [
+                0.018308459273190237,
+                0.022363934650784355
+              ]
+            },
+            "oracle_label_accuracy": 0.463125
+          },
+          "office_4": {
+            "n_images": 400,
+            "mean_mae_m": {
+              "selector": 0.2050862720888108,
+              "best_fixed": 0.20408992151264102,
+              "oracle": 0.19323070257902145
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.0009963505761697888,
+              "ci95_m": [
+                -0.002001465426525101,
+                -2.97006227774551e-05
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.011855569509789348,
+              "ci95_m": [
+                0.010829926444916054,
+                0.012928614083910361
+              ]
+            },
+            "oracle_label_accuracy": 0.464375
+          }
+        },
+        "by_start_slot": {
+          "0": {
+            "n_images": 1200,
+            "mean_mae_m": {
+              "selector": 0.2700965634609262,
+              "best_fixed": 0.2695508267482122,
+              "oracle": 0.2545963003548483
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.0005457367127140363,
+              "ci95_m": [
+                -0.0015796874773999054,
+                0.0004501238743153706
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.015500263106077909,
+              "ci95_m": [
+                0.01391741517263775,
+                0.017201834536002325
+              ]
+            },
+            "oracle_label_accuracy": 0.4741666666666667
+          },
+          "1": {
+            "n_images": 1200,
+            "mean_mae_m": {
+              "selector": 0.27029818292707203,
+              "best_fixed": 0.2690855063063403,
+              "oracle": 0.25452130681524676
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.0012126766207317511,
+              "ci95_m": [
+                -0.002300825329963118,
+                -0.00014008700692405346
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.015776876111825308,
+              "ci95_m": [
+                0.014202249785729995,
+                0.017397397380322217
+              ]
+            },
+            "oracle_label_accuracy": 0.4483333333333333
+          },
+          "2": {
+            "n_images": 1200,
+            "mean_mae_m": {
+              "selector": 0.2712573384928207,
+              "best_fixed": 0.2690855063063403,
+              "oracle": 0.2542582191961507
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.002171832186480363,
+              "ci95_m": [
+                -0.004108779319251577,
+                -0.00022645446037252765
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.01699911929666996,
+              "ci95_m": [
+                0.015375286073579143,
+                0.0187077483193328
+              ]
+            },
+            "oracle_label_accuracy": 0.44083333333333335
+          },
+          "3": {
+            "n_images": 1200,
+            "mean_mae_m": {
+              "selector": 0.27086283939580125,
+              "best_fixed": 0.27045062370598316,
+              "oracle": 0.25545766642938056
+            },
+            "best_fixed_minus_selector": {
+              "mean_m": -0.0004122156898180644,
+              "ci95_m": [
+                -0.0014969895168518027,
+                0.0006543256818937758
+              ]
+            },
+            "selector_minus_oracle": {
+              "mean_m": 0.01540517296642065,
+              "ci95_m": [
+                0.013902439839361857,
+                0.017015498309396204
+              ]
+            },
+            "oracle_label_accuracy": 0.4425
+          }
+        }
+      }
+    }
+  }
+}

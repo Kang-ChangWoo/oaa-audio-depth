@@ -583,3 +583,12 @@ on test with a paired per-image CI above 0 on BOTH seeds and all three test scen
 selector minus oracle as the remaining gap. CPU only. If it fails, conditional selection from one echo is
 closed (no RL, no larger model in this budget).
 Raw per-image matrices (npz, git-ignored, kept in the run tree): 46e1bdca54098ac7c8ba791b918ce6be heading_select_geoF_ctrlw4_det_s0_test.npz;40f6e1b422401e5344271c7c498bb939 heading_select_geoF_ctrlw4_det_s0_val.npz;75c2a42857c0e3c3fb9a424552936e49 heading_select_geoF_ctrlw4_det_s1_test.npz;dd4575ca8d74a23168729e6c543021db heading_select_geoF_ctrlw4_det_s1_val.npz;
+
+**Phase G selector result (2026-12-12; CPU; `heading_selector.py` by Codex Sol, reviewed; `results/heading_selector_test.json`).**
+Test, best fixed minus selector: seed 0 +0.0010 m [0.0003, 0.0018], seed 1 +0.0001 [-0.0007, 0.0010]; frl_apartment_5
+worse with the selector on both seeds; selector minus oracle 0.0101 / 0.0147 m (it closes ~10% / ~1% of the headroom);
+oracle-label accuracy 48% / 46% (chance 33%); label-shuffled control 0.2501 / 0.2706 (worse than best fixed).
+CV chose a very strong L2 (C = 1e-5), i.e. a selector close to the best fixed choice. **FAIL by the registered rule
+(seed 1 CI spans 0, one scene negative): conditional choice of the second heading from the first heading's echo is
+closed in this budget** (no RL, no larger selector). The headroom itself (0.011-0.015 m, two oracle-chosen headings =
+four) stays on record as a measured upper bound; the first echo does not carry what is needed to pick the second.
