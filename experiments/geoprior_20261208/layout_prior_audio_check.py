@@ -23,7 +23,10 @@ from _inp import prepare, load as load_run
 from core.data import get_data_module
 from core.metrics import cos_lat
 
-OUTPUT = HERE / "results" / "layout_prior_audio_check_val.json"
+# POSTHOC_GT_MASK=1 (added after the registered result, 2026-12-13): the predicted map's sector means use the
+# GT validity mask (still no GT depth). Diagnostic only; written to a separate file.
+POSTHOC = os.environ.get("POSTHOC_GT_MASK") == "1"
+OUTPUT = HERE / "results" / ("layout_prior_audio_check_val_posthoc_gtmask.json" if POSTHOC else "layout_prior_audio_check_val.json")
 N_BOOT = 10000
 
 
@@ -132,7 +135,10 @@ def main():
                          "by_scene": by_scene(O), "per_image_mae_m": O.tolist()},
         "runs": {},
     }
-    ones = torch.ones_like(mask)
+    ones = mask if POSTHOC else torch.ones_like(mask)
+    out["valid_fraction_by_scene"] = by_scene(mask.flatten(1).mean(1).numpy())
+    if POSTHOC:
+        out["posthoc"] = "descriptor of the prediction uses the GT validity mask; not the registered comparison"
     for rd, pred in runs.items():
         A = native_mae(pred, depth, mask, md)
         archived = Path(rd) / "perimage_val_best.json"
