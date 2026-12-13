@@ -66,5 +66,51 @@
     "reference_max_abs_per_image_diff_m": 0.002733170986175537
    }
   ]
+ },
+ "layout_prior_learned_val_s0.json": {
+  "status": "VALID",
+  "gates": [
+   {
+    "what": "audio model geoF_ctrlw4_det_s0 reproduces its archived val score",
+    "statistic": "absolute difference of the mean over val images, metres",
+    "now_m": 0.26519258291150133,
+    "archived_m": 0.26519472849244874,
+    "abs_diff_m": 2.1455809474102416e-06,
+    "tolerance_m": 0.001,
+    "passed": true
+   },
+   {
+    "what": "audio model geoF_ctrlw4_det_s1 reproduces its archived val score",
+    "statistic": "absolute difference of the mean over val images, metres",
+    "now_m": 0.29206119044994316,
+    "archived_m": 0.29205214894066256,
+    "abs_diff_m": 9.041509280605098e-06,
+    "tolerance_m": 0.001,
+    "passed": true
+   }
+  ]
+ },
+ "layout_prior_learned_val_s1.json": {
+  "status": "VALID",
+  "gates": [
+   {
+    "what": "audio model geoF_ctrlw4_det_s0 reproduces its archived val score",
+    "statistic": "absolute difference of the mean over val images, metres",
+    "now_m": 0.26519258291150133,
+    "archived_m": 0.26519472849244874,
+    "abs_diff_m": 2.1455809474102416e-06,
+    "tolerance_m": 0.001,
+    "passed": true
+   },
+   {
+    "what": "audio model geoF_ctrlw4_det_s1 reproduces its archived val score",
+    "statistic": "absolute difference of the mean over val images, metres",
+    "now_m": 0.29206119044994316,
+    "archived_m": 0.29205214894066256,
+    "abs_diff_m": 9.041509280605098e-06,
+    "tolerance_m": 0.001,
+    "passed": true
+   }
+  ]
  }
 }
