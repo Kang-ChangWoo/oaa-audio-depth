@@ -111,18 +111,27 @@ def _group_steps(front, offs):
 _HANN = torch.hann_window(WIN)
 
 
+def _stft_mag_unaugmented(wave, n_fft, win, hop, window):
+    s = torch.stft(wave, n_fft=n_fft, hop_length=hop, win_length=win, window=window,
+                   center=True, return_complex=True).abs()
+    return F.interpolate(s.unsqueeze(0), size=(H, W), mode="nearest")[0]
+
+
 def _stft_mag(wav2):
     """wav2 (2, WINDOW) float32 -> magnitude STFT (2, 256, 512)."""
-    import aug3dio                                          # 3DIO domain aug, env-gated (AUGMENT_3DIO=1); off -> no-op
-    if aug3dio.enabled(): wav2 = aug3dio.aug_wave(wav2)
+    try:
+        import aug3dio                                      # optional 3DIO domain aug, external to the public clone
+    except ModuleNotFoundError as exc:
+        if exc.name != "aug3dio" or os.environ.get("AUGMENT_3DIO") == "1":
+            raise
+        aug3dio = None
+    if aug3dio is not None and aug3dio.enabled(): wav2 = aug3dio.aug_wave(wav2)
     import augcapture                                       # capture-defect aug (sweep excitation + noise floor), env-gated (AUG_CAPTURE=1); off -> no-op
     if augcapture.enabled(): wav2 = augcapture.aug_wave(wav2)
     import excnorm                                          # excitation-normalised input (pair-wise direct deconvolution), env-gated (EXC_NORM=1); off -> no-op
     if excnorm.enabled() and wav2.shape[0] == 2: wav2 = excnorm.norm_pair(wav2)
-    s = torch.stft(wav2, n_fft=N_FFT, hop_length=HOP, win_length=WIN, window=_HANN,
-                   center=True, return_complex=True).abs()          # (2, 257, T)
-    mag = F.interpolate(s.unsqueeze(0), size=(H, W), mode="nearest")[0]   # nearest = MP3D cache recipe
-    return aug3dio.aug_mag(mag) if aug3dio.enabled() else mag
+    mag = _stft_mag_unaugmented(wav2, N_FFT, WIN, HOP, _HANN)
+    return aug3dio.aug_mag(mag) if aug3dio is not None and aug3dio.enabled() else mag
 
 
 # env-gated direct-sound removal (experiment: force the model onto echo/reverberant cues). The

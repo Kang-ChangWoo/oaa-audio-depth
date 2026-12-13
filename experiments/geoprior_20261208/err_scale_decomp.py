@@ -29,6 +29,34 @@ def cells(x, ch, cw):
     return x.view(B, H // ch, ch, W // cw, cw).permute(0, 1, 3, 2, 4).reshape(B, -1, ch * cw)
 
 
+class ScaleAccumulator:
+    def __init__(self):
+        self.acc = {f"{ch}x{cw}": {"mean_err": [], "w1": []} for ch, cw in CELLS}
+        self.scene_bias = []
+
+    def update(self, P, G, m, w):
+        for ch, cw in CELLS:
+            p, g, ww, mm = cells(P, ch, cw), cells(G, ch, cw), cells(w, ch, cw), cells(m, ch, cw)
+            cwt = ww.sum(-1)                                   # weight of the cell
+            me = ((p * ww).sum(-1) - (g * ww).sum(-1)).abs() / cwt.clamp_min(1e-8)
+            big = 1e6                                          # invalid pixels sort to the end of both
+            ps = torch.where(mm > 0, p, torch.full_like(p, big)).sort(-1)[0]
+            gs = torch.where(mm > 0, g, torch.full_like(g, big)).sort(-1)[0]
+            nv = mm.sum(-1); k = torch.arange(p.shape[-1], device=P.device).view(1, 1, -1) < nv.unsqueeze(-1)
+            w1 = ((ps - gs).abs() * k).sum(-1) / nv.clamp_min(1)
+            tot = cwt.sum(-1).clamp_min(1e-8)
+            self.acc[f"{ch}x{cw}"]["mean_err"] += ((me * cwt).sum(-1) / tot).tolist()
+            self.acc[f"{ch}x{cw}"]["w1"] += ((w1 * cwt).sum(-1) / tot).tolist()
+        self.scene_bias += (((P - G) * w).flatten(1).sum(1) / w.flatten(1).sum(1)).tolist()
+
+    def result(self):
+        n = len(self.scene_bias)
+        return {"n": n, "note": "w1 uses unweighted pixels inside a cell; cells are weighted by cos-latitude x mask",
+                "signed_bias_m_mean": sum(self.scene_bias) / n,
+                "abs_bias_m_mean": sum(abs(v) for v in self.scene_bias) / n,
+                "by_cell_px": {k: {q: sum(v[q]) / n for q in v} for k, v in self.acc.items()}}
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("run"); ap.add_argument("--split", default="val")
     ap.add_argument("--ckpt", default="best"); ap.add_argument("--out", default=None)
@@ -36,7 +64,7 @@ def main():
     model, dmode, nch, kind, poses, ck = load_run(a.run, DM, a.ckpt, dev); md = ck["args"].get("max_depth", 10.0)
     inp = prepare(DM, ck["args"])
     ld = DM.loader(a.split, int(os.environ.get("EVAL_BS", 4)), False, 5, dmode)
-    acc = {f"{c[0]}x{c[1]}": {"mean_err": [], "w1": []} for c in CELLS}; scene_bias = []
+    acc = ScaleAccumulator()
     with torch.no_grad():
         for b in ld:
             x = inp(b, nch, dmode, dev)
@@ -44,24 +72,8 @@ def main():
                 P = (model(x, view_poses=poses) if poses is not None else model(x)).float() * md
             G = b["depth"].to(dev) * md; m = b["mask"].to(dev)
             w = cos_lat(P.shape[-2], dev).view(1, 1, -1, 1) * m
-            for ch, cw in CELLS:
-                p, g, ww, mm = cells(P, ch, cw), cells(G, ch, cw), cells(w, ch, cw), cells(m, ch, cw)
-                cwt = ww.sum(-1)                                   # weight of the cell
-                me = ((p * ww).sum(-1) - (g * ww).sum(-1)).abs() / cwt.clamp_min(1e-8)
-                big = 1e6                                          # invalid pixels sort to the end of both
-                ps = torch.where(mm > 0, p, torch.full_like(p, big)).sort(-1)[0]
-                gs = torch.where(mm > 0, g, torch.full_like(g, big)).sort(-1)[0]
-                nv = mm.sum(-1); k = torch.arange(p.shape[-1], device=dev).view(1, 1, -1) < nv.unsqueeze(-1)
-                w1 = ((ps - gs).abs() * k).sum(-1) / nv.clamp_min(1)
-                tot = cwt.sum(-1).clamp_min(1e-8)
-                acc[f"{ch}x{cw}"]["mean_err"] += ((me * cwt).sum(-1) / tot).tolist()
-                acc[f"{ch}x{cw}"]["w1"] += ((w1 * cwt).sum(-1) / tot).tolist()
-            scene_bias += (((P - G) * w).flatten(1).sum(1) / w.flatten(1).sum(1)).tolist()
-    n = len(scene_bias)
-    res = {"run": a.run, "split": a.split, "ckpt": a.ckpt, "n": n,
-           "note": "w1 uses unweighted pixels inside a cell; cells are weighted by cos-latitude x mask",
-           "signed_bias_m_mean": sum(scene_bias) / n, "abs_bias_m_mean": sum(abs(v) for v in scene_bias) / n,
-           "by_cell_px": {k: {q: sum(v[q]) / n for q in v} for k, v in acc.items()}}
+            acc.update(P, G, m, w)
+    res = {"run": a.run, "split": a.split, "ckpt": a.ckpt, **acc.result()}
     print(json.dumps(res, indent=1))
     if a.out: json.dump(res, open(a.out, "w"), indent=1)
 

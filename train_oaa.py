@@ -54,7 +54,7 @@ def quick_val(model, va, device, max_depth, wlat, nv, vp=None, pf=None):
         if pf is not None and pf[0] != "none":      # --pair-feat planes (pf=None / "none": untouched)
             sp = pairfeat.build(sp, pf[1], pf[0], ipd=(b["ipd"][:, :nv].to(device) if "ipd" in b else None),
                                 spec2=(b["spec2"][:, :nv].to(device) if "spec2" in b else None))
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=torch.device(device).type == "cuda"):
             D = model(sp, view_poses=vp).float() * max_depth
         gt = b["depth"].to(device) * max_depth
         w = wlat * b["mask"].to(device)
@@ -74,6 +74,9 @@ def make_parser():
     p = argparse.ArgumentParser()
     p.add_argument("--run-name", required=True)
     p.add_argument("--nviews", type=int, default=4, choices=[2, 4, 6, 8])
+    p.add_argument("--stack-planes", type=int, choices=[1, 4, 11, 16, 36], default=argparse.SUPPRESS,
+                   help="stack all planes of --data-mode into one observation with one pose")
+    p.add_argument("--device", choices=["cpu", "cuda"], default=argparse.SUPPRESS)
     p.add_argument("--dim", type=int, default=256)
     p.add_argument("--rounds", type=int, default=2)     # alternating intra/inter attention rounds
     p.add_argument("--lift-h", type=int, default=16)    # panoramic query grid (elevation x azimuth); must divide 256/512
@@ -234,6 +237,17 @@ def main():
         _nfft, _win, _hop = (int(x) for x in a.stft_override.split("/"))
         os.environ["STFT_NFFT"], os.environ["STFT_WIN"], os.environ["STFT_HOP"] = str(_nfft), str(_win), str(_hop)
     _DM = get_data_module()      # load AFTER parsing/configuring the input recipe
+    if hasattr(a, "stack_planes"):
+        if (not a.data_mode or _DM.IN_CH.get(a.data_mode) != a.stack_planes
+                or len(_DM.POSES.get(a.data_mode, ())) != 1):
+            raise SystemExit("--stack-planes requires a matching --data-mode with exactly one pose")
+        if a.pair_feat not in ("none", "stackall") or a.subset_aug:
+            raise SystemExit("--stack-planes uses stackall and disallows --subset-aug")
+        a.nviews, a.pair_feat = a.stack_planes, "stackall"  # nviews counts loader planes before folding
+    if _DM.__name__ == "data_ambi":
+        if not hasattr(a, "stack_planes"):
+            raise SystemExit("data_ambi requires --stack-planes")
+        vars(a).update(_DM.checkpoint_input(a.data_mode))
     if pairfeat.needs_ipd(a.pair_feat):          # ipd (2026-11-01) and ildipd (2026-11-02)
         # phase planes come from the loader (data module EMIT_IPD): data_gibson, data_0422 (not data_mp3d)
         assert hasattr(_DM, "EMIT_IPD"), f"--pair-feat {a.pair_feat}: {_DM.__name__} has no EMIT_IPD (ipd loader)"
@@ -255,6 +269,8 @@ def main():
         setattr(a, key, int(getattr(_DM, attr)))
     # DDP: auto-enabled under torchrun --nproc_per_node=N. Effective batch = batch-size(per-GPU) x world x accum.
     ddp = "RANK" in os.environ and int(os.environ.get("WORLD_SIZE", "1")) > 1
+    if ddp and getattr(a, "device", "cuda") == "cpu":
+        raise SystemExit("--device cpu is supported for single-process training only")
     rank, world = (int(os.environ["RANK"]), int(os.environ["WORLD_SIZE"])) if ddp else (0, 1)
     if ddp:
         dist.init_process_group("nccl")
@@ -263,7 +279,7 @@ def main():
     torch.manual_seed(a.seed); np.random.seed(a.seed)
     if a.seed_python_rng:
         random.seed(a.seed)
-    device = torch.device("cuda", int(os.environ.get("LOCAL_RANK", 0))) if ddp else torch.device("cuda")
+    device = torch.device("cuda", int(os.environ.get("LOCAL_RANK", 0))) if ddp else torch.device(getattr(a, "device", "cuda"))
     rd = os.path.join(a.out_dir, a.run_name)
     if is_main:
         os.makedirs(rd, exist_ok=True)
@@ -397,7 +413,7 @@ def main():
                    "stft": _stft,
                    "view_poses": vp, "split_sizes": {"train": len(tr.dataset), "val": len(va.dataset)},
                    "torch": torch.__version__, "cuda": torch.version.cuda,
-                   "gpu": torch.cuda.get_device_name(device) if torch.cuda.is_available() else None,
+                   "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" and torch.cuda.is_available() else None,
                    "steps_per_ep_note": "filled after the scheduler is built"},
                   open(os.path.join(rd, "manifest.json"), "w"), indent=2, default=str)
     raw_model = model
@@ -441,6 +457,10 @@ def main():
     start_ep = 0
     if a.resume:                                     # continue training: restore model/EMA/opt, fast-forward the schedule
         ck = torch.load(a.resume, map_location="cpu", weights_only=False)
+        if _DM.__name__ == "data_ambi":
+            for key in ("data_module", "data_mode", "ambi_order", "ambi_horiz", "ambi_convention_sha256"):
+                if ck["args"].get(key) != getattr(a, key):
+                    raise RuntimeError(f"resume checkpoint disagrees on {key}")
         raw_model.load_state_dict(ck["raw_state"]); ema.load_state_dict(ck["state_dict"])
         opt.load_state_dict(ck["opt"])
         start_ep = int(ck.get("next_epoch", 0))
@@ -519,7 +539,8 @@ def main():
                 k = _step * random.randrange(2 * raw_model.lw)
                 gt, mask, vp_in = yaw_roll_target(gt, mask, vp_in if vp_in is not None else raw_model.view_pose,
                                                   k, gt.shape[-1])
-            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(os.environ.get("TRAIN_FP32", "") == "")):
+            amp = device.type == "cuda" and os.environ.get("TRAIN_FP32", "") == ""
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
                 D = model(spec_in, view_poses=vp_in, obs_valid=ov_in)
             loss = None
             if not torch.isfinite(D).all():                           # 3DIO-aug surfaces OAA's rare non-finite forward:
@@ -538,7 +559,7 @@ def main():
                     if _dropped is not None:
                         spec_c = spec_c.clone(); spec_c[:, _dropped] = 0
                     if a.consist_w > 0:
-                        with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=(os.environ.get("TRAIN_FP32", "") == "")):
+                        with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
                             Dc = model(spec_c, view_poses=vp_in, obs_valid=ov_in)
                         if torch.isfinite(Dc).all():
                             m = mask.float()
@@ -552,7 +573,7 @@ def main():
                 run += float(loss.detach()); nb += 1
                 if _paired_spec_c is not None:                         # cycle 19: clean-view GT loss, own graph
                     del D
-                    with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(os.environ.get("TRAIN_FP32", "") == "")):
+                    with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
                         Dc2 = model(_paired_spec_c, view_poses=vp_in, obs_valid=ov_in)
                     if torch.isfinite(Dc2).all():
                         lc = depth_loss(Dc2, gt, mask, a.depth_loss, wlat, a.aux_l2)

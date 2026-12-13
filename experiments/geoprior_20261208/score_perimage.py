@@ -21,6 +21,10 @@ from _inp import prepare, load as load_run
 from core.metrics import cos_lat
 
 
+def per_image_mae(err, weight):
+    return (err * weight).flatten(1).sum(1) / weight.flatten(1).sum(1).clamp_min(1e-6)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("runs", nargs="+")
@@ -43,7 +47,7 @@ def main():
                     P = (model(x, view_poses=poses) if poses is not None else model(x)).float() * md
                 w = cos_lat(P.shape[-2], dev).view(1, 1, -1, 1) * b["mask"].to(dev)
                 err = (P - b["depth"].to(dev) * md).abs()
-                per += ((err * w).flatten(1).sum(1) / w.flatten(1).sum(1).clamp_min(1e-6)).tolist()
+                per += per_image_mae(err, w).tolist()
                 ids += [int(i) for i in b["idx"]]
         out = {"run": rd, "ckpt": a.ckpt, "split": a.split, "n": len(per),
                "mae_m": sum(per) / len(per), "idx": ids, "per_image_mae_m": per,

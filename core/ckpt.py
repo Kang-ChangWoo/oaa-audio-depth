@@ -48,6 +48,14 @@ def build(args, DM):
     _mviews = pairfeat.fold_to(args.get("pair_feat") or "none", nv)   # stackall -> 1, stereo -> nv//2
     if args.get("data_module") and args["data_module"] != DM.__name__:        # checkpoints that recorded their dataset
         raise RuntimeError(f"checkpoint was trained with DATA_MODULE={args['data_module']} but {DM.__name__} is loaded")
+    if "stack_planes" in args:
+        if (args.get("pair_feat") != "stackall" or nv != args["stack_planes"]
+                or IN_CH.get(dmode) != nv or len(poses_for(dmode) or ()) != 1):
+            raise RuntimeError("checkpoint stack_planes, data mode or pose count do not match")
+    if getattr(DM, "__name__", None) == "data_ambi":
+        for key, value in DM.checkpoint_input(dmode).items():
+            if args.get(key) != value:
+                raise RuntimeError(f"checkpoint {key}={args.get(key)} != loaded data_ambi {value}")
     for key, env, dflt in (("stft_hop", "HOP", 160), ("stft_win", "WIN", 400), ("stft_nfft", "N_FFT", 512),
                            ("stft_window", "WINDOW", getattr(DM, "WINDOW", 0))):
         want = args.get(key, dflt)                # input-resolution study; the released recipe is 160/400/512

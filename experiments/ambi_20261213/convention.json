@@ -1,0 +1,56 @@
+{
+  "normalization": "SN3D",
+  "frame": "world_fixed",
+  "axis_sh_to_zero_yaw_erp": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      -1,
+      0
+    ],
+    [
+      0,
+      0,
+      -1
+    ]
+  ],
+  "channel_order": "ACN",
+  "basis": "sh.py:beam_matrix, real without Condon\u2013Shortley phase, Y00=1",
+  "axis_definition": "axis_sh_to_zero_yaw_erp maps SH column vectors to the zero-yaw ERP frame. For world_fixed, axis_sh_to_front_erp = (H @ Q @ H).T @ axis_sh_to_zero_yaw_erp; for agent_turning it equals axis_sh_to_zero_yaw_erp. H is habitat_from_erp and Q is the front step's Habitat local-to-world rotation (wxyz in locations.json). Apply axis_sh_to_front_erp.T to each front ERP ray before evaluating the basis.",
+  "erp": {
+    "ray_source": "model/oaa.py:_dir_pe",
+    "pose_sign_source": "train_oaa.py (yaw_flip) and AMBI_ROOT locations.json",
+    "coordinates": "x right, y up, z forward (left-handed view coordinates)",
+    "forward": "azimuth zero at the center boundary, between columns 15 and 16 on the coarse grid",
+    "latitude_order": "south to north",
+    "azimuth_order": "negative pi to positive pi, pixel centers",
+    "ray_xyz": [
+      "cos(el)*sin(az)",
+      "sin(el)",
+      "cos(el)*cos(az)"
+    ],
+    "habitat_from_erp": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        -1
+      ]
+    ]
+  },
+  "x1_estimator": "energy_centroid",
+  "x1_search": "results/x1_convention_search.json"
+}
