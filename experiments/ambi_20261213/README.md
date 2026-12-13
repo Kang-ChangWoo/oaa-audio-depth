@@ -125,3 +125,33 @@ wave amb0. X3 one arm. Total planned <= 14 GPU-h; no arm above 3 GPU-h.
   echo; it is a baseline, not a claim.
 - Not found: dense panoramic depth from Ambisonic or spherical-array echoes, or a study isolating the
   vertical components for dense geometry. "Not found" is the result of one search, not a novelty claim.
+
+## X1 result (2026-12-13, CPU; `results/x1_convention_search.json`, `results/x1_val.json`)
+
+- Convention found (registered reading met): ACN, SN3D, frame fixed in the world, axes diag(1, -1, -1)
+  to the zero-yaw ERP frame. Train (320 images) direction Spearman 0.870, margin to the next symmetry
+  class +0.083 (paired 95% CI +0.075 to +0.093); wrong-yaw controls 0.280 / 0.028 / 0.282. Frozen in
+  `convention.json`. Range estimator chosen on train: energy centroid.
+- Information-present reading NOT met as registered: val (1,200) table-metric MAE for orders 1..5 =
+  0.762 / 0.772 / 0.846 / 0.926 / 0.988 m against the train-mean depth map 0.751 m. The order-5 image is
+  0.237 m worse than the mean map, and MAE gets worse as the order rises.
+- What is present: the ordering of ranges over directions. Per-image direction Spearman for orders 1..5 =
+  0.782 / 0.892 / 0.905 / 0.893 / 0.884, mean map 0.437. So the untrained image ranks near and far
+  directions well but its metres are wrong (the energy centroid is not a calibrated range). This is the
+  same pattern as the earlier binaural model-free readers (needs a learned reader); it is not evidence
+  for or against X2. No calibration is fitted after the fact.
+- X2 / X3 start condition (convention found) is met.
+
+## Amendment 1 (2026-12-13, before any X2 / X3 number exists): definition of amb5h
+
+X1 shows the stored polar axis lies along the ERP forward axis, not the vertical, so the registered
+"sectoral components" are not a horizontal subset (the 11 planes would have rank 6). amb5h is redefined
+as 11 beams equally spaced on the horizon ring, formed with the full order-5 weights. Each such beam is
+symmetric about the horizontal plane, so the arm keeps order-5 azimuth resolution and cannot tell up
+from down. The reading is unchanged. Arms sbin8 and amb0 were already training when this was written;
+neither depends on it.
+
+## Amendment 2 (2026-12-13): cards
+
+All arms run on two cards of one node, two at a time: sbin8 and amb0 first (independent of the
+convention), then amb5 and amb3, then amb1 and amb5h. Approved budget for X2 + X3: 14 GPU-h.

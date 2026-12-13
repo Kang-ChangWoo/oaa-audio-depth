@@ -87,9 +87,9 @@ class RotSet(replica._Base):
         order, horiz, _, convention = _input_config(mode)
         self.split, self.mode = split, _mode(order, horiz)
         self.samples = replica._index(split)
-        # Sectoral indices are defined in the stored ACN frame fixed by X1.
-        self.channels = [n * (n + 1) + m for n in range(6) for m in range(-n, n + 1)
-                         if abs(m) == n] if horiz else slice((order + 1) ** 2)
+        # amb5h (README amendment 1): 11 full order-5 beams on the horizon ring. The stored polar axis is
+        # not the vertical (X1), so raw sectoral channels are not a horizontal subset.
+        self.channels = slice((order + 1) ** 2)
         self.beams = {}
         self.yaw_keys = {}
         if order:
