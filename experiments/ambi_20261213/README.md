@@ -214,7 +214,7 @@ because it carries more range information; the spread and slope grow up to order
 Why the late bias grows with order is not established here (untested guess: a narrower beam rejects the
 strong early returns arriving from other directions, so the late diffuse tail weighs more in it).
 
-## X2 / X3 result (seed 0, recorded 12-14 07:24 KST from `date`)
+## X2 / X3 result (seed 0, recorded 12-13 22:22 KST from `date`)
 
 All six arms finished 40 epochs (exit 0), scored with `score.sh` from `best.pth`; files
 `results/pair_*.json`. Test = 1200 images, 3 scenes; metric and rule as registered.
