@@ -213,3 +213,45 @@ bias is what makes MAE rise with order. Order 1 has the smallest bias because it
 because it carries more range information; the spread and slope grow up to order 3 and then stop.
 Why the late bias grows with order is not established here (untested guess: a narrower beam rejects the
 strong early returns arriving from other directions, so the late diffuse tail weighs more in it).
+
+## X2 / X3 result (seed 0, recorded 12-14 07:24 KST from `date`)
+
+All six arms finished 40 epochs (exit 0), scored with `score.sh` from `best.pth`; files
+`results/pair_*.json`. Test = 1200 images, 3 scenes; metric and rule as registered.
+
+| arm | planes | test MAE (m) | val MAE (m) | val 11-90 deg placement part (m) |
+|---|---|---|---|---|
+| amb0 (omni) | 1 | 0.6133 | 0.6480 | 0.2199 |
+| sbin8 (binaural, 4 yaws) | 8 | 0.3006 | 0.3405 | 0.1250 |
+| amb1 | 4 | 0.2479 | 0.2780 | 0.1047 |
+| amb3 | 16 | 0.2166 | 0.2238 | 0.0801 |
+| amb5h (horizon ring) | 11 | 0.2301 | 0.2415 | 0.0845 |
+| amb5 | 36 | 0.2101 | 0.2200 | 0.0780 |
+
+Registered readings:
+- R1 (amb5 vs amb1): **met**. Test difference 0.0379 m, image CI 0.0345..0.0414, scenes
+  +0.0227 / +0.0809 / +0.0100 (office_4 is only just positive).
+- R2 (amb5 vs sbin8): **met**. Test difference 0.0905 m, CI 0.0844..0.0967, scenes
+  +0.0969 / +0.0935 / +0.0812; amb5 better on 92 % of test images.
+- R3 (val placement part): **met**. 0.1250 -> 0.0780 m, 0.0470 m lower (bar 0.010 m).
+- R4 (reported only): amb5 0.2101 m vs the channel-wise binaural reference ctrlw4 0.2377 / 0.2560 m.
+  Not a like-for-like pair (different reader, ctrlw4 not rerun here). Note that the stacked binaural
+  control (0.3006 m) is 0.045-0.063 m worse than ctrlw4, so most of the R2 margin is against a weak
+  reader of the binaural input; against ctrlw4 the margin shrinks to 0.028-0.046 m, unpaired.
+- X3 (amb5 vs amb5h): **not met**. Test difference 0.0200 m, CI 0.0163..0.0236, but scenes
+  +0.0117 / +0.0511 / -0.0028 do not agree (office_4 opposite sign). Elevation bands, test, amb5h -> amb5:
+  |lat|<30 0.3138 -> 0.2959, 30-60 0.1674 -> 0.1447, >60 0.0978 -> 0.0893. Reading by the rule:
+  no supported effect of the vertical part.
+
+Described, not registered readings:
+- Ladder: 0.6133 (omni) -> 0.2479 (order 1) -> 0.2166 (order 3) -> 0.2101 (order 5). Order 3 -> 5 is
+  0.0065 m (CI 0.0046..0.0085, scored after the fact as an extra pair), inside the 0.014 m floor: the gain
+  is not read beyond order 3. Order 1 already beats sbin8 by 0.0527 m (CI 0.0463..0.0591, all scenes).
+- sbin8 vs amb0: omni is 0.3126 m worse, all scenes.
+
+Limits: one seed; one dataset; ideal simulated SH receiver; plane counts differ between arms; stacked
+reader only. The amb5 run had stalled epochs (epoch times up to 5764 s against 204 s normal, cause not
+investigated, most likely storage); training content is unaffected (deterministic, same 40 epochs), but
+card time was 5.4 h for that arm. Card time used: about 15.4 h in total against the 14 GPU-h approval
+(sbin8 2.0, amb0 1.9, amb3 2.1, amb5h 2.1, amb5 5.4, amb1 1.9, scoring 0.1). The registered seed-1 pair
+(sbin8, amb5) is therefore NOT started; it needs about 4 GPU-h more and a new approval.
