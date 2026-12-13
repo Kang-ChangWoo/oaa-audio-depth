@@ -31,13 +31,13 @@ class LayoutHead(nn.Module):
     """Ray tokens on the 16x32 ERP lattice -> 8 whole-sector means and 2x8 upper / lower means, in [0,1]."""
     def __init__(self, C):
         super().__init__()
-        self.half = nn.Sequential(nn.Linear(C, 256), nn.GELU(), nn.Linear(256, 1))
-        self.full = nn.Sequential(nn.Linear(C, 256), nn.GELU(), nn.Linear(256, 1))
+        self.half_mlp = nn.Sequential(nn.Linear(C, 256), nn.GELU(), nn.Linear(256, 1))
+        self.full_mlp = nn.Sequential(nn.Linear(C, 256), nn.GELU(), nn.Linear(256, 1))
 
     def forward(self, tok, lh, lw):
         x = tok.float().transpose(1, 2).reshape(len(tok), -1, lh, lw)
-        half = self.half(F.adaptive_avg_pool2d(x, (2, SECTORS)).permute(0, 2, 3, 1))[..., 0]     # (B,2,8)
-        full = self.full(F.adaptive_avg_pool2d(x, (1, SECTORS)).permute(0, 2, 3, 1))[..., 0, :, 0]  # (B,8)
+        half = self.half_mlp(F.adaptive_avg_pool2d(x, (2, SECTORS)).permute(0, 2, 3, 1))[..., 0]     # (B,2,8)
+        full = self.full_mlp(F.adaptive_avg_pool2d(x, (1, SECTORS)).permute(0, 2, 3, 1))[..., 0, :, 0]  # (B,8)
         return torch.sigmoid(torch.cat((full, half.flatten(1)), 1))
 
 
