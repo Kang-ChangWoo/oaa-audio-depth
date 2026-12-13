@@ -28,6 +28,54 @@ from core.metrics import cos_lat
 POSTHOC = os.environ.get("POSTHOC_GT_MASK") == "1"
 OUTPUT = HERE / "results" / ("layout_prior_audio_check_val_posthoc_gtmask.json" if POSTHOC else "layout_prior_audio_check_val.json")
 N_BOOT = 10000
+# Sanity gates of PREREG_audio_layout_prior_20261213.md, enforced (review 2026-12-13 22:07): statistic = the MEAN
+# over val images, tolerance 0.001 m, both as registered. A failed gate writes <name>_INVALID.json and exits 3.
+GATE_TOL_M = 0.001
+ORACLE_64x128_ARCHIVED_M = 0.265060      # results/layout_prior_check_val.json, d_knn_aligned
+
+
+def archived_audio(run_dir):
+    """Archived per-image val scores of a run (run directory first, then the copy kept in results/)."""
+    for path in (Path(run_dir) / "perimage_val_best.json",
+                 HERE / "results" / f"{Path(run_dir).name}__perimage_val_best.json"):
+        if path.exists():
+            d = json.load(open(path))
+            if d.get("split") == "val" and d.get("ckpt") == "best":
+                return np.asarray(d["per_image_mae_m"], dtype=np.float64)
+    return None
+
+
+def mean_gate(what, now_m, archived_m):
+    """Registered gate: |mean now - mean archived| <= 0.001 m. A missing archive fails the gate."""
+    diff = None if archived_m is None else abs(float(now_m) - float(archived_m))
+    return {"what": what, "statistic": "absolute difference of the mean over val images, metres",
+            "now_m": float(now_m), "archived_m": None if archived_m is None else float(archived_m),
+            "abs_diff_m": diff, "tolerance_m": GATE_TOL_M, "passed": bool(diff is not None and diff <= GATE_TOL_M)}
+
+
+def audio_gate(run_dir, per_image_now):
+    arch = archived_audio(run_dir)
+    gate = mean_gate(f"audio model {Path(run_dir).name} reproduces its archived val score",
+                     np.mean(per_image_now), None if arch is None else arch.mean())
+    # Reference only, not the gate: largest single-image difference.
+    same = arch is not None and len(arch) == len(per_image_now)
+    gate["reference_max_abs_per_image_diff_m"] = float(np.abs(np.asarray(per_image_now) - arch).max()) if same else None
+    return gate
+
+
+def finish(out, gates, path):
+    """Write the result with its gate verdict. Any failed gate: INVALID file name, exit code 3."""
+    ok = bool(gates) and all(g["passed"] for g in gates)
+    out = {"status": "VALID" if ok else "INVALID (a registered sanity gate failed; no number below may be used)",
+           "gates": gates, **out}
+    if not ok:
+        path = path.with_name(path.stem + "_INVALID.json")
+    path.write_text(json.dumps(out, indent=1, allow_nan=False) + "\n")
+    if not ok:
+        failed = [g["what"] for g in gates if not g["passed"]] or ["no gate was evaluated"]
+        print(f"INVALID: gate failed ({'; '.join(failed)}) -> {path}", file=sys.stderr, flush=True)
+        raise SystemExit(3)
+    return out
 
 
 def pool(depth, mask):
@@ -135,14 +183,15 @@ def main():
                          "by_scene": by_scene(O), "per_image_mae_m": O.tolist()},
         "runs": {},
     }
+    gates = [mean_gate("oracle kNN prior at 64x128 reproduces the archived score",
+                       oracle_coarse.mean(), ORACLE_64x128_ARCHIVED_M)]
     ones = mask if POSTHOC else torch.ones_like(mask)
     out["valid_fraction_by_scene"] = by_scene(mask.flatten(1).mean(1).numpy())
     if POSTHOC:
         out["posthoc"] = "descriptor of the prediction uses the GT validity mask; not the registered comparison"
     for rd, pred in runs.items():
         A = native_mae(pred, depth, mask, md)
-        archived = Path(rd) / "perimage_val_best.json"
-        arch = np.array(json.load(open(archived))["per_image_mae_m"]) if archived.exists() else None
+        gates.append(audio_gate(rd, A))
         # Inference-time descriptor: every pixel of the prediction counts, no GT validity mask.
         pred_c, cover = pool(pred, ones)
         pred_desc, _ = prior.descriptor(prior.column_sums(pred_c, cover * lat))
@@ -150,16 +199,16 @@ def main():
         P = native_mae(upsample(knn(pred_desc), H, W), depth, mask, md)
         rng = np.random.default_rng(0)
         out["runs"][rd] = {
-            "audio": {"mae_m": float(A.mean()), "by_scene": by_scene(A), "per_image_mae_m": A.tolist(),
-                      "max_abs_diff_vs_archived_perimage": None if arch is None else float(np.abs(A - arch).max())},
+            "audio": {"mae_m": float(A.mean()), "by_scene": by_scene(A), "per_image_mae_m": A.tolist()},
             "audio_fed_prior": {"mae_m": float(P.mean()), "by_scene": by_scene(P), "per_image_mae_m": P.tolist()},
             "descriptor_mae_m_pred_vs_gt": float(np.abs(pred_desc - gt_desc).mean() * md),
             "prior_minus_audio": {**boot(P - A, rng), "by_scene": by_scene(P - A)},
             "oracle_minus_audio": {**boot(O - A, rng), "by_scene": by_scene(O - A)},
             "prior_minus_oracle": {**boot(P - O, rng), "by_scene": by_scene(P - O)},
         }
-    OUTPUT.write_text(json.dumps(out, indent=1, allow_nan=False) + "\n")
-    brief = {"oracle_prior": {k: out["oracle_prior"][k] for k in ("mae_m_64x128", "mae_m", "by_scene")}}
+    out = finish(out, gates, OUTPUT)
+    brief = {"status": out["status"], "gates": gates,
+             "oracle_prior": {k: out["oracle_prior"][k] for k in ("mae_m_64x128", "mae_m", "by_scene")}}
     for rd, r in out["runs"].items():
         brief[rd] = {k: ({kk: vv for kk, vv in v.items() if kk != "per_image_mae_m"} if isinstance(v, dict) else v)
                      for k, v in r.items()}

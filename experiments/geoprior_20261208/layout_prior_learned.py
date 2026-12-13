@@ -18,7 +18,7 @@ from torch import nn
 from torch.nn import functional as F
 from core.data import get_data_module
 from core.metrics import cos_lat
-from layout_prior_audio_check import predict, native_mae, boot
+from layout_prior_audio_check import predict, native_mae, boot, audio_gate, finish
 
 SECTORS, EPOCHS, BATCH, LR, WD = 8, 200, 32, 3e-4, 1e-4
 
@@ -146,8 +146,8 @@ def main():
            "train_mae_m_first_last": [log[0], log[-1]], "train_minutes": (time.time() - t0) / 60,
            "dataset": "data_0422/off3/r8, original files", "split": "val", "n_val": len(val),
            "bootstrap": {"unit": "image", "n": 10000, "seed": 0}, "runs": {}}
-    gt = None
-    for rd in a.runs:
+    gt, gates = None, []          # gate (same statistic and tolerance as the kNN registration): each audio run
+    for rd in a.runs:              # must reproduce the mean of its archived per-image val scores within 0.001 m
         pred, depth, mask, ids, run_md = predict(rd, DM, dev)
         if ids != list(range(len(val))) or run_md != md:
             raise ValueError("Unexpected val order or max depth")
@@ -160,6 +160,7 @@ def main():
         elif not (torch.equal(gt[0], depth) and torch.equal(gt[1], mask)):
             raise ValueError("Runs disagree on val targets")
         A = native_mae(pred, depth, mask, md)
+        gates.append(audio_gate(rd, A))
         P = native_mae(apply(pred, torch.ones_like(mask)), depth, mask, md)   # no GT depth or mask at inference
         PM = native_mae(apply(pred, mask), depth, mask, md)                  # diagnostic: GT validity mask, no GT depth
         rng = np.random.default_rng(0)
@@ -172,7 +173,7 @@ def main():
             "audio_minus_audio_fed_prior": {**boot(A - P, rng), "by_scene": by_scene(A - P)},
         }
     dst = HERE / "results" / f"layout_prior_learned_val_s{a.seed}.json"
-    dst.write_text(json.dumps(out, indent=1, allow_nan=False) + "\n")
+    out = finish(out, gates, dst)
     for k in ("oracle_prior",):
         out[k].pop("per_image_mae_m")
     for r in out["runs"].values():
