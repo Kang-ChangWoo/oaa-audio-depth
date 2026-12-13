@@ -1,0 +1,127 @@
+# ambi_20261213 — does a single higher-order Ambisonic echo place ranges better than four binaural rotations?
+
+Registered 2026-12-13, before any result exists. Line: HEAR360 B (new-contribution search).
+
+## Why this, and what is already closed
+
+The full-pair model's error is mostly angular placement at the 11-90 degree scale (VERIFIED_KNOWLEDGE,
+angular-scale decomposition). The four-yaw binaural rig samples only first-order circular harmonics plus
+the second-order cosine; the vertical component is unsampled (docs/HEAR360_DIAGNOSTIC_DRAFT.md). Every
+attempt to get more placement out of the SAME measurement is closed in FAILED_DIRECTIONS.md: phase / ILD /
+IPD / ITD inputs, short-window STFT, relative-pose attention, second-heading selection, SSL encoder init,
+decoder pretraining and range-profile priors, cyclic averaging, GCC-PHAT, backbone swaps, pose-corrected
+averaging over neighbouring positions. None of these is repeated here.
+
+What is new is the measurement. The April Replica capture already holds Ambisonic impulse responses of
+order 1, 3 and 5 (4 / 16 / 36 channels) at exactly the poses of the binaural set (same 18 scenes, 400
+steps each, same renderer settings: 48 kHz, 20,000 indirect rays, materials off, source and receiver at
+the same point). They were never used for depth. No rendering is needed.
+
+Rig facts used in the design: source, receiver and depth camera coincide, so a first-order return at
+delay t from direction d is a surface point at range c t / 2 along d; the order-N receiver resolves
+direction at roughly 180/N degrees. The Ambisonic direct arrival is at sample 0 and only in channel 0
+(binaural: sample ~49, HRTF delay). Two renders of the same position differ by ray-tracing noise
+(omni-channel correlation ~0.8 between yaw steps), so arms that should differ only in order are cut from
+ONE order-5 render by truncation, not taken from the separately rendered order-1 / order-3 files.
+
+## Common definitions
+
+- Data: Replica off3 split (train 12 scenes 4,800 / val 1,200 / test 1,200), targets and metric unchanged
+  (stored z-depth, 256x512, per-image cos-latitude x mask weighted MAE, mean over images).
+- Ambisonic input: unnormalised order-5 response of the FRONT step only (one capture), first 2,799
+  samples (58.3 ms), truncated to order N = first (N+1)^2 channels.
+- Beams: (N+1)^2 fixed directions (Fibonacci sphere, in the front step's ERP frame), beam signal =
+  sum_nm Y_nm(direction) a_nm(t). Real signals, then the reference magnitude STFT (512 / 400 / 160),
+  one plane per beam. Magnitude of raw SH channels would lose the sign that carries direction; beams
+  keep direction in magnitude, as the binaural ears do.
+- Convention (channel order, normalisation, axes, whether the stored frame turns with the agent) is not
+  documented for these files. It is fixed by X1 on TRAIN scenes only and then frozen.
+- Noise floor for trained arms: 0.014 m (deterministic seed term at full pairs). A difference counts only
+  if it exceeds 0.014 m, the image-level CI lower end is above 0.010 m, and all three test scenes agree.
+- Seeds: seed 0 first. Seed 1 only for the pair named in each experiment, never more than two.
+
+## X1 — model-free acoustic image (CPU)
+
+Question: is range-by-direction information physically present in one order-N echo, before any learning?
+
+Method: plane-wave beams on a 16x32 ERP grid; per direction, envelope of the beam signal; range estimate
+= c t / 2 at (a) first arrival above a threshold relative to the beam's peak, (b) energy centroid.
+Threshold and estimator are chosen on train scenes. z-depth targets are converted to range with
+range = z / max|ray component| for the comparison and the estimate is converted back for the table
+metric. Convention search on 4 train scenes (80 steps each): ACN order, {N3D, SN3D}, 48 signed axis
+permutations, {frame fixed in the world, frame turning with the agent}; score = mean per-image Spearman
+correlation between estimated and true range over directions.
+
+Readings, fixed now:
+- Convention found: the best convention beats every convention outside its symmetry class by a clear
+  margin AND a wrong-yaw control (beams rotated by 90 / 180 / 270 degrees) falls to the level of the
+  others. If not found, X2 and X3 do not start and this is reported.
+- Information present: val per-image MAE of the order-5 image below the train-mean depth map (0.751 m),
+  and not increasing as the order drops 5 -> 3 -> 1 would contradict the premise. Reported for orders
+  1..5 with the per-image direction correlation.
+- No pass bar on absolute accuracy: earlier model-free binaural readers sat at 1.10 m; the image is a
+  diagnostic and a figure, not a method.
+
+## X2 — order ladder with a learned reader (GPU, <= 3 GPU-h per arm, seed 0)
+
+Question: with the same network and recipe, does accuracy improve with Ambisonic order, and does one
+order-5 capture beat four binaural rotations?
+
+Harness: `train_oaa.py`, single observation with all planes stacked in the stem (the existing stackall
+path), deterministic, 40 epochs, warmup 4, lr 5e-4, batch 3 x accum 11, no observation dropout (one
+observation). Validation-selected `best.pth`, scored per image on test and val.
+
+| arm | input | planes |
+|---|---|---|
+| sbin8 | binaural, 4 yaws x 2 ears (reference input, stacked) | 8 |
+| amb1 | order-1 beams | 4 |
+| amb3 | order-3 beams | 16 |
+| amb5 | order-5 beams | 36 |
+| amb0 (second wave) | omni channel only | 1 |
+
+Readings, fixed now (rule = the noise-floor rule above):
+- R1 order: amb5 better than amb1 by the rule. Ladder reported as is; a non-monotone step inside
+  0.014 m is not read.
+- R2 one capture vs four rotations: amb5 better than sbin8 by the rule.
+- R3 mechanism: the 11-90 degree placement part of the val error (`err_scale_decomp.py`) is at least
+  0.010 m lower for amb5 than for sbin8.
+- R4 against the channel-wise reference (ctrlw4, test 0.2377 / 0.2560 on two seeds): reported, not a
+  pass bar; the stacked reader is weaker than the channel-wise one by construction.
+- If R2 passes: seed 1 for sbin8 and amb5 (one more pair), then the channel-wise / pose-aware reader for
+  beams is the next design step. If R2 fails: recorded as "no supported gain from order-5 beams with a
+  stacked reader"; no further arms without a new reason.
+- Caveats written now: single dataset, simulated ideal SH receiver (no array aliasing, no sensor noise),
+  36 planes vs 8 is more input, and sbin8 uses four emissions where amb5 uses one.
+
+## X3 — does the vertical part matter? (GPU, one arm, <= 3 GPU-h, seed 0)
+
+amb5h: only the sectoral components (|m| = n, 11 channels) of the same order-5 render, 11 beams on the
+horizon ring. Reading: amb5 better than amb5h by the rule -> the elevation components carry depth
+information the yaw-only rig cannot sample; error also reported in three elevation bands
+(|lat| < 30, 30-60, > 60 degrees). Otherwise: no supported effect of the vertical part.
+
+## Budget
+
+X1 CPU only. X2 first wave 4 arms (~2 GPU-h each, measured 168 s/epoch for stackall earlier), second
+wave amb0. X3 one arm. Total planned <= 14 GPU-h; no arm above 3 GPU-h.
+
+## Related work checked before registration (2026-12-13; [abstract only] unless marked)
+
+- Yun, Na, Kim, "Dense 2D-3D Indoor Prediction with Sound via Aligned Cross-Modal Distillation", ICCV 2023
+  [body read]: audio-only ERP depth with a co-located sweep, binaural input only. Closest task.
+- Zhu, Rahtu, Zhao, "Beyond Visual Field of View", arXiv 2207.01136 [body read]: binaural echoes at four
+  headings rendered from Ambisonic responses, plus RGB; Ambisonics is never the network input.
+- Yeon et al., "EchoScan", TASLP 2024 [body read]: six-microphone ring -> floorplan and height map; no
+  array-resolution ablation.
+- Poschadel et al., "Room Geometry Estimation from Higher-Order Ambisonics Signals using CRNNs", AES 150,
+  2021: each added order (up to 4) improves three shoebox dimensions from passive recordings. Closest
+  "order ladder"; the output is three numbers, not a depth map.
+- Same group, "DOA Estimation of Noisy Speech using CRNNs with HOA Signals", EUSIPCO 2021: order gains
+  hold in simulation but stop beyond order 2 on measured responses. This is the objection a
+  simulation-only ladder must expect; it is why the caveat "ideal SH receiver" is written above.
+- Classical range-by-direction imaging of spatial impulse responses: Tervo et al., Spatial Decomposition
+  Method, JAES 2013; Park and Rafaely, plane-wave decomposition, JASA 2005; Lovedee-Turner and Murphy,
+  3D reflector localisation with a spherical array, JASA 2019. X1 is this family applied to a monostatic
+  echo; it is a baseline, not a claim.
+- Not found: dense panoramic depth from Ambisonic or spherical-array echoes, or a study isolating the
+  vertical components for dense geometry. "Not found" is the result of one search, not a novelty claim.
