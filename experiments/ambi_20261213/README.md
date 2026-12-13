@@ -156,7 +156,7 @@ neither depends on it.
 All arms run on two cards of one node, two at a time: sbin8 and amb0 first (independent of the
 convention), then amb5 and amb3, then amb1 and amb5h. Approved budget for X2 + X3: 14 GPU-h.
 
-## Amendment 3 (2026-12-13 22:15, review item: input amplitude; written BEFORE the measurement)
+## Amendment 3 (2026-12-13 22:34 KST by commit time, review item: input amplitude; written BEFORE the measurement)
 
 The binaural arm reads peak-limited wav files; the Ambisonic arms read the renderer's unnormalised
 response (`data_ambi.py`, `__getitem__`). No input normalisation is on in the launcher, and the encoder
