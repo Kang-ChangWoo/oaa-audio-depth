@@ -155,3 +155,14 @@ neither depends on it.
 
 All arms run on two cards of one node, two at a time: sbin8 and amb0 first (independent of the
 convention), then amb5 and amb3, then amb1 and amb5h. Approved budget for X2 + X3: 14 GPU-h.
+
+## Amendment 3 (2026-12-13 22:15, review item: input amplitude; written BEFORE the measurement)
+
+The binaural arm reads peak-limited wav files; the Ambisonic arms read the renderer's unnormalised
+response (`data_ambi.py`, `__getitem__`). No input normalisation is on in the launcher, and the encoder
+stem is conv (with bias) -> GELU -> conv with no normalisation before it (`model/oaa.py`, ViewEncoder).
+Check: mean, std and per-plane mean of the model input (magnitude STFT planes) over the same 64 evenly
+spaced train samples for every arm. "Large" is fixed now: the ratio of the overall mean between sbin8
+and any Ambisonic arm is 3x or more in either direction. If large: the runs started so far are marked
+INVALID (input scale mismatch) and kept, and all arms restart with the same `--inst-norm`. If not: the
+numbers are recorded and the runs continue.
