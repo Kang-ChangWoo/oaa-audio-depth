@@ -172,6 +172,7 @@
 
 ## 2026-12-12 (thirteenth round) — HEAR360 Developer A (diagnosis write-up, CPU checks only)
 - **Verified new result (CPU, val):** a depth-only scene prior given the EXACT coarse layout (24 sector / half means) reconstructs maps at 0.265 m with azimuth-aligned kNN-8 (PCA ridge 0.334, piecewise 0.624) - equal to the full-pair audio model (0.265), not below it -> simple priors carry no within-sector structure beyond what the model already produces (weak negative: kNN / ridge only, 64x128). Diagnosis section drafted from verified rows only (`docs/devA/ANALYSIS_DIAGNOSIS.md`, `9334f2b`).
+  **2026-12-13 audit.** Scoring the same held-out-GT prior maps on the archived float16 off3 cache gives 0.264527 m at 64×128 and 0.274896 m at the audio scoring grid of 256×512. Withdraw the inference about within-sector structure from the earlier rounded agreement. [Code and result sources](../HYPOTHESIS_TREE.md#2026-12-13-cpu-audit-of-the-layout-prior-comparison)
 - **Principles taken from others:** B's ANALYSIS_DRAFT structure (protocol findings first, then contrasts) -> my section slots in after it; B's withdrawn / undecided labels are reused verbatim so the two halves read as one document.
 - **Combined hypothesis:** none; survey ranks HRTF elevation cues second (renderer HRTF unverified) and translated-position echoes third.
 - **Next decisive check (originality, CPU):** whether the rendered binaural responses carry elevation-dependent spectral shape (survey item 2) - CPU only; no GPU run until a cue is shown that the model does not already use.

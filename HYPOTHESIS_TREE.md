@@ -154,11 +154,38 @@ has ray queries, a per-observation pose embedding and a ray-to-observation geome
   aimed at coarse placement therefore has little headroom; not registered as a run. The remaining error is
   structure inside sectors (which surface, at which elevation / sub-sector position), which the input cues
   tried so far do not carry.
-- **Depth-only layout prior given coarse layout (2026-12-12, CPU, `layout_prior_check.py` by Codex Sol, reviewed;
-  `results/layout_prior_check_val.json`):** from the GT coarse layout alone (8 azimuth sectors x {whole, upper, lower}
-  = 24 means), priors fit on train depth maps reconstruct val maps (64x128) at: piecewise-constant 0.624 m,
-  PCA ridge 0.334, kNN-8 0.283, kNN-8 with best azimuth shift 0.265 m - equal to the full-pair audio model (0.265,
-  256x512), not below it, even though the descriptor here is EXACT (the model's own coarse layout is R^2 0.91).
-  Reading: simple depth-only scene priors do not hold within-sector structure beyond what the audio model already
-  produces; a learned prior would have to beat kNN retrieval by a wide margin to be worth a method. Weak negative
-  (simple priors only, 8 neighbours, lower resolution); the depth-only-prior direction is not registered as a run.
+- **Depth-only layout prior (2026-12-12, CPU).** Piecewise-constant 0.623716 m, PCA ridge 0.333663 m,
+  unaligned kNN-8 0.283157 m, and 0.265060 m when yaw-aligning the original eight neighbours. Treat this
+  as an oracle diagnostic. The rounded agreement with audio MAE came from different scoring grids and
+  different inputs. [Archived result](experiments/geoprior_20261208/results/layout_prior_check_val.json#L23-L30)
+
+### 2026-12-13 CPU audit of the layout-prior comparison
+
+- **Split and source.** Both scores target Replica `data_0422/off3` validation, 1,200 images in
+  `apartment_1`, `frl_apartment_4`, and `office_3`. The prior retrieves from 4,800 training maps.
+  Both paths use the same scene/front index. CPU re-aggregation gives **0.2651947285 m** for the full-pair
+  scratch checkpoint. The separate test score is 0.2377394986 m on three other scenes. [Validation scores](experiments/geoprior_20261208/results/geoF_ctrlw4_det_s0__perimage_val_best.json#L1) · [Test scores](experiments/geoprior_20261208/results/geoF_ctrlw4_det_s0__perimage_test_best.json#L1) · [Scene and sample index](data_0422.py#L73-L102) · [Data loader](data_0422.py#L294-L315) · [Prior split check](experiments/geoprior_20261208/layout_prior_check.py#L158-L170)
+- **Units and clamp.** Both targets are Replica cubemap z-depth in metres. The loader takes finite positive
+  pixels, clamps the normalized target to `[0, 1]`, and both evaluators restore the 10 m scale.
+  The audio output uses a sigmoid. The aligned kNN prediction stays in range through weighted averaging
+  of clamped training depths and a bounded train template. The prior scorer applies no prediction clamp,
+  so this bound does not extend to PCA ridge or the offset template. [Target preparation](data_0422.py#L285-L305) · [Depth units](VERIFIED_KNOWLEDGE.md#L40) · [Audio head](model/oaa.py#L1404-L1407) · [Prior averaging](experiments/geoprior_20261208/layout_prior_check.py#L76-L82) · [Neighbour maps](experiments/geoprior_20261208/layout_prior_check.py#L113-L128)
+- **Weighting and aggregation.** Both report cosine-of-latitude-weighted MAE per image, then average images
+  equally. The prior mask-averages each 4×4 target block before taking absolute error and weights
+  `64×128` cells by valid-pixel fraction times the coarse row-centre cosine. Audio scores individual
+  `256×512` pixels with a binary mask and fine row-centre cosine. The trainer's pooled `val_mae_m` serves
+  checkpoint selection. [Prior pooling](experiments/geoprior_20261208/layout_prior_check.py#L28-L43) · [Prior MAE](experiments/geoprior_20261208/layout_prior_check.py#L172-L188) · [Audio MAE](experiments/geoprior_20261208/score_perimage.py#L34-L50) · [Trainer scalar](experiments/geoprior_20261208/train_geo.py#L54-L72)
+- **CPU re-score on the archived float16 off3 cache.** Checked all 4,800 train and 1,200 val scene and pose
+  keys. The winning kNN variant gives **0.264527 m** at `64×128` (0.000533 m below the archived prior).
+  Repeating each prediction cell over its 4×4 block and using the audio scorer's `256×512` weighting and
+  aggregation gives **0.274896 m**. This is 0.010369 m above its own coarse-grid score and about 0.0097 m
+  above the archived audio score. The float16 cache supports an approximate cross-run comparison.
+  [CPU re-score code](experiments/geoprior_20261208/layout_prior_grid_check.py) · [CPU result](experiments/geoprior_20261208/results/layout_prior_grid_check_val.json)
+- **Information at inference.** The prior gets 24 absolute means from each held-out validation image's
+  own GT depths and valid mask (eight 45° sectors, each with whole, upper, and lower means). Retrieval
+  and yaw alignment use these descriptors, with candidate maps from train. Audio inference receives
+  four binaural magnitude-STFT pairs and rig poses. GT depth and mask enter its scorer after prediction.
+  The reported R² of 0.910 uses the GT mask to measure image-centred whole-sector offsets and covers a different target
+  from the prior's 24 inputs. [GT descriptors](experiments/geoprior_20261208/layout_prior_check.py#L55-L73) · [Yaw search](experiments/geoprior_20261208/layout_prior_check.py#L132-L155) · [Audio inputs](experiments/geoprior_20261208/_inp.py#L7-L11) · [Sector readout](experiments/geoprior_20261208/readout_check.py#L67-L84)
+- **Exact file parity and audio-conditioned kNN are not verified.** The original full-precision Replica
+  off3 renders and matching audio predictions or checkpoint were unavailable in the permitted local paths.

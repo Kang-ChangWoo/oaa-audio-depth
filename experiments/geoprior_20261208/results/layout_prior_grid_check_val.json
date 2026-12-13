@@ -1,0 +1,13 @@
+{
+  "dataset": "Replica data_0422/off3, archived float16 cache",
+  "prior": "d_knn_aligned",
+  "n_train": 4800,
+  "n_val": 1200,
+  "mae_m_64x128": 0.2645267183274667,
+  "mae_m_256x512": 0.27489574351658425,
+  "mae_m_256x512_by_scene": {
+    "apartment_1": 0.2743971181660891,
+    "frl_apartment_4": 0.27768462788313625,
+    "office_3": 0.2726054845005274
+  }
+}
