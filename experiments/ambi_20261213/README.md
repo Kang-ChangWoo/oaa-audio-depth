@@ -166,3 +166,50 @@ spaced train samples for every arm. "Large" is fixed now: the ratio of the overa
 and any Ambisonic arm is 3x or more in either direction. If large: the runs started so far are marked
 INVALID (input scale mismatch) and kept, and all arms restart with the same `--inst-norm`. If not: the
 numbers are recorded and the runs continue.
+
+### Amendment 3 result (2026-12-13; `results/input_amplitude_check.json`)
+
+| arm | planes | mean | std | max | per-plane mean (min - max) | mean / sbin8 |
+|---|---|---|---|---|---|---|
+| sbin8 | 8 | 0.2047 | 0.4426 | 17.79 | 0.193 - 0.219 | 1.00 |
+| amb0 | 1 | 0.1594 | 0.2206 | 2.48 | 0.159 - 0.159 | 0.78 |
+| amb1 | 4 | 0.1945 | 0.2407 | 5.40 | 0.194 - 0.196 | 0.95 |
+| amb3 | 16 | 0.2338 | 0.2859 | 11.67 | 0.212 - 0.271 | 1.14 |
+| amb5 | 36 | 0.2609 | 0.2977 | 12.88 | 0.235 - 0.313 | 1.27 |
+| amb5h | 11 | 0.2507 | 0.2973 | 13.28 | 0.236 - 0.263 | 1.22 |
+
+Every ratio is inside 0.78 - 1.27, far from the 3x threshold: the unnormalised Ambisonic response is on
+the same scale as the wav input (the stored responses are not an order of magnitude smaller). By the
+rule written above the runs continue and no `--inst-norm` restart is made. Left as a caveat: sbin8 has a
+heavier upper tail (std 0.44 and max 17.8 against 0.22 - 0.30 and 2.5 - 12.9).
+For the record, `--inst-norm` (`model/oaa.py`, OAA.forward) standardises log1p(magnitude) over the time
+axis separately for every plane and every frequency row. It would therefore remove the level difference
+between planes (between ears, between beams) at each frequency, which is the direction cue in magnitude,
+and keep only each plane's own time pattern. If normalisation is ever needed here, one common scale per
+sample (or per arm) keeps the between-plane ratios; it is a one-line change and costs a rerun of the arms.
+
+## Review note on X1 (2026-12-13; `x1_bias.py`, `results/x1_bias_val.json`, CPU, 750 val images)
+
+The X1 metre reading stays recorded as not met, but it is NOT used as evidence about whether range
+information is present: estimator and threshold were chosen by rank correlation on train scenes and the
+reading was in metres, and the chosen estimator (energy centroid over the whole 58 ms window) is late by
+construction.
+
+Measured (range in metres over the 16x32 directions; truth mean 2.10, median 1.75, std 1.36; window
+centre 5.00 m):
+
+| order | predicted mean | median | std | bias (pred - truth) | bias, near half | bias, far half | slope on truth |
+|---|---|---|---|---|---|---|---|
+| 1 | 2.43 | 2.45 | 0.64 | +0.33 | +0.89 | -0.02 | 0.27 |
+| 2 | 2.67 | 2.61 | 0.82 | +0.56 | +0.92 | +0.34 | 0.42 |
+| 3 | 2.84 | 2.78 | 0.92 | +0.74 | +1.02 | +0.57 | 0.47 |
+| 4 | 2.98 | 2.94 | 0.95 | +0.88 | +1.13 | +0.72 | 0.46 |
+| 5 | 3.08 | 3.07 | 0.97 | +0.98 | +1.24 | +0.82 | 0.46 |
+
+One line: the centroid is not pulled to the window centre (predicted mean 2.4 - 3.1 m, not 5 m); it is
+late by +0.33 m at order 1 rising to +0.98 m at order 5, most on near surfaces, and that growing late
+bias is what makes MAE rise with order. Order 1 has the smallest bias because its map is the flattest
+(std 0.64 against the truth's 1.36, slope 0.27), i.e. closest to a constant near the mean range, not
+because it carries more range information; the spread and slope grow up to order 3 and then stop.
+Why the late bias grows with order is not established here (untested guess: a narrower beam rejects the
+strong early returns arriving from other directions, so the late diffuse tail weighs more in it).

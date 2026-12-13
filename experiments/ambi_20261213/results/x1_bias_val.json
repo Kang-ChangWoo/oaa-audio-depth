@@ -1,0 +1,65 @@
+{
+ "split": "off3/val",
+ "n_images": 750,
+ "estimator": "energy_centroid",
+ "unit": "range in metres, cos-latitude weighted over 16x32 directions, valid pixels",
+ "window_centre_range_m": 5.0003,
+ "window_end_range_m": 10.0006,
+ "truth": {
+  "mean": 2.1011,
+  "median": 1.7469,
+  "std": 1.3641
+ },
+ "orders": {
+  "order_1": {
+   "mean": 2.4346,
+   "median": 2.4477,
+   "std": 0.6396,
+   "bias_pred_minus_truth": 0.3335,
+   "mean_abs_err": 0.8965,
+   "bias_near_half": 0.8932,
+   "bias_far_half": -0.0152,
+   "slope_pred_on_truth": 0.2693
+  },
+  "order_2": {
+   "mean": 2.665,
+   "median": 2.6141,
+   "std": 0.8229,
+   "bias_pred_minus_truth": 0.5639,
+   "mean_abs_err": 0.9286,
+   "bias_near_half": 0.9236,
+   "bias_far_half": 0.3398,
+   "slope_pred_on_truth": 0.4195
+  },
+  "order_3": {
+   "mean": 2.8445,
+   "median": 2.7845,
+   "std": 0.9155,
+   "bias_pred_minus_truth": 0.7434,
+   "mean_abs_err": 1.0462,
+   "bias_near_half": 1.0212,
+   "bias_far_half": 0.5703,
+   "slope_pred_on_truth": 0.4665
+  },
+  "order_4": {
+   "mean": 2.981,
+   "median": 2.9366,
+   "std": 0.9507,
+   "bias_pred_minus_truth": 0.8799,
+   "mean_abs_err": 1.1628,
+   "bias_near_half": 1.1346,
+   "bias_far_half": 0.7212,
+   "slope_pred_on_truth": 0.4621
+  },
+  "order_5": {
+   "mean": 3.0849,
+   "median": 3.0684,
+   "std": 0.9668,
+   "bias_pred_minus_truth": 0.9838,
+   "mean_abs_err": 1.2502,
+   "bias_near_half": 1.2421,
+   "bias_far_half": 0.8229,
+   "slope_pred_on_truth": 0.4576
+  }
+ }
+}
