@@ -178,8 +178,8 @@ re-read for Fphys.
 
 ## Fphys result (seed 0, recorded 12-14 16:08 KST, Mac date output)
 
-Run , 4,400 steps (11 epochs, last weights), 4,386,639 parameters, 0.66 s/step, about
-0.9 GPU-h with scoring. Files , . Reference gate
+Run `sphT1_Fphys_s0`, 4,400 steps (11 epochs, last weights), 4,386,639 parameters, 0.66 s/step, about
+0.9 GPU-h with scoring. Files `results/pair_G__Fphys.json`, `results/pair_F__Fphys.json`. Reference gate
 passed again (0.237739 m).
 
 | arm | test MAE (m) | test scenes apartment_2 / frl_apartment_5 / office_4 | val MAE (m) | val 11-90 deg placement part (m) |
