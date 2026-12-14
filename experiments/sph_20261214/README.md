@@ -156,3 +156,55 @@ Run on node B card 4, about 2 minutes, after the registration commit `bdd944e`.
   shell: that is the junction of this folder's observed block and the sibling's read. The inferred block
   has measured headroom only where a layout prior already helps (frl_apartment_4).
 - Limits as registered: squared-error energy, not the table MAE; val only; three scenes; no training.
+
+## 6. Extra arm F-meas for the sibling's frozen-token test T1 (registered 12-14 14:33 KST, Mac date output; before any score of it)
+
+Approved by HQ on 12-14 as one extra arm (about 1 GPU-h), registered separately; the sibling's four arms
+(G, F, F-tshuf, F-brand in `experiments/sphfield_20261214`) are not changed or rerun.
+
+What it is (`fmeas.py`): arm F with the ear's directional coefficients NOT learned. For each ear and each
+of the 16 token frequency rows (1.5 kHz per row) the coefficients are the degree <= 2 part of the measured
+directional POWER response `mean_f |sum_n G_n(f) Y_n(d)|^2` from section 1 (`results/ear_response_sh.npz`),
+normalised to sphere mean 1 and scaled once so that their RMS equals the standard deviation F starts from.
+The read `F(d, k) = sum_i sum_f P_ear(i)(f, R_i^T d) x[i, f, k]` is then the adjoint (back-projection) of
+the measured energy observation model. Everything else is arm F: same frozen tokens, same range head and
+decoder with the same initial weights (same RNG draws), optimiser, 11 epochs of 400 steps, batch 12, seed 0,
+last weights, same scorer. Trainable parameters 4,386,351 (F: 4,386,639; the 288 coefficients are fixed).
+
+Heading orientation, found while building the arm (reported to the sibling and HQ): the model's pose labels
+put heading slot o at ERP azimuth +o * 90 deg; the dataset turns the other way (slot o looks at -o * 90
+deg). `train_oaa.py` already says so at `--yaw-flip`; the reference checkpoint was trained with the flag
+off. Checked on data without any model (`yaw_sign_check.py`, 400 train samples, 2-8 kHz inter-ear level
+difference of each slot against a depth-derived left-minus-right nearness): slots 0 and 2, where both signs
+agree, r = +0.114 / +0.117; slots 1 and 3, r = +0.114 / +0.117 with the dataset sign and -0.114 / -0.117 with
+the model's labels. The correlation is weak but all four slots agree, and it matches the Ambisonic convention
+the sibling validated against depth. The measured response is a physical quantity, so F-meas places it at
+the physical yaw. Arm F takes the model's labels, so in F the shared ear pattern is turned by 180 deg at
+slots 1 and 3 (components with odd m get the wrong sign there). This is a confound of the F-meas vs F pair,
+written below, and a point for the sibling's reading of F.
+
+Gates, enforced in code (failure -> `fmeas_T1_INVALID.json`, exit 3): measured left / right ear pattern
+points to its own side at 1.5-7.5 kHz; the yaw check above has the stated signs; the frozen wrapper
+reproduces the stored reference test mean within 0.001 m; my rescoring of the sibling's stored weights
+reproduces the sibling's own test means within 0.001 m (where the sibling's result file exists).
+
+Rule (the sibling's): test split, per-image cos-latitude x mask MAE; a difference counts if > 0.014 m, the
+image-bootstrap 95 % CI lower end > 0.010 m, and all three test scenes agree. Readings, fixed now:
+- M1, F-meas better than F-brand by the rule -> the measured directional structure adds something a
+  random basis of the same size does not, at equal frozen evidence.
+- M2, F-meas vs F (learned): "learned better" by the rule -> on frozen tokens the fixed adjoint read is not
+  enough and the directivity has to be learned at this level; "fixed measured better" by the rule -> the
+  measured response at the physical orientation beats the learned one; neither -> no supported difference,
+  i.e. learning the response is not needed in this test. Because of the yaw confound, M2 does not separate
+  "fixed vs learned" from "physical vs labelled orientation"; separating them needs one more arm (F learned
+  at the physical yaw), which is the sibling's to register and is not run here.
+- F-meas vs G is reported with the same rule, description only. Val and per-scene numbers for every pair.
+
+Cost: 25-step timing run on the node A card, no metric computed: 0.745 s/step -> 0.91 GPU-h of training,
+about 1.05 GPU-h with scoring (F-meas plus rescoring of three stored arms).
+
+Limits written now: the frozen tokens are deep features after inter-observation fusion, not ear signals,
+so a physical response need not apply to them and a negative result says little about using the measured
+response at the input; rows above 7.5 kHz (11 of 16) use a fit that explains <= 0.5 of the ear signal on
+held-out scenes (<= 0.22 above 8 kHz); the power pattern is mostly non-negative, so this fixed read is close
+to a convex mixture, unlike a learned signed read; one seed, one dataset, simulated ears.

@@ -1,0 +1,22 @@
+{
+ "n": 400,
+ "depth_scale_note": "depth units cancel in the normalised side index",
+ "corr_ILD_vs_left_nearness": {
+  "slot0": {
+   "model_POSES_sign": 0.11393640448497568,
+   "dataset_sign_yaw_flip": 0.11393640448497568
+  },
+  "slot1": {
+   "model_POSES_sign": -0.11409335322334518,
+   "dataset_sign_yaw_flip": 0.11409335322334516
+  },
+  "slot2": {
+   "model_POSES_sign": 0.11668773573754282,
+   "dataset_sign_yaw_flip": 0.11668773573754276
+  },
+  "slot3": {
+   "model_POSES_sign": -0.11671377802787414,
+   "dataset_sign_yaw_flip": 0.1167137780278741
+  }
+ }
+}
