@@ -1,5 +1,7 @@
 # Delay-indexed spherical echo field (HEAR360 B, design + first test)
 
+> **Status (12-14 18:43 KST, review R1218-4): first test T1 closed, with a limit.** What is closed is the delay-indexed spherical read **on a frozen encoder that was trained with wrong heading labels (90 / 270 swapped)**. The case where the encoder too is trained with physical headings was not tested, and this must not be cited as a negative result on spherical reads in general. Reopening condition: if a reference model with physical heading labels is trained for another reason, rerun only G vs Fphys on that checkpoint (about 2 GPU-h). No retraining is done for this (HQ decision 12-14 18:43 KST: encoder about 8 GPU-h plus the two reads, about 10 GPU-h, and still only a frozen-token test). Correcting the read alone recovered 0.017 m of the 0.040 m deficit; that is not evidence that retraining would fail.
+
 Registered 2026-12-14 (time in the commit), before any result exists. Input stays the binaural
 8-channel echo (one ear pair at 4 headings). Ambisonics is NOT an input and NOT a training target here.
 The Ambisonic-input runs of `experiments/ambi_20261213/` are kept only as motivation and as an upper
@@ -194,6 +196,9 @@ Readings:
   floor), frl_apartment_5 0.0818 m worse. Val: 0.0077 m worse overall (CI 0.0032..0.0122);
   apartment_1 +0.0092, office_3 +0.0467 for Fphys, frl_apartment_4 0.0790 m worse. By the registered
   rule **this form is closed**; no end-to-end test is requested.
+  Limit of this verdict (added 12-14 18:43 KST, review R1218-4; the sentence above is kept as written):
+  What is closed is the delay-indexed spherical read **on a frozen encoder that was trained with wrong heading labels (90 / 270 swapped)**. The case where the encoder too is trained with physical headings was not tested, and this must not be cited as a negative result on spherical reads in general.
+  Reopening condition: if a reference model with physical heading labels is trained for another reason, rerun only G vs Fphys on that checkpoint (about 2 GPU-h). No retraining is done for this (HQ decision 12-14 18:43 KST: encoder about 8 GPU-h plus the two reads, about 10 GPU-h, and still only a frozen-token test). Correcting the read alone recovered 0.017 m of the 0.040 m deficit; that is not evidence that retraining would fail.
 - Fphys vs F (reported, not a registered reading): Fphys better by 0.0174 m on test
   (CI 0.0144..0.0205), all three test scenes (+0.0023 / +0.0388 / +0.0111); val +0.0229 m
   (CI 0.0202..0.0257; apartment_1 -0.0027). So the heading error did cost arm F, about 0.017 m, but

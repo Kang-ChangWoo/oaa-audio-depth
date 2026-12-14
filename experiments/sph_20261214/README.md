@@ -232,3 +232,10 @@ to a convex mixture, unlike a learned signed read; one seed, one dataset, simula
   were not yet in this clone when the scorer ran, so the rescoring gate had nothing to compare in-run; checked
   afterwards against them: my rescoring of the stored F / F-brand / G weights differs from the sibling test
   means by 4e-6 / 8e-6 / 1.3e-5 m (tolerance 0.001 m).
+- Limit of this conclusion (added 12-14 18:43 KST by the hear360-b session, review R1218-4): F-meas used the
+  same frozen encoder. What is shown is the fixed measured read **on a frozen encoder that was trained
+  with wrong heading labels (90 / 270 swapped)**. The case where the encoder too is trained with physical
+  headings was not tested, and this must not be cited as a negative result on spherical reads in general.
+  Reopening condition: if a reference model with physical heading labels is trained for another reason,
+  rerun only the read-out pair on that checkpoint (G vs Fphys, about 2 GPU-h; see
+  `experiments/sphfield_20261214/README.md`).
