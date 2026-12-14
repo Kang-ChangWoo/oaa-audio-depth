@@ -231,7 +231,7 @@ All six arms finished 40 epochs (exit 0), scored with `score.sh` from `best.pth`
 Registered readings:
 - R1 (amb5 vs amb1): **met**. Test difference 0.0379 m, image CI 0.0345..0.0414, scenes
   +0.0227 / +0.0809 / +0.0100 (office_4 is only just positive).
-- R2 (amb5 vs sbin8): **met**. Test difference 0.0905 m, CI 0.0844..0.0967, scenes
+- R2 (amb5 vs sbin8): **met by the registered rule, RENDER CONFOUND UNRESOLVED** (review 12-14 14:39 KST: the order ladder is cut from one order-5 render, sbin8 is a separately rendered binaural file; two renders of one position correlate about 0.8, so the 0.0905 m gap contains render-to-render noise that the 0.014 m seed floor does not cover; a binaural input synthesised from the same order-5 render is being built to give the clean value). Test difference 0.0905 m, CI 0.0844..0.0967, scenes
   +0.0969 / +0.0935 / +0.0812; amb5 better on 92 % of test images.
 - R3 (val placement part): **met**. 0.1250 -> 0.0780 m, 0.0470 m lower (bar 0.010 m).
 - R4 (reported only): amb5 0.2101 m vs the channel-wise binaural reference ctrlw4 0.2377 / 0.2560 m.
