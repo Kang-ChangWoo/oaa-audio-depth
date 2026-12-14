@@ -208,3 +208,27 @@ so a physical response need not apply to them and a negative result says little 
 response at the input; rows above 7.5 kHz (11 of 16) use a fit that explains <= 0.5 of the ear signal on
 held-out scenes (<= 0.22 above 8 kHz); the power pattern is mostly non-negative, so this fixed read is close
 to a convex mixture, unlike a learned signed read; one seed, one dataset, simulated ears.
+
+## 7. F-meas result (12-14 15:34 KST, Mac date output; VALID, all gates passed; seed 0, node A card, 0.80 GPU-h training + 0.17 GPU-h scoring)
+
+| arm (test / val MAE, m) | test | val | apartment_2 | frl_apartment_5 | office_4 |
+|---|---|---|---|---|---|
+| G, generic read (sibling) | 0.2437 | 0.2757 | 0.2914 | 0.2463 | 0.1932 |
+| F, learned directivity, labelled yaw (sibling) | 0.2833 | 0.3064 | 0.2864 | 0.3669 | 0.1966 |
+| **F-meas, measured directivity fixed, physical yaw** | **0.3355** | **0.3490** | 0.3140 | 0.4517 | 0.2408 |
+| F-brand, random basis (sibling) | 0.3525 | 0.3695 | 0.3311 | 0.4703 | 0.2562 |
+
+- M1 met, barely: F-meas is better than F-brand by 0.0170 m (CI 0.0147..0.0193; scenes +0.017 / +0.019 /
+  +0.015). The measured directional structure carries a little more than a random basis of the same size.
+- M2: **learned better**. F beats F-meas by 0.0522 m (CI 0.0491..0.0553; all three scenes, 0.028 / 0.085 /
+  0.044). On frozen tokens a fixed back-projection with the measured response is not enough; of F's gain
+  over the random basis (0.069 m) the fixed measured response recovers about a quarter. The yaw confound
+  works against F here (F has the mislabelled slots), so it does not explain F's lead.
+- Description: G beats F-meas by 0.0919 m in all three scenes (and beats F by 0.040 m in the pooled mean,
+  the sibling's R1 to judge). Train loss of F-meas at the last epoch 0.0187.
+- What it does and does not say: the fixed measured read is not admissible as the read-out on these
+  tokens; learning the read is needed at this level. It does not test the measured response at the input
+  (the tokens are deep features after fusion), and 11 of 16 rows rest on a weak fit. The sibling pair files
+  were not yet in this clone when the scorer ran, so the rescoring gate had nothing to compare in-run; checked
+  afterwards against them: my rescoring of the stored F / F-brand / G weights differs from the sibling test
+  means by 4e-6 / 8e-6 / 1.3e-5 m (tolerance 0.001 m).
