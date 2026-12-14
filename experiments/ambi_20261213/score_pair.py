@@ -85,7 +85,7 @@ def score_run(run_dir, device):
         ck = torch.load(handle, map_location="cpu", weights_only=False)
     args = ck["args"]
     module = args.get("data_module")
-    if module not in ("data_0422", "data_ambi"):
+    if module not in ("data_0422", "data_ambi", "data_ssyn"):
         raise ValueError(f"{run_dir.name}: unsupported data module {module!r}")
     if module == "data_ambi":
         os.environ.update(AMBI_ORDER=str(args["ambi_order"]), AMBI_HORIZ=str(args["ambi_horiz"]))

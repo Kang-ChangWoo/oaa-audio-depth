@@ -1,0 +1,551 @@
+{
+  "status": "pass",
+  "passed": true,
+  "criteria": {
+    "ceiling_ratio_at_least_0_85_by_band": {
+      "500-1000": true,
+      "1000-2000": true,
+      "2000-4000": true
+    },
+    "correct_beats_each_wrong_control": {
+      "lr_swapped": {
+        "relative_heading_slots": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "mean_correct_minus_control": {
+          "mag_stft_r": 0.10173229804321537,
+          "ild_r": 1.7435232581473052
+        },
+        "mag_stft_margin_passed": true,
+        "ild_margin_passed": true,
+        "passed": true
+      },
+      "reversed_rotation": {
+        "relative_heading_slots": [
+          1,
+          3
+        ],
+        "mean_correct_minus_control": {
+          "mag_stft_r": 0.11784242887631817,
+          "ild_r": 1.7408210584220398
+        },
+        "mag_stft_margin_passed": true,
+        "ild_margin_passed": true,
+        "passed": true
+      },
+      "offset_180": {
+        "relative_heading_slots": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "mean_correct_minus_control": {
+          "mag_stft_r": 0.11776375073911909,
+          "ild_r": 1.7399587653079385
+        },
+        "mag_stft_margin_passed": true,
+        "ild_margin_passed": true,
+        "passed": true
+      }
+    },
+    "lag_sign_beats_lr_swapped": true,
+    "input_amplitude_within_factor_3": true
+  },
+  "val_scenes": {
+    "apartment_1": 400,
+    "frl_apartment_4": 400,
+    "office_3": 400
+  },
+  "bands_hz": [
+    [
+      500,
+      1000
+    ],
+    [
+      1000,
+      2000
+    ],
+    [
+      2000,
+      4000
+    ],
+    [
+      4000,
+      8000
+    ],
+    [
+      8000,
+      16000
+    ]
+  ],
+  "lag_bands_hz": [
+    [
+      0,
+      1500
+    ],
+    [
+      500,
+      1000
+    ],
+    [
+      1000,
+      1500
+    ]
+  ],
+  "method": {
+    "mag_stft_r": "Pearson across band pixels of each resized STFT plane; mean over samples, slots and ears.",
+    "ild_r": "Pearson across samples of 10 log10(left / right window-FFT band energy), then mean across slots.",
+    "lag_sign": "Sign of the maximum L vs R cross-correlation after band-limiting; zero is a separate sign. Only 0\u20131500 Hz enters the gate; subbands are descriptive.",
+    "ceiling": "Same heading, two independent Ambisonic renders: front step vs target step. Slots 1\u20133 only; slot 0 would compare a render to itself.",
+    "synth_vs_render": "All four relative headings of each front step, including slot 0.",
+    "own_render_vs_render": "Each step synthesized from its own capture at its own yaw, counted once."
+  },
+  "ear_response": {
+    "response_file": "experiments/ambi_20261213/results-local/sibling-fit/results/ear_response_sh.npz",
+    "sha256": "543ce643ccfe2b41598274e9834cdbcd3b55d653217e68714db4c515a6e699e6",
+    "fit_code": "experiments/sph_20261214/observability.py",
+    "fit_code_sha256": "278a7adcf9b8fa33b2a16cdc0f07474e6a629c660ed0de6289bed2408eb1c290",
+    "estimator": "instrumental-variable least squares per 4096-point FFT bin",
+    "split": "Replica off3 train only",
+    "train_scenes": [
+      "apartment_0",
+      "frl_apartment_0",
+      "frl_apartment_1",
+      "frl_apartment_2",
+      "frl_apartment_3",
+      "hotel_0",
+      "office_0",
+      "office_1",
+      "office_2",
+      "room_0",
+      "room_1",
+      "room_2"
+    ],
+    "heading_order_deg_erp": [
+      0,
+      270,
+      180,
+      90
+    ]
+  },
+  "direct": "Zero sample 0 in all stored SH channels as in the fit, taper the final 256 samples, and add the fixed fitted complex intercept once per ear and heading before iFFT. Keep its delay and gain, consistent with the rendered r8 reader retaining direct sound.",
+  "convention_sha256": "a8a2fada85d7348729bcbaf321982b328f476b22cc18a2e835d0d7325f804521",
+  "cache_manifest_sha256": "429d7e2275655967178972456d8e840a5776cc3257892e52733f5e9ecfcdef4b",
+  "correlations": {
+    "synth_vs_render": {
+      "samples": 1200,
+      "headings_per_sample": 4,
+      "mag_stft_r": [
+        0.9087886593159392,
+        0.9013799113857153,
+        0.8806230403609987,
+        0.87383472479547,
+        0.8408339276500929
+      ],
+      "ild_r": [
+        0.7237383681277987,
+        0.9258812001821892,
+        0.9656653189109703,
+        0.9655301820930983,
+        0.9666297784567761
+      ],
+      "lag_sign_agreement": [
+        0.7047916666666667,
+        0.7829166666666667,
+        0.5479166666666667
+      ],
+      "lag_sign_both_zero": [
+        0.21666666666666667,
+        0.11333333333333333,
+        0.24041666666666667
+      ]
+    },
+    "ceiling": {
+      "samples": 1200,
+      "headings_per_sample": 3,
+      "mag_stft_r": [
+        0.9777740955667593,
+        0.9645316207809306,
+        0.945651046592451,
+        0.9221546536475853,
+        0.8631840371845997
+      ],
+      "ild_r": [
+        0.9798606043999807,
+        0.9898830884059849,
+        0.9922379378318537,
+        0.9944144083414157,
+        0.9941187764986753
+      ],
+      "lag_sign_agreement": [
+        0.8755555555555555,
+        0.8533333333333334,
+        0.8241666666666667
+      ],
+      "lag_sign_both_zero": [
+        0.2763888888888889,
+        0.14027777777777778,
+        0.3055555555555556
+      ]
+    },
+    "correct_independent_slots": {
+      "samples": 1200,
+      "headings_per_sample": 3,
+      "mag_stft_r": [
+        0.9087405258409029,
+        0.901232586972833,
+        0.8806122662163604,
+        0.8739209845259329,
+        0.8408183940176256
+      ],
+      "ild_r": [
+        0.7240716438451879,
+        0.9258670335065199,
+        0.9656888242608668,
+        0.965466882947721,
+        0.9665733932847433
+      ],
+      "lag_sign_agreement": [
+        0.7041666666666667,
+        0.7830555555555555,
+        0.5463888888888889
+      ],
+      "lag_sign_both_zero": [
+        0.21666666666666667,
+        0.11277777777777778,
+        0.24027777777777778
+      ]
+    },
+    "correct_quarter_turns": {
+      "samples": 1200,
+      "headings_per_sample": 2,
+      "mag_stft_r": [
+        0.9086769958210774,
+        0.9010631731468743,
+        0.8807345576748884,
+        0.8739969039370024,
+        0.8408219326099605
+      ],
+      "ild_r": [
+        0.7253055548080636,
+        0.9258252552117783,
+        0.9654600995540257,
+        0.9651821139289173,
+        0.9666971258683308
+      ],
+      "lag_sign_agreement": [
+        0.70375,
+        0.7845833333333333,
+        0.54
+      ],
+      "lag_sign_both_zero": [
+        0.21791666666666668,
+        0.11,
+        0.23916666666666667
+      ]
+    },
+    "own_render_vs_render": {
+      "samples": 1200,
+      "headings_per_sample": 1,
+      "mag_stft_r": [
+        0.908933059741042,
+        0.9018218846243673,
+        0.8806553627949317,
+        0.8735759456040658,
+        0.840880528547506
+      ],
+      "ild_r": [
+        0.7227385409756314,
+        0.9259237002091978,
+        0.9655948028612805,
+        0.9657200795292298,
+        0.9667989339728744
+      ],
+      "lag_sign_agreement": [
+        0.7066666666666667,
+        0.7825,
+        0.5525
+      ],
+      "lag_sign_both_zero": [
+        0.21666666666666667,
+        0.115,
+        0.24083333333333334
+      ]
+    },
+    "lr_swapped": {
+      "samples": 1200,
+      "headings_per_sample": 4,
+      "mag_stft_r": [
+        0.820733066242374,
+        0.7868474645443226,
+        0.7780141861463105,
+        0.6134814539479714,
+        0.618539526945021
+      ],
+      "ild_r": [
+        -0.7237383681277987,
+        -0.9258812001821892,
+        -0.9656653189109703,
+        -0.9655301820930983,
+        -0.9666297784567761
+      ],
+      "lag_sign_agreement": [
+        0.385625,
+        0.195,
+        0.555
+      ],
+      "lag_sign_both_zero": [
+        0.21666666666666667,
+        0.11333333333333333,
+        0.24041666666666667
+      ]
+    },
+    "reversed_rotation": {
+      "samples": 1200,
+      "headings_per_sample": 2,
+      "mag_stft_r": [
+        0.8168607203747066,
+        0.7702701239629909,
+        0.7498165956761882,
+        0.5529019226720409,
+        0.42025513387127783
+      ],
+      "ild_r": [
+        -0.7233835320698738,
+        -0.9199789669018513,
+        -0.9625097667205269,
+        -0.9630068392844863,
+        -0.965404237360133
+      ],
+      "lag_sign_agreement": [
+        0.35791666666666666,
+        0.18958333333333333,
+        0.5275
+      ],
+      "lag_sign_both_zero": [
+        0.18958333333333333,
+        0.10833333333333334,
+        0.20916666666666667
+      ]
+    },
+    "offset_180": {
+      "samples": 1200,
+      "headings_per_sample": 4,
+      "mag_stft_r": [
+        0.8172406080027841,
+        0.7706868087771924,
+        0.7495729420653194,
+        0.552950248454991,
+        0.42042242412352965
+      ],
+      "ild_r": [
+        -0.7218322647737984,
+        -0.9200177397467717,
+        -0.962741404182287,
+        -0.9633655934532082,
+        -0.9653301166667695
+      ],
+      "lag_sign_agreement": [
+        0.36020833333333335,
+        0.19375,
+        0.5233333333333333
+      ],
+      "lag_sign_both_zero": [
+        0.19145833333333334,
+        0.11104166666666666,
+        0.20895833333333333
+      ]
+    }
+  },
+  "mag_stft_ceiling_ratio": [
+    0.9294464472278403,
+    0.9345260351919985,
+    0.9312346700553301,
+    0.9476010573053167,
+    0.9741073646271253
+  ],
+  "amplitude": {
+    "indices": [
+      0,
+      76,
+      152,
+      228,
+      304,
+      380,
+      457,
+      533,
+      609,
+      685,
+      761,
+      837,
+      914,
+      990,
+      1066,
+      1142,
+      1218,
+      1294,
+      1371,
+      1447,
+      1523,
+      1599,
+      1675,
+      1752,
+      1828,
+      1904,
+      1980,
+      2056,
+      2132,
+      2209,
+      2285,
+      2361,
+      2437,
+      2513,
+      2589,
+      2666,
+      2742,
+      2818,
+      2894,
+      2970,
+      3046,
+      3123,
+      3199,
+      3275,
+      3351,
+      3427,
+      3504,
+      3580,
+      3656,
+      3732,
+      3808,
+      3884,
+      3961,
+      4037,
+      4113,
+      4189,
+      4265,
+      4341,
+      4418,
+      4494,
+      4570,
+      4646,
+      4722,
+      4799
+    ],
+    "split": "train",
+    "n": 64,
+    "echo_only_start_column": 40,
+    "sbin8": {
+      "mean": 0.20467398503749315,
+      "std": 0.4426134043433121,
+      "ch_mean": [
+        0.20957674986778518,
+        0.21932144439335005,
+        0.19295866609204554,
+        0.19275189920807767,
+        0.21899094634276475,
+        0.2094351545180185,
+        0.1973551881021287,
+        0.19700183177577452
+      ],
+      "ch_std": [
+        0.4493235270960132,
+        0.4669452254886029,
+        0.4198497603341363,
+        0.41801017249487715,
+        0.4658330806066784,
+        0.4482177355304238,
+        0.43375339516677697,
+        0.4352212751890365
+      ],
+      "median": 0.07695447653532028,
+      "max": 17.791316986083984,
+      "mean_echo_only": 0.1460587106981213,
+      "planes": 8
+    },
+    "ssyn8": {
+      "mean": 0.2432533790036339,
+      "std": 0.420343867622034,
+      "ch_mean": [
+        0.2433411065668964,
+        0.2520969404617118,
+        0.23534749573688638,
+        0.2378841917600143,
+        0.25059223368203276,
+        0.24614261748937408,
+        0.24000701394423524,
+        0.24061543238792193
+      ],
+      "ch_std": [
+        0.42267922742143066,
+        0.4366338895450693,
+        0.40492481355958193,
+        0.4029856071829004,
+        0.4346856083074684,
+        0.422681887241952,
+        0.4172203389510309,
+        0.4194159399387815
+      ],
+      "median": 0.13069096207618713,
+      "max": 13.295635223388672,
+      "mean_echo_only": 0.1873930751172739,
+      "planes": 8
+    },
+    "ratio_ssyn8_over_sbin8": 1.1884919275846102,
+    "amendment_3_sbin8_mean": 0.20467398503749315
+  },
+  "sibling_render_coherence": {
+    "reported_range_0_5_to_4_khz": [
+      0.6,
+      0.88
+    ],
+    "source": "experiments/ambi_20261213/results-local/sibling-fit/results/observability.json",
+    "bands": [
+      {
+        "hz": [
+          500,
+          1000
+        ],
+        "coherence2_by_degree": [
+          0.8808432339478987,
+          0.864610956060084,
+          0.8304072019744428,
+          0.8220745521287974,
+          0.8126316428554763,
+          0.8075452071348068
+        ]
+      },
+      {
+        "hz": [
+          1000,
+          2000
+        ],
+        "coherence2_by_degree": [
+          0.7706069799813109,
+          0.7506813703677911,
+          0.7220265358136257,
+          0.7483975757932758,
+          0.7249801808198649,
+          0.7462398194781964
+        ]
+      },
+      {
+        "hz": [
+          2000,
+          4000
+        ],
+        "coherence2_by_degree": [
+          0.6048340479436094,
+          0.6145333497922877,
+          0.6055857363089844,
+          0.6261164852617745,
+          0.6702317812105506,
+          0.6743376834112488
+        ]
+      }
+    ]
+  }
+}
