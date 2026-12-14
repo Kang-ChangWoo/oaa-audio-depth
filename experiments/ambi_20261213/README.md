@@ -255,3 +255,46 @@ investigated, most likely storage); training content is unaffected (deterministi
 card time was 5.4 h for that arm. Card time used: about 15.4 h in total against the 14 GPU-h approval
 (sbin8 2.0, amb0 1.9, amb3 2.1, amb5h 2.1, amb5 5.4, amb1 1.9, scoring 0.1). The registered seed-1 pair
 (sbin8, amb5) is therefore NOT started; it needs about 4 GPU-h more and a new approval.
+
+## Amendment 4 (12-14 14:40 KST, Mac date output): clean value for R2 from one render (review R1214-1)
+
+Problem stated by review: amb1/3/5 are cut from ONE order-5 render per step, sbin8 is a separately
+rendered binaural file per heading; two renders of one position correlate about 0.8. The R2 gap
+(0.0905 m) therefore mixes "directional input vs binaural input" with render-to-render noise.
+
+Arm `ssyn8`: binaural 8 channels SYNTHESISED from the same order-5 render that amb5 reads (the front
+step's render only; the four headings by rotating the field, not by using the other steps' renders),
+then exactly the sbin8 reader, recipe and seed 0 (`--nviews 8 --pair-feat stackall`, 40 epochs). One run,
+<= 3 GPU-h; with gate and scoring <= 4 GPU-h. Clean R2 = amb5 vs ssyn8 by the same rule (difference
+> 0.014 m on test, image CI lower end > 0.010 m, three test scenes agree). ssyn8 vs sbin8 is reported.
+This comparison stays a motivation / upper reference, not a contribution.
+
+Ear response. First choice is the renderer's own HRTF; it was looked for on the node that holds the data
+and is not there (the renderer's built-in set is not exported with the dataset). Fallback as allowed by
+the review: the ear response in the spherical-harmonic domain fitted by the sibling session
+(`experiments/sph_20261214/observability.py`, Ambisonic -> ear, fitted on the 12 TRAIN scenes only).
+Source and fit split are recorded in the gate file.
+
+Gate before any training (CPU, val scenes only, fixed now):
+- Quantities, per band 0.5-1, 1-2, 2-4, 4-8, 8-16 kHz: (i) correlation of the magnitude-STFT planes the
+  network reads (same STFT as data_0422) between synthesised and rendered ear signals; (ii) correlation
+  across samples of the interaural level difference (dB per band); (iii) sign agreement of the interaural
+  lag below 1.5 kHz (cross-correlation peak).
+- Noise ceiling: we do not have two binaural renders of one pose. The ceiling is the same quantity
+  between two SYNTHESISED signals for the same heading from two independent renders of the same position
+  (front step's render vs the target step's own render). Also quoted: the sibling's render-to-render
+  coherence (0.60-0.88 at 0.5-4 kHz).
+- Pass: for every band in 0.5-4 kHz, (i) for "front render -> heading k" against the rendered binaural
+  of step k reaches at least 0.85 of the ceiling, averaged over headings and both ears; and the correct
+  convention beats each deliberately wrong one (left/right swapped; rotation direction reversed; heading
+  offset 180 degrees) by at least 0.10 in (i) or (ii) averaged over 0.5-4 kHz (the heading-0 case cannot
+  separate rotation direction, so that control uses headings 90 / 270 only). (iii) is reported and must
+  be above the left/right-swapped control.
+- Input amplitude: mean input magnitude of ssyn8 within a factor 3 of sbin8 (same check as amendment 3).
+- Gate fails -> no training; reported as "clean R2 not obtainable with this ear model".
+
+Caveats written now: the order-5 truncation makes the synthesis inaccurate above 8 kHz (sibling: the
+order-5 model explains <= 0.22 of the ear signal there). amb5 lives inside the same render and the same
+order-5 information, so amb5 vs ssyn8 is fair, but if ssyn8 is worse than sbin8 the cause (truncation /
+fitted ear model vs render noise) cannot be separated. The original sbin8 uses four independent renders
+(four emissions); ssyn8 shares one render across the four headings.
