@@ -96,3 +96,20 @@ Readings, fixed now:
 Limits written now: frozen tokens were trained for the generic read, which favours G; one seed; one
 dataset; the L = 2 choice is not tuned (order is the sibling's variable); a positive result here is a
 licence for the end-to-end test, not a result about the final model.
+
+## Amendment 1 (12-14 12:53 KST, Mac date output; before any trained read-out was scored)
+
+Found in review of the implementation, no validation or test number of a trained read-out exists yet.
+- Units: the echo delay gives RANGE, the stored target is cubemap z-depth (z = range x max|ray
+  component|). All F arms multiply the delay-indexed range by this fixed per-pixel factor before the loss.
+  Without it the registered tie "depth hypothesis = read delay" would be off by up to 42 %.
+- How the final depth is formed in the F arms (the registration left this open): bilinear upsampling of
+  the per-ray range expectation + in-bin offset, plus a decoder residual bounded so that the total
+  correction stays within half a range bin (0.156 m). Measured on val depth only (no model): a 16 x 32
+  mean-pooled depth map upsampled this way leaves 0.117 m, and 0.003 m once a half-bin residual is
+  allowed, so the bound does not cap the arm.
+- Schedule from the timing run (200 steps, no metric computed): 0.653 s/step (G), 0.664 s/step (F),
+  batch 12, 400 steps per epoch -> 11 epochs for every arm (0.86 GPU-h including scoring).
+- Reference gate: the frozen-token wrapper reproduces the stored reference test mean (0.237739 m,
+  difference 5e-7 m). Read-out parameters: G 4,386,601; F, F-tshuf, F-brand 4,386,639.
+- The 0.2560 m in the arm table is the reference's seed 1; the frozen checkpoint is seed 0 (0.2377 m).
