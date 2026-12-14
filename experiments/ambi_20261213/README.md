@@ -231,7 +231,7 @@ All six arms finished 40 epochs (exit 0), scored with `score.sh` from `best.pth`
 Registered readings:
 - R1 (amb5 vs amb1): **met**. Test difference 0.0379 m, image CI 0.0345..0.0414, scenes
   +0.0227 / +0.0809 / +0.0100 (office_4 is only just positive).
-- R2 (amb5 vs sbin8): **met by the registered rule, RENDER CONFOUND UNRESOLVED** (review 12-14 14:39 KST: the order ladder is cut from one order-5 render, sbin8 is a separately rendered binaural file; two renders of one position correlate about 0.8, so the 0.0905 m gap contains render-to-render noise that the 0.014 m seed floor does not cover; a binaural input synthesised from the same order-5 render is being built to give the clean value). Test difference 0.0905 m, CI 0.0844..0.0967, scenes
+- R2 (amb5 vs sbin8): **met by the registered rule; render confound RESOLVED 12-14 16:48 KST: clean value +0.0853 m from one shared render, see 'ssyn8 result' at the end** (mark until then: RENDER CONFOUND UNRESOLVED) (review 12-14 14:39 KST: the order ladder is cut from one order-5 render, sbin8 is a separately rendered binaural file; two renders of one position correlate about 0.8, so the 0.0905 m gap contains render-to-render noise that the 0.014 m seed floor does not cover; a binaural input synthesised from the same order-5 render is being built to give the clean value). Test difference 0.0905 m, CI 0.0844..0.0967, scenes
   +0.0969 / +0.0935 / +0.0812; amb5 better on 92 % of test images.
 - R3 (val placement part): **met**. 0.1250 -> 0.0780 m, 0.0470 m lower (bar 0.010 m).
 - R4 (reported only): amb5 0.2101 m vs the channel-wise binaural reference ctrlw4 0.2377 / 0.2560 m.
@@ -298,3 +298,32 @@ order-5 model explains <= 0.22 of the ear signal there). amb5 lives inside the s
 order-5 information, so amb5 vs ssyn8 is fair, but if ssyn8 is worse than sbin8 the cause (truncation /
 fitted ear model vs render noise) cannot be separated. The original sbin8 uses four independent renders
 (four emissions); ssyn8 shares one render across the four headings.
+
+## ssyn8 result: clean value for R2 (seed 0, recorded 12-14 16:48 KST, Mac date output; review R1214-1)
+
+Run `ambi_ssyn8_det_s0`: same structure, recipe and seed as sbin8, 40 epochs, best val weights, about
+1.9 GPU-h (cap 4). Input: binaural 8 planes synthesised from the SAME order-5 render as amb5 (front
+step only, four headings by rotation, ear response fitted on the 12 train scenes; gate passed,
+`results/ssyn_gate.json`). Files `results/pair_ambi_ssyn8_det_s0__ambi_amb5_det_s0.json`,
+`results/pair_ambi_sbin8_det_s0__ambi_ssyn8_det_s0.json`.
+
+| arm | test MAE (m) | val MAE (m) | val 11-90 deg placement part (m) |
+|---|---|---|---|
+| sbin8 (rendered binaural, four independent renders) | 0.3006 | 0.3405 | 0.1250 |
+| ssyn8 (binaural synthesised from the amb5 render) | 0.2954 | 0.3274 | 0.1235 |
+| amb5 | 0.2101 | 0.2200 | 0.0780 |
+
+- **Clean R2 (amb5 vs ssyn8, same render): met.** Test difference 0.0853 m, CI 0.0799..0.0909, scenes
+  apartment_2 +0.0611, frl_apartment_5 +0.1392, office_4 +0.0554 (all for amb5); val +0.1074 m
+  (CI 0.1021..0.1131). The value with the separate render was 0.0905 m; the render confound was about
+  0.005 m of it.
+- ssyn8 vs sbin8 (synthesised vs rendered binaural): +0.0053 m for ssyn8 on test, CI -0.0014..0.0119,
+  inside the 0.014 m floor; scenes disagree (apartment_2 +0.0358, frl_apartment_5 -0.0457,
+  office_4 +0.0257). Val +0.0131 m (CI 0.0050..0.0214). So on average the two binaural inputs are
+  equivalent for this reader, but single scenes move by 0.03-0.05 m between them.
+
+Caveats (as registered in Amendment 4): the synthesis is order-5 truncated and inaccurate above 8 kHz;
+the ear response is a fit, not the renderer's HRTF (not found on the node); sbin8 uses four independent
+renders while ssyn8 shares one render across its four headings, so the per-scene differences between
+them cannot be assigned to render noise vs synthesis error; one seed. Status unchanged: more channels
+beating binaural is expected, this is motivation / an upper reference, not a contribution.
