@@ -2,11 +2,11 @@
 set -euo pipefail
 
 if [[ $# != 3 || ! $1 =~ ^[0-9]+$ || ! $3 =~ ^[1-9][0-9]*$ ]]; then
-    echo "usage: $0 <gpu> <G|F|Ftshuf|Fbrand> <epochs>" >&2
+    echo "usage: $0 <gpu> <G|F|Ftshuf|Fbrand|Fphys> <epochs>" >&2
     exit 2
 fi
 case "$2" in
-    G|F|Ftshuf|Fbrand) ;;
+    G|F|Ftshuf|Fbrand|Fphys) ;;
     *) echo "unknown arm: $2" >&2; exit 2 ;;
 esac
 cd "$(dirname "$0")/../.."

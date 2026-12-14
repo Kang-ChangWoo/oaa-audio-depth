@@ -14,7 +14,7 @@ from torch.nn import functional as functional
 from core import ckpt
 from model.oaa import OAAv2Depth, _dir_pe, _sh4_basis, _tof_column_metres, _yaw_rot_inv
 
-ARMS = ("G", "F", "Ftshuf", "Fbrand")
+ARMS = ("G", "F", "Ftshuf", "Fbrand", "Fphys")
 CONTROL_SEED = 0
 STFT_ATTRS = {"STFT_NFFT": "N_FFT", "STFT_WIN": "WIN", "STFT_HOP": "HOP",
               "STFT_WINDOW": "WINDOW"}
@@ -237,13 +237,17 @@ class Readout(nn.Module):
         if arm == "G":
             self.q, self.dir_mlp, self.ray_mic = fresh.q, fresh.dir_mlp, fresh.ray_mic
         else:
-            self.spherical = SphericalRead(arm, fresh.C, self.height, self.width,
-                                           self.max_depth, poses, generic_params)
+            # Fphys (amendment 2): the model's pose labels turn the other way than the data
+            # (train_oaa --yaw-flip note); the spherical read uses the physical yaws, the frozen
+            # encoder keeps the labels it was trained with.
+            read_poses = [(-yaw, ear) for yaw, ear in poses] if arm == "Fphys" else poses
+            self.spherical = SphericalRead("F" if arm == "Fphys" else arm, fresh.C, self.height,
+                                           self.width, self.max_depth, read_poses, generic_params)
 
     def forward(self, tokens, fine_skip, shifted=False):
         if tokens.poses != self.poses:
             raise ValueError("read-out pose order differs from the frozen input pose order")
-        if shifted and self.arm != "F":
+        if shifted and self.arm not in ("F", "Fphys"):
             raise ValueError("half-cell evaluation is defined for F")
         if self.arm == "G":
             features = ray_read(self, tokens, self.dir6_buf)

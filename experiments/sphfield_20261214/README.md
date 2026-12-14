@@ -114,6 +114,8 @@ Found in review of the implementation, no validation or test number of a trained
   difference 5e-7 m). Read-out parameters: G 4,386,601; F, F-tshuf, F-brand 4,386,639.
 - The 0.2560 m in the arm table is the reference's seed 1; the frozen checkpoint is seed 0 (0.2377 m).
 
+> **Status changed 12-14 15:05 KST: the 'closed' verdict below is ON HOLD because of a heading-convention error in arm F (see Amendment 2 at the end). The numbers below are kept as measured.**
+
 ## T1 result (seed 0, recorded 12-14 14:53 KST, Mac date output)
 
 All four arms ran the registered 4,400 steps (11 epochs, last weights); scored by `score_readout.py`,
@@ -144,3 +146,30 @@ Readings:
 Not established: why the loss concentrates in the two frl_apartment scenes (these scenes have the lowest
 share of valid pixels, 64 % on val; not tested). Limits as registered (frozen tokens favour G, one seed,
 L = 2, half-bin residual). No further arm is opened from this result.
+
+## Amendment 2 (12-14 15:05 KST, Mac date output): heading-convention error in arm F; arm Fphys registered
+
+Found by the sibling session and checked here before acting:
+- Code: `train_oaa.py` (`--yaw-flip` note) states that the dataset turns the other way than the model's
+  pose labels; the reference checkpoint was trained with `yaw_flip = False` (its manifest), labels
+  slots as 0 / 90 / 180 / 270 degrees.
+- Data: in the ERP convention the four slots are physically at 0 / 270 / 180 / 90 degrees
+  (`experiments/ambi_20261213/results/ssyn_gate.json`, heading order tied to the depth-validated
+  Ambisonic convention; on the val scenes the physical order beats the reversed one by 0.118 in
+  spectrogram correlation and the interaural level difference changes sign at the 90 / 270 slots). The
+  sibling's independent check (`experiments/sph_20261214/results/yaw_sign_check.json`) agrees.
+- Consequence: arm F shares one ear pattern across headings through the rotation and used the LABEL yaws,
+  so at the 90 / 270 slots the pattern was tied in 180 degrees turned. The generic read G learns its
+  labels and is not affected the same way. The T1 readings for F, F-tshuf and F-brand were therefore
+  measured with a wrong rig symmetry. They are kept, not deleted, and marked as such.
+
+Arm `Fphys` (one run, seed 0, 11 epochs, about 1 GPU-h, approved by HQ): identical to F except that the
+spherical read uses the physical yaws (label yaws negated). The frozen encoder keeps the labels it was
+trained with (it cannot be changed without retraining the reference). Same initial values, schedule,
+parameter count, scoring.
+
+Reading, unchanged from the registration: R1 = Fphys better than G by the rule (test difference
+> 0.014 m, image CI lower end > 0.010 m, three test scenes agree). Met -> end-to-end test is the next
+step (reported for approval). Not met -> this form is closed. Also reported: Fphys vs F. The shuffled
+controls are not rerun (budget); R2 / R3 stay as measured under the label convention and are not
+re-read for Fphys.

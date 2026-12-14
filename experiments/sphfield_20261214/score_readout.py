@@ -99,7 +99,7 @@ def score_arm(name, frozen, dm, args, digest, device):
         scored["seconds"] = seconds
         out["splits"][split] = scored
         print(f"{name} {split} MAE {scored['mae_m']:.6f} m", flush=True)
-    if run["arm"] == "F":
+    if run["arm"] in ("F", "Fphys"):
         model.shifted = True
         shifted, shifted_samples, seconds = timed_score(model, dm, frozen.poses, args, "test", device)
         verify_pair(out["splits"]["test"], shifted, samples["test"], shifted_samples)
@@ -130,7 +130,7 @@ def paired_results(a, b, samples_a, samples_b):
         if split == "test":
             names = {"G": "R1", "Ftshuf": "R2", "Fbrand": "R3"}
             for f, other, sign in ((b, a, 1), (a, b, -1)):
-                if f["arm"] == "F" and other["arm"] in names:
+                if f["arm"] in ("F", "Fphys") and other["arm"] in names:
                     gain = sign * pair["mean_diff_m"]
                     low = pair["ci95_m"][0] if sign == 1 else -pair["ci95_m"][1]
                     agrees = all(sign * s["mean_diff_m"] > 0 for s in pair["per_scene"].values())
