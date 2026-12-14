@@ -115,6 +115,8 @@ Found in review of the implementation, no validation or test number of a trained
 - The 0.2560 m in the arm table is the reference's seed 1; the frozen checkpoint is seed 0 (0.2377 m).
 
 > **Status changed 12-14 15:05 KST: the 'closed' verdict below is ON HOLD because of a heading-convention error in arm F (see Amendment 2 at the end). The numbers below are kept as measured.**
+>
+> **Status 12-14 16:08 KST: hold resolved. Arm Fphys (physical headings) also does not meet R1, so this form is closed by the registered rule (see 'Fphys result' at the end).**
 
 ## T1 result (seed 0, recorded 12-14 14:53 KST, Mac date output)
 
@@ -173,3 +175,33 @@ Reading, unchanged from the registration: R1 = Fphys better than G by the rule (
 step (reported for approval). Not met -> this form is closed. Also reported: Fphys vs F. The shuffled
 controls are not rerun (budget); R2 / R3 stay as measured under the label convention and are not
 re-read for Fphys.
+
+## Fphys result (seed 0, recorded 12-14 16:08 KST, Mac date output)
+
+Run , 4,400 steps (11 epochs, last weights), 4,386,639 parameters, 0.66 s/step, about
+0.9 GPU-h with scoring. Files , . Reference gate
+passed again (0.237739 m).
+
+| arm | test MAE (m) | test scenes apartment_2 / frl_apartment_5 / office_4 | val MAE (m) | val 11-90 deg placement part (m) |
+|---|---|---|---|---|
+| G (generic read) | 0.2437 | 0.2915 / 0.2463 / 0.1932 | 0.2757 | 0.1095 |
+| F (label headings, wrong at 90 / 270) | 0.2833 | 0.2864 / 0.3670 / 0.1966 | 0.3064 | 0.1172 |
+| Fphys (physical headings) | 0.2659 | 0.2842 / 0.3281 / 0.1855 | 0.2834 | 0.1064 |
+
+Readings:
+- R1 (Fphys better than G, rule unchanged): **not met; Fphys is worse** by 0.0223 m on test
+  (CI 0.0189..0.0257). apartment_2 +0.0073 m and office_4 +0.0077 m for Fphys (both inside the 0.014 m
+  floor), frl_apartment_5 0.0818 m worse. Val: 0.0077 m worse overall (CI 0.0032..0.0122);
+  apartment_1 +0.0092, office_3 +0.0467 for Fphys, frl_apartment_4 0.0790 m worse. By the registered
+  rule **this form is closed**; no end-to-end test is requested.
+- Fphys vs F (reported, not a registered reading): Fphys better by 0.0174 m on test
+  (CI 0.0144..0.0205), all three test scenes (+0.0023 / +0.0388 / +0.0111); val +0.0229 m
+  (CI 0.0202..0.0257; apartment_1 -0.0027). So the heading error did cost arm F, about 0.017 m, but
+  correcting it recovers less than half of the 0.040 m deficit to G.
+- Half-cell-shifted rays, Fphys: 0.2690 m vs 0.2659 m.
+
+Not established: why the loss sits in the frl_apartment scenes (0.08 m in both splits, both heading
+conventions) while the other four scenes are ties or small gains. The frozen encoder still carries the
+label convention it was trained with; whether an encoder trained with physical headings would change
+the reading is not tested here (needs a retrained reference, about 8 GPU-h, not requested). One seed.
+The shuffled controls were not rerun for Fphys.

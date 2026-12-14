@@ -7,7 +7,7 @@
   "abs_diff_m": 5.226458112406185e-07,
   "tolerance_m": 0.001,
   "n": 1200,
-  "seconds": 54.93616909394041,
+  "seconds": 55.317922345828265,
   "target_sha256": {
     "depth": "fe170a7c2ea61a94f34ff4d1e0a9d699057c10592ddca524dfb25b65d9313911",
     "mask": "2668f67ff9fbd4d2718400693b631b54cfe9b5d4dc6a8f61f647c81277478d32"
