@@ -24,7 +24,7 @@ Validity. On the 3 val scenes the order-5 linear model explains 0.69-0.77 of the
 
 | finding (0.5-8 kHz bands) | value |
 |---|---|
-| independent signal dimensions in the 8 channels | **about 4**: eigenvalues 1, 0.35-0.79, 0.35-0.77, 0.17-0.48, then <= 0.04, <= 0.03, ~0, ~0 |
+| independent signal dimensions in the 8 channels | **about 4**: eigenvalues 1, 0.37-0.79, 0.35-0.77, 0.17-0.48, then <= 0.04, <= 0.03, ~0, ~0 |
 | share by azimuthal order abs(m) = 0 / 1 / 2 / 3 / >= 4 | 0.33-0.50 / 0.30-0.43 / 0.09-0.19 / 0.08-0.09 / **<= 0.015** |
 | share from field degree >= 2 | 0.30-0.36 (an order-1 model explains only 0.25-0.34 of the signal, order 3: 0.49-0.67) |
 | up-down antisymmetric part: share of ear signal vs share of field energy | 0.15-0.22 vs 0.36-0.40 |
@@ -126,3 +126,33 @@ Readings, fixed now:
   (with the controls of section 3) is not registered yet: one arm of the reference recipe costs about
   8 GPU-h, above this session's 4 GPU-h first-test limit, and the sibling's frozen-token test T1 already
   spends its 4 GPU-h on the read with a random-basis control.
+
+## 5. T-D result (2026-12-14, `results/azimuth_spectrum_val.json`, status VALID, gates passed)
+
+Run on node B card 4, about 2 minutes, after the registration commit `bdd944e`.
+
+| val, pooled | error share m=0 / 1 / 2-3 / 4-7 / 8-15 / 16+ | skill m=0 / 1 / 2-3 / 4-7 / 8-15 / 16+ | skill orders <= 3 / >= 4 |
+|---|---|---|---|
+| audio, seed 0 | 0.084 / 0.148 / **0.314** / 0.207 / 0.122 / 0.124 | 0.839 / 0.926 / 0.623 / 0.341 / 0.100 / 0.102 | 0.837 / 0.229 |
+| audio, seed 1 | 0.078 / 0.169 / **0.322** / 0.207 / 0.113 / 0.110 | 0.830 / 0.904 / 0.561 / 0.254 / 0.051 / 0.101 | 0.808 / 0.171 |
+| learned prior fed GT sector means (reference) | 0.055 / 0.081 / 0.142 / 0.356 / 0.172 / 0.194 | 0.936 / 0.975 / 0.895 / 0.303 / 0.217 / 0.135 | 0.949 / 0.244 |
+| wrong-position control (seed 0) | - | all negative (-0.15 to -0.91) | -0.730 / -0.340 |
+
+- **R1 met.** skill(orders <= 3) - skill(orders >= 4) = 0.608 (seed 0) and 0.637 (seed 1); by scene
+  0.682 / 0.523 / 0.749 and 0.659 / 0.580 / 0.795 (apartment_1 / frl_apartment_4 / office_3).
+- **R2: 0.454 (seed 0) and 0.430 (seed 1), below 0.50 -> by the rule, observable orders dominate; the
+  read of observed content is the lever.** By scene the share is 0.489 / 0.597 / 0.310 and 0.446 / 0.585 /
+  0.296: frl_apartment_4 alone is above one half.
+- **R3 met, barely in one scene.** skill(symmetric) - skill(antisymmetric) = 0.147 / 0.133 pooled; by
+  scene 0.486 / 0.1005 / 0.193 and 0.438 / 0.1003 / 0.179 against the 0.10 line.
+- Reading. The largest single block of the remaining error is azimuthal order 2-3 (about 32 % of the
+  error energy), where the audio model's skill is 0.56-0.62 while a prior that is told the 8-sector layout
+  reaches 0.90. Those are the orders the rig carries only weakly (section 1: abs(m) = 2 is 9-19 % and
+  abs(m) = 3 is 8-9 % of the ear signal, inside the fourth, weakest observed dimension). At orders >= 4 the
+  audio model (0.17-0.23) is level with that prior (0.24): there the audio adds nothing over a layout
+  prior, as the rig measurement predicts. Orders 0-1 are read well (0.83-0.93).
+- Consequence for the design. The first thing to build is not the inferred block but a better read of
+  the weakly observed orders 2-3 (the fourth rig combination and the two discarded ones), per range
+  shell: that is the junction of this folder's observed block and the sibling's read. The inferred block
+  has measured headroom only where a layout prior already helps (frl_apartment_4).
+- Limits as registered: squared-error energy, not the table MAE; val only; three scenes; no training.
