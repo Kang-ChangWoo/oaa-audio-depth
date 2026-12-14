@@ -113,3 +113,34 @@ Found in review of the implementation, no validation or test number of a trained
 - Reference gate: the frozen-token wrapper reproduces the stored reference test mean (0.237739 m,
   difference 5e-7 m). Read-out parameters: G 4,386,601; F, F-tshuf, F-brand 4,386,639.
 - The 0.2560 m in the arm table is the reference's seed 1; the frozen checkpoint is seed 0 (0.2377 m).
+
+## T1 result (seed 0, recorded 12-14 14:53 KST, Mac date output)
+
+All four arms ran the registered 4,400 steps (11 epochs, last weights); scored by `score_readout.py`,
+files `results/pair_*.json`. Card time about 3.3 GPU-h including scoring.
+
+| arm | test MAE (m) | test scenes apartment_2 / frl_apartment_5 / office_4 | val MAE (m) | val 11-90 deg placement part (m) |
+|---|---|---|---|---|
+| G (generic read, re-initialised) | 0.2437 | 0.2915 / 0.2463 / 0.1932 | 0.2757 | 0.1095 |
+| F (delay-indexed spherical read) | 0.2833 | 0.2864 / 0.3670 / 0.1966 | 0.3064 | 0.1172 |
+| F-tshuf (time columns permuted) | 0.3117 | 0.3240 / 0.3654 / 0.2458 | 0.3447 | 0.1299 |
+| F-brand (random direction basis) | 0.3525 | 0.3311 / 0.4703 / 0.2562 | 0.3695 | 0.1442 |
+| reference end to end (not an arm) | 0.2377 | | 0.2652 | |
+
+Readings:
+- R1 (F better than G): **not met; F is worse** by 0.0397 m on test (CI 0.0344..0.0450). Two scenes are
+  ties (+0.0051, -0.0034 m), frl_apartment_5 is 0.1207 m worse; val shows the same pattern
+  (frl_apartment_4 0.1102 m worse). By the registered rule this form is **closed**: no supported gain from
+  a delay-indexed spherical read on frozen reference tokens.
+- R2 (F vs F-tshuf): not met by the rule. Mean +0.0284 m for F (CI 0.0246..0.0320) but frl_apartment_5 is
+  -0.0016 m.
+- R3 (F vs F-brand): met, +0.0692 m (CI 0.0660..0.0724), all scenes. Read only as "inside the F module the
+  spherical direction basis matters"; with R1 not met it is not a gain over the reference read.
+- Half-cell-shifted rays, F, no retraining: 0.2854 m vs 0.2833 m (description: the read is continuous in
+  direction to within 0.002 m).
+- G re-trained on frozen tokens reaches 0.2437 m against 0.2377 m end to end, so the frozen-token
+  protocol costs the generic read little.
+
+Not established: why the loss concentrates in the two frl_apartment scenes (these scenes have the lowest
+share of valid pixels, 64 % on val; not tested). Limits as registered (frozen tokens favour G, one seed,
+L = 2, half-bin residual). No further arm is opened from this result.
