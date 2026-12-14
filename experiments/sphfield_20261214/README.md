@@ -1,0 +1,98 @@
+# Delay-indexed spherical echo field (HEAR360 B, design + first test)
+
+Registered 2026-12-14 (time in the commit), before any result exists. Input stays the binaural
+8-channel echo (one ear pair at 4 headings). Ambisonics is NOT an input and NOT a training target here.
+The Ambisonic-input runs of `experiments/ambi_20261213/` are kept only as motivation and as an upper
+reference (a directional input reaches test 0.2101 m with a plain reader); they are not a contribution.
+
+Division with the sibling session: that session owns how spherical-basis coefficients are formed and
+which of them the rig observes (parts A and D). This document owns what is done with a directional
+field once it exists: a continuous read in direction (B) and the tie between echo delay and depth (C).
+
+## What the reference model cannot express (read from `model/oaa.py`)
+
+1. Each ray query reads all 8 x 512 echo tokens through ONE softmax. Softmax weights are positive and sum
+   to one, so across the 8 observations the read is a convex mixture; a signed directional combination
+   (what a spherical-harmonic read-out is) cannot be formed at the read.
+2. Geometry enters as one scalar per (ray, observation, head). It cannot select tokens along the time
+   axis, although the token time axis IS the range axis (32 columns over 10 m, 0.3125 m per column).
+3. The depth value is regressed from the mixed feature; nothing ties the predicted range to the delay
+   the feature was read at.
+
+## Design (one module, replaces the ray read)
+
+Tokens after fusion: x[i, f, k] for observation i (yaw psi_i, ear e_i), frequency row f (16), time column
+k (32), delay tau_k <-> range r_k = c tau_k / 2.
+
+- B, continuous directional read. For any unit direction d (not tied to a grid):
+  `F(d, k) = sum_i sum_f w(d; i, f) x[i, f, k]`, with
+  `w(d; i, f) = sum_{l<=L, m} a[e_i, f, l, m] Y_lm(R(psi_i)^T d)`.
+  `a` are learned directivity coefficients of the EAR (per ear, per frequency row), shared by the four
+  headings through the rotation: the rig symmetry is built in, the weights are signed, and the read is
+  defined for every d. The time column is kept: F is a range x direction volume of features.
+- C, delay-indexed depth. For each d a small network shared by all rays runs along k (1-D over range, with
+  the range value r_k as its coordinate) and gives a distribution p(k | d). Depth = sum_k p r_k + a bounded
+  in-bin offset. The feature handed to the decoder is `sum_k p(k | d) F(d, k)`: the decoder gets the
+  feature read at the delay the range head chose. Depth hypothesis and read delay are the same variable.
+
+## Nearest prior work and the difference (checked 2026-12-14; reading depth marked)
+
+- AVR, acoustic volume rendering (Lan et al., NeurIPS 2024) [paper + code read]: delays signals by
+  distance / c and integrates over directions, but as a per-scene forward renderer with known poses; no
+  depth is estimated, no cross-scene inference.
+- Learned feature embeddings for non-line-of-sight imaging (Chen et al., SIGGRAPH Asia 2020) [code read]:
+  learned features pushed through a fixed physical backprojection into a volume, then depth. Same idea of
+  "features + delay geometry", but optical, with a dense confocal scan; no directional field has to be
+  inferred from two sensors.
+- Echo depth: Zhu et al. (arXiv 2207.01136, same 4-heading binaural rig) [paper read] and Yun et al.
+  (ICCV 2023) [paper read] use generic encoders/decoders; no range x direction volume was found in any
+  echo-depth paper (about 15 searches: "not found", not "proven absent").
+- Expected objection: delay-and-read is learned delay-and-sum / a plane-sweep cost volume. The claim would
+  have to be the combination for a two-sensor rotating rig and a measured gain, not the operator alone.
+
+## Difference from our closed or tried items
+
+- `--geo-basis sh4` (neutral): spherical harmonics only as an encoding of the ray direction fed to the
+  scalar attention bias. Here the basis forms the signed read weights themselves.
+- E139 range bins on the query, `--tof-value-code`, `--tof-tau-inject`: a range or arrival-time scalar is
+  added to the query or to the read-out of the same global softmax; the read is still a convex mixture and
+  the time axis is pooled. Here the time axis is kept as the range axis of a volume.
+- "Echo energy profile read as depth" and "heading profile as range support" (closed): model-free energy.
+  Here learned features, and the range head is trained with depth.
+- Inter-channel phase planes, relative-pose inter-observation attention (closed): input cue / pose code
+  between observations. Not used here.
+
+## First test T1: frozen-token read-out comparison (<= 4 GPU-h in total, seed 0)
+
+A full training of the reference recipe costs about 8 GPU-h per arm, so the first test trains only the
+read-out on the frozen encoder + fusion stack of the existing reference checkpoint `geoF_ctrlw4_det_s0`
+(binaural, test 0.2377 m end to end). All arms: same frozen tokens, same decoder architecture trained
+from scratch, same optimiser, same number of steps, seed 0, parameter counts within 2 %.
+
+| arm | read-out |
+|---|---|
+| G | generic: the reference ray read (softmax cross-attention + ray blocks), re-initialised |
+| F | the module above, L = 2 |
+| F-tshuf | F with one fixed random permutation of the 32 time columns before the range head (the range coordinate stays in order): breaks delay <-> depth |
+| F-brand | F with Y_lm(d) replaced by a fixed random smooth-free basis of the same size (independent Gaussian values per ray and index): breaks the spherical direction read, keeps capacity |
+
+Also reported, not arms: the end-to-end reference (0.2377 / 0.2560 m), and F evaluated with rays shifted
+by half a grid cell at test time without retraining (continuity of the read; description only).
+
+Schedule: equal for all arms, fixed before any validation number from a timing run of 200 steps: the
+largest number of epochs for which one arm stays <= 0.9 GPU-h. No model selection: last weights.
+Metric and rule as in `experiments/ambi_20261213/README.md` (per-image cos-latitude x mask MAE; a
+difference counts if > 0.014 m on test, image-bootstrap CI lower end > 0.010 m, all three test scenes agree).
+
+Readings, fixed now:
+- R1: F better than G by the rule -> the structured read helps at equal frozen evidence. Next step would
+  be end-to-end training (about 16 GPU-h for a pair; reported for approval first).
+- R2: F better than F-tshuf by the rule -> the gain is from the delay <-> depth tie.
+- R3: F better than F-brand by the rule -> the gain is from the spherical direction read.
+- R1 not met -> this form is closed: "no supported gain from a delay-indexed spherical read on frozen
+  reference tokens". R1 met but R2 and R3 both not met -> the gain is capacity/optimisation, not the idea.
+- Per-scene numbers and the val 11-90 degree placement part are reported for every arm.
+
+Limits written now: frozen tokens were trained for the generic read, which favours G; one seed; one
+dataset; the L = 2 choice is not tuned (order is the sibling's variable); a positive result here is a
+licence for the end-to-end test, not a result about the final model.
