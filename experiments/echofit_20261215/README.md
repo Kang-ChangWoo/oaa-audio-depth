@@ -76,3 +76,21 @@ between the first correction step and log(GT / d0) on the 8 x 16 grid.
 Limits written now: one seed, one simulated data set; the four headings are separate renders, so E carries
 render noise; about 4 independent directional measurements per bin leave many depth maps with the same echo;
 reflectance and range can trade off; C-gen trains on synthetic perturbations, not on real test errors.
+
+## Amendment 1 (12-15 15:17 KST, Mac date output; before any E1 number was produced or seen)
+Implementation written by Codex on CPU, reviewed by this session. Fixed before the run:
+- Range = stored z-depth / max|ray component|.
+- Delay origin = sample 49 (direct peak: 36 of 48 train ear signals at 49, 12 at 47). On six train positions the
+  first reflection onset is within 17 samples (6 cm of range) of origin + 2 x range / c (threshold proxy).
+- Energy per ray uses r^-2, not r^-4: the rays are weighted by solid angle and the patch behind a ray grows as r^2.
+- Late reflections: causal dilated convolution along delay (kernel 5, dilations 1 to 16), so a late bin can depend
+  on arrivals up to about 15 m earlier; the first draft reached only about 1.4 m.
+- C-gen reads the echo at full delay resolution (first draft averaged it to 16 bins, a weak control).
+- Invalid pixels of the val ground truth in gates (b), (c) and the descriptive items are filled with d0, as in
+  training. They enter no correction and no score.
+- The misfit is the Gaussian negative log likelihood with the predicted variance, averaged over bins.
+- Parameters: S 69,252, S-dirshuf 69,252, C-gen 71,353 (+3.0 %). Adam 0.002, batch 32, 16 epochs for all
+  three. Correction: Adam 0.02, 60 steps. C-gen perturbations: std 0.10 in log depth on the 8 x 16 grid.
+- lambda scale: the value at which the L2 gradient at delta RMS 0.10 equals the RMS echo gradient on train.
+- The first Adam step is sign-like, so the cosine item describes signs only.
+- Hard stop at 30 minutes of card time; a stopped chain is reported as not finished, not as a result.
