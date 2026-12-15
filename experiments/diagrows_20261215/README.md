@@ -128,7 +128,7 @@ changing the seed only; best validation checkpoint, as for the published row. Ca
   mean difference exceeds 0.0183 m (OAA's own seed gap). Seed 0 is known (0.0223 m). Otherwise the draft and any table must not rank the two.
 - Limit: OAA seeds are deterministic, EchoDiffusion's are not; two seeds each.
 
-## Result of row 6, L1 (recorded 12-15 08:19 KST; L2 waits for EchoDiffusion seed 1)
+## Result of row 6, L1 (recorded 12-15 17:19 KST; L2 waits for EchoDiffusion seed 1)
 **L1 not met.** BatVision, ViT and ResNet satisfy the criterion in 3 of 3 checkpoints each; EchoScan only in the selected one.
 
 | Replica test, 8 channels | MAE (m), selected / two retrainings | skill <= 3 / >= 4, same order |
@@ -143,7 +143,7 @@ so the model is worse than the mean map at every scale. The selected checkpoint 
 other two scenes (gaps 0.59 to 0.88) satisfy the criterion. By the registration, A1 on Replica is limited: it does not depend on the selected seed
 for OAA, BatVision, ViT and ResNet; for EchoScan it does. The per-scene reading was made after seeing the failure.
 
-## Result of row 6, L2 (recorded 12-15 09:28 KST; training 16:13 to about 18:26, about 2.2 GPU-h)
+## Result of row 6, L2 (recorded 12-15 18:28 KST; training 16:13 to about 18:26, about 2.2 GPU-h)
 **L2 not met: the Replica ranking of OAA over EchoDiffusion is not supported.**
 
 | seed | OAA / EchoDiffusion test MAE (m) | OAA gain (m, image-bootstrap 95% CI) | per scene: apartment_2 / frl_apartment_5 / office_4 |
@@ -156,19 +156,19 @@ seeds. The two EchoDiffusion seeds are 0.0007 m apart. Both satisfy the S criter
 The first start of seed 1 crashed before training (torch 1.13 has no bf16 upsampling); the run used a torch 2.8 environment. The result says the
 difference is unresolved with two seeds, not that the models are equal.
 
-## Row 9. Does the MP3D skill statement survive retraining? (registered 12-15 10:23 KST; no GPU)
+## Row 9. Does the MP3D skill statement survive retraining? (registered 12-15 19:23 KST; no GPU)
 A1 rests on one checkpoint per family on MP3D. The ten stored OAA repeats of row 4 have their band energies on file, but the S criterion was not applied to them.
 - Reading: the S criterion of row 3 (pooled skill <= 3 above 0, pooled gap >= 0.10, gap >= 0.10 in at least 7 of 9 scenes). Met if at least 8 of the 10
   repeats hold -> the MP3D statement for OAA does not depend on the selected checkpoint. Otherwise it is limited to the count found.
 - Known before: pooled skill <= 3 of the repeats (0.187 to 0.332, row 4), so a pass on the pooled part is likely; the per-scene count is not known.
 - Limit: OAA only. No other family has a second stored 8-channel seed on MP3D.
 
-## Result of row 9 (recorded 12-15 10:24 KST; no GPU)
+## Result of row 9 (recorded 12-15 19:24 KST; no GPU)
 **Met: 10 of 10 repeats hold.** Skill <= 3 is 0.187 to 0.332 and skill >= 4 is -0.001 to 0.019. Seven repeats have the gap in 9 of 9 scenes; seeds 0, 1 and 3 have
 it in 7 of 9, exactly the minimum. Seed 0 had non-finite gradients (row 4) and is kept; without it the count is 9 of 9. So the MP3D statement for OAA
 does not depend on the selected checkpoint, although the size of the skill does (0.487 for the published one). `results/readings_row9.json`.
 
-## Row 10. Baseline seeds on MP3D, 8 channels (registered 12-15 10:24 KST, before the runs)
+## Row 10. Baseline seeds on MP3D, 8 channels (registered 12-15 19:24 KST, before the runs)
 Row 6 showed that the skill statement can depend on the seed (EchoScan, Replica). On MP3D no baseline has a second 8-channel seed. Seed 1 is trained for
 EchoScan (weakest skill, 0.213) and BatVision (strongest baseline outside EchoDiffusion, 0.373), with the arguments stored in `es_r8_fin` and
 `bat_r8_fin` and only the seed changed; best validation checkpoint. By file times about 1.7 and 2.1 GPU-h. Training is cut at 2 h 50 min per card; a cut run is INVALID.
