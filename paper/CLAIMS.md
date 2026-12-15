@@ -8,13 +8,13 @@ Live manuscript: `docs/HEAR360_DIAGNOSTIC_DRAFT.md`. Earlier submission: the AAA
 |---|---|---|---|---|
 | A1 | Audio skill over the mean map sits at azimuthal orders <= 3 and is small or absent above | rows 3 (2514ff9) and 5; first seen on val (c7746b4) | Replica test, MP3D test; six families, wrong-echo control | retrained seeds of the five non-OAA families |
 | A2 | Error is concentrated in placement at 11-90 degrees | 051edd0, 35fe612; **withdrawn as a bottleneck claim** by row 1 (5de7b04): the no-audio mean map has the same shape | Replica, MP3D | none; kept as description |
-| A3 | Coarse direction summaries are read well (hemisphere R2 0.96, 45-degree sectors 0.91) | 6202c27 | Replica val, one model | MP3D, where skill at orders 0-1 is only 0.64 / 0.49 |
+| A3 | Coarse direction summaries are read well **on Replica only** (test: hemisphere R2 0.84-0.96, 45-degree sectors 0.61-0.93, 6 of 6 families). MP3D: 0 of 6, best 0.58 / 0.48 | 6202c27; row 7 (`experiments/readrows_20261215`) | Replica val and test, MP3D test; mean-map and wrong-echo controls | none for the limited claim |
 | A4 | Extra headings buy mostly low orders | row 3 | **MP3D only**; Replica contradicts it for OAA | - |
 | A5 | Phase planes, short-window STFT, relative-pose attention give no supported gain | d97f5e4, 45c2e90, 02e08c9 | Replica | seed 1 for raw phase and relative pose (about 8 GPU-h each); MP3D |
 | A6 | Self-supervised encoder pretraining gives no consistent full-pair gain | 052dc32 (table), branch devB verdicts 13-18 | Replica; MP3D one pair in a non-published recipe | recipe-matched MP3D pair |
 | A7 | An image-level interval excluding zero is not evidence; seed spread is 0.014-0.018 m on Replica | 052dc32, 45c2e90 | Replica | none |
 | A8 | MP3D seed floor | row 4: 0.0186 m, four 4-channel pairs | MP3D 4 channels | 8 channels, for a recipe that trains reliably |
-| A9 | Audio output holds structure that a layout prior fed by the same audio loses | 9ac02c7 | Replica val | test split |
+| A9 | Audio output holds structure that a layout prior fed by the same audio loses (test +0.119 / +0.106 m; +0.068 / +0.058 m with the validity mask) | 9ac02c7; row 8 (`experiments/readrows_20261215`) | Replica val and test, two seeds | MP3D; whether the structure comes from echo or decoder |
 | A10 | Swapped 90 / 270 heading labels do not change the generic model measurably | row 2 (5de7b04), exact sign check (2514ff9) | Replica 1 pair, MP3D 6 pairs | second seed on Replica 8 channels |
 | A11 | Ambisonic order 5 beats binaural from the same render by 0.085 m (motivation only) | 0a8b89e | Replica, one seed | not needed for the draft |
 

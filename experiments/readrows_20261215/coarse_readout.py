@@ -1,12 +1,13 @@
 """Row 7: coarse direction summaries (hemisphere contrasts, 45-degree sector offsets) of stored checkpoints, eval only.
   python experiments/readrows_20261215/coarse_readout.py --data replica|mp3d --split val|test --runs RUN ...
 Column sums per image go to $ROWS_OUT; read_rows.py turns them into R2 tables."""
-import argparse, os, sys
+import argparse, json, os, sys
 from pathlib import Path
 import numpy as np, torch
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[1]), str(HERE.parent / "diagrows_20261215")]
 from diag_score import CKPT_ROOT, DIRS, GATE_M, archive, predictor
+sys.path.append(str(CKPT_ROOT))            # last: only for aug3dio, which data_mp3d imports and the public clone lacks (disabled here)
 
 def columns(x, w):
     return (x * w).sum((1, 2)).double().cpu().numpy()
@@ -29,7 +30,7 @@ def main():
         with torch.no_grad():
             it, _ = predictor(path, DM, a.split, 8, dev, 8)
             for P, b in it:
-                G = b["depth"].to(dev) * 10; w = lat * b["mask"].to(dev); ids += [int(i) for i in b["idx"]]
+                G = b["depth"].to(dev) * 10; w = lat * b["mask"].to(dev); ids += [int(i) for i in b["idx"]] if "idx" in b else list(range(len(ids), len(ids) + len(G)))  # waveform loader: unshuffled, no idx
                 got["area"].append(w.sum((1, 2)).double().cpu().numpy()); got["gt"].append(columns(G, w)); got["pred"].append(columns(P, w))
                 got["mean_map"].append(columns(mean_map.expand_as(G), w))
                 mae.append((((P - G).abs() * w).flatten(1).sum(1) / w.flatten(1).sum(1).clamp_min(1e-6)).double().cpu().numpy())
@@ -40,7 +41,8 @@ def main():
                 for b in DM.loader(a.split, 8, False, 8, "r8"):
                     n = len(b["idx"]); w = lat * b["mask"].to(dev)
                     got["wrong"].append(columns(dense[nxt[i:i + n]].to(dev).float(), w)); i += n
-        mae = np.concatenate(mae); arch = archive(a.data, a.split, name)
+        mae = np.concatenate(mae); arch = archive(a.data, a.split, name); prev = HERE.parent / "diagrows_20261215" / "results" / f"{a.data}_{a.split}_{name}.json"
+        if arch is None and prev.exists(): arch = json.loads(prev.read_text())["mean_m"]["mae"]
         good = arch is None or abs(mae.mean() - arch) <= GATE_M; ok &= good
         np.savez_compressed(out / f"cols_{a.data}_{a.split}_{name}{'' if good else '_INVALID'}.npz", mae=mae, scene=np.array([s for s, _ in samples]),
                             archive=np.nan if arch is None else arch, **{k: np.concatenate(v) for k, v in got.items() if v})
