@@ -155,3 +155,10 @@ OAA is better for both seeds, but the mean gain 0.0128 m is below the registered
 seeds. The two EchoDiffusion seeds are 0.0007 m apart. Both satisfy the S criterion (seed 1: 0.845 / 0.209).
 The first start of seed 1 crashed before training (torch 1.13 has no bf16 upsampling); the run used a torch 2.8 environment. The result says the
 difference is unresolved with two seeds, not that the models are equal.
+
+## Row 9. Does the MP3D skill statement survive retraining? (registered 12-15 10:23 KST; no GPU)
+A1 rests on one checkpoint per family on MP3D. The ten stored OAA repeats of row 4 have their band energies on file, but the S criterion was not applied to them.
+- Reading: the S criterion of row 3 (pooled skill <= 3 above 0, pooled gap >= 0.10, gap >= 0.10 in at least 7 of 9 scenes). Met if at least 8 of the 10
+  repeats hold -> the MP3D statement for OAA does not depend on the selected checkpoint. Otherwise it is limited to the count found.
+- Known before: pooled skill <= 3 of the repeats (0.187 to 0.332, row 4), so a pass on the pooled part is likely; the per-scene count is not known.
+- Limit: OAA only. No other family has a second stored 8-channel seed on MP3D.
