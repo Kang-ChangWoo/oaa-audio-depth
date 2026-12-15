@@ -1,5 +1,9 @@
 # Echo fit: does the measured echo say how to correct the predicted depth? (HEAR360 B, parts B + C)
 
+> **Status (12-15 15:31 KST): E1 read CLOSED by the registered rule, but the test did not exercise part B.** The echo model
+> had learned no direction (implementation defect, found after scoring). Closed as run: correction by delay only.
+> Not a negative result on direction-resolved echo fitting. See 'E1 result' at the end.
+
 Registered 2026-12-15 (12-15 15:01 KST, Mac date output), before any number of it exists. Assignment NA1215.
 Input stays the binaural 8-channel echo (one ear pair at 4 headings). Ambisonics is neither input nor
 target; only its principle (a directional field as spherical functions seen through a rotated ear) is used.
@@ -94,3 +98,47 @@ Implementation written by Codex on CPU, reviewed by this session. Fixed before t
 - lambda scale: the value at which the L2 gradient at delta RMS 0.10 equals the RMS echo gradient on train.
 - The first Adam step is sign-like, so the cosine item describes signs only.
 - Hard stop at 30 minutes of card time; a stopped chain is reported as not finished, not as a result.
+
+## E1 result (seed 0, recorded 12-15 15:31 KST, Mac date output)
+Chain 642 s of card time (0.18 GPU-h). Files `results/e1_scores.json`, `e1_gates.json`, `timing.json`.
+Gates passed: (a) val 0.265194 m reproduced; (b) explained variance 0.462 (>= 0.30); (c) right position
+preferred in 97.9 % (>= 90 %).
+
+| test MAE (m) | all | apartment_2 | frl_apartment_5 | office_4 | gain over d0 (CI) |
+|---|---|---|---|---|---|
+| d0 (reference) | 0.23774 | 0.27975 | 0.24567 | 0.18780 | |
+| corrected | 0.23765 | 0.27987 | 0.24549 | 0.18758 | +0.0001 (-0.0001..0.0002) |
+| E-shuf (echo of another position) | 0.23914 | 0.28042 | 0.24895 | 0.18805 | -0.0014 (-0.0017..-0.0011) |
+| S-dirshuf (permuted directions) | 0.23762 | 0.27978 | 0.24547 | 0.18761 | +0.0001 (-0.0000..0.0002) |
+| C-gen (generic corrector) | 0.23863 | 0.28060 | 0.24576 | 0.18955 | -0.0009 (-0.0010..-0.0008) |
+
+- **R1 not met, R2 not met -> CLOSED by the registered rule.** The correction changes nothing (+0.0001 m).
+- Val chose the largest lambda (val MAE 0.2791 / 0.2670 / 0.2649 for 0.1 / 1 / 10 x scale; d0 0.2652): the less the
+  echo was allowed to move the depth, the better. The choice sits at the edge of the grid.
+- The measured echo beats the echo of another position by 0.0015 m (CI 0.0012..0.0018, three scenes), so the misfit
+  is not empty, but it does not improve d0.
+- Val description: the misfit prefers the true depth to d0 in 92 % of images (70 % with a shuffled echo, so much of
+  this preference does not come from the matching echo). First-step cosine with the true correction: 0.08.
+
+### Defect found after scoring (train scenes only; no val / test number used)
+S and S-dirshuf fit equally well (train loss 0.570 / 0.570), which should not happen. Checks, CPU:
+- `diag_ild_linear.py`: a linear fit from the depth map seen through the PHYSICAL headings predicts the interaural
+  level difference on two held-out train scenes with correlation 0.88-0.92 (0.5-1.3 m), 0.59-0.78 (1.3-2.0 m),
+  0.20-0.40 beyond. With the model's label headings: 0.03-0.05 at 0.5-1.3 m. The directional signal is there and the
+  heading convention is right.
+- S as trained predicts that difference with correlation about 0, even on its own train data (predicted spread
+  0.02-0.07 against 0.23-0.85 measured).
+- Cause: the delay network mixes all 32 ear-band channels and has no path from a channel's own arrivals to its own
+  output, so it settles on the part common to all channels. `diag_forward_direction.py`: sharing that
+  network across the 8 channels with a direct path gives correlation 0.84-0.89 (0.5-1.3 m) and 0.68-0.73 (1.3-2.0 m)
+  after 100-600 steps; the version as run stays within -0.13..0.17 there. Overall fit is similar (held-out NLL after 600 steps
+  0.691 shared, 0.662 as run; after 300 steps 0.653 / 0.666), which is why gates (b) and (c) did not catch it.
+- The gates tested position and delay only. A direction gate was missing from the registration: our omission.
+
+What E1 supports: a correction driven by delay without direction does not improve the reference. What it does not
+support: any statement on direction-resolved echo fitting (part B).
+
+Proposal, NOT run (needs a decision, since the form is closed by its rule): E1b = the same test with the channel-shared
+delay network, one added gate (interaural level correlation on held-out train scenes >= 0.6 at 0.5-2 m, and S clearly
+above S-dirshuf), larger lambda values added to the grid, all R1 / R2 thresholds unchanged, about 0.1-0.2 GPU-h with the cached
+predictions. The test split has been scored once for this idea; E1b would be its second look.

@@ -1,0 +1,22 @@
+{
+  "status": "VALID",
+  "gates": {
+    "a": {
+      "passed": true,
+      "val_mae_m": 0.2651942328674098,
+      "archived_val_mae_m": 0.26519472849244874,
+      "abs_diff_m": 4.956250389542838e-07,
+      "tolerance_m": 0.001
+    },
+    "b": {
+      "passed": true,
+      "explained_variance": 0.4620378017425537,
+      "minimum": 0.3
+    },
+    "c": {
+      "passed": true,
+      "correct_position_fraction": 0.9791666666666666,
+      "minimum": 0.9
+    }
+  }
+}
