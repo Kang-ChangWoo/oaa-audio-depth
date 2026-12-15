@@ -63,3 +63,60 @@ written `CARD4 DONE err=0` and `CARD5 DONE err=0`. No PID, no lock name to take 
 ## 7. Commits of this session on 12-15
 82f5a22 / 5de7b04 (rows 1-2), 2514ff9 (row 3, sign check), d98953a (rows 4-5, claim table), daa7649 (row 6 registered), daebb7f / c3261fd (row 6 L1 / L2),
 dc46b26 (row 9 registered), 256613c (row 9 result, row 10 registered), ba263a9 (UTC-to-KST time correction), 4bbefba (row 10 result).
+
+---
+
+# Handover from the Mac mini session "hear360-b" to the node session (2026-12-16)
+
+Appended 12-16 07:53 KST on the Mac to the same branch and file (hear360's part above is unchanged). n1 and n4 did not answer SSH from the Mac
+or from w27 at 07:50 (port closed), so the node state below is the last one verified, at **12-15 21:22 KST**. Check it again first.
+
+Scope: HEAR360 part B (direction x frequency x time conditioned acoustic field) and C (echo time and energy coupled to distance), binaural input only
+(Ambisonics is motivation / upper reference, never input or contribution), plus manuscript rows 7, 8 and 11 for hear360's draft.
+Own folders: `experiments/echofit_20261215/`, `experiments/readrows_20261215/`, `experiments/sphfield_20261214/`, `experiments/ambi_20261213/`.
+
+## 1. Running experiments
+**None.** Last run: row 11 on n1 card 6, ended 12-15 20:28 KST (`rc 0`), lock file `gpulock_n1/6` (content `hear360b:row11`) removed by its script.
+At 12-15 21:22 KST all n1 cards showed 0 MiB and no lock of this session existed; n4 cards 4 / 5 were idle with no `hq-gpu` lock of this session.
+No PID or lock name to take over.
+
+## 2. Registered before results, not yet run
+**None.** E1 (echo fit), rows 7, 8, 11 are registered and have results. Two follow-ups are written as proposals only, not registered (section 3).
+
+## 3. Next items, in priority order
+1. **E1b, echo fit rerun with the direction defect fixed. Closed form; needs HQ's decision. Recommended.** Proposal text: `experiments/echofit_20261215/README.md`,
+   end of "Defect found after scoring". Channel-shared delay network (class `Shared` in `diag_forward_direction.py`), one added gate (interaural level
+   correlation on held-out train scenes >= 0.6 at 0.5-2 m, and S clearly above S-dirshuf), larger lambda values in the grid, R1 / R2 unchanged. About
+   0.1-0.2 GPU-h with the cached predictions. It would be the **second look at test** for this idea: say so in the registration. Why: E1 tested delay-only
+   correction; part B (direction) was never tested because the echo model learned no direction.
+2. **G vs Fphys spherical-read recheck on `oaa_r8_yawflip`. Closed form; needs HQ's decision.** This is the reopening condition written in
+   `experiments/sphfield_20261214/README.md` (status line): a Replica reference with physical heading labels exists with weights (test 0.2445 m), so only
+   G vs Fphys on that checkpoint, about 2 GPU-h, no retraining. Same as hear360's item 2; one session only.
+3. Nothing else of this line is open without a decision. Manuscript rows left for both sessions are in hear360's section 3.
+
+## 4. Open judgements
+- **E1 is closed by its rule but only for delay-only correction** (corrected 0.2376 vs 0.2377 m). Not a negative result on direction-wise echo fitting.
+  Train-only check: a linear fit with physical headings predicts interaural level with corr 0.88-0.92; the channel-shared network reaches 0.84-0.89.
+- **Spherical read (T1) is closed only on the frozen encoder trained with swapped 90 / 270 labels** (Fphys 0.2659 vs generic 0.2437 m; frl_apartment_5 is
+  where it loses). Why only that scene: unknown.
+- **Ambisonic order 5 vs binaural from the same render: +0.0853 m** (clean, ssyn8). Motivation / upper reference only, per Changwoo's FB1214.
+- **Row 7 (A3):** coarse direction summaries hold on Replica (6 of 6 families) and on MP3D for none (0 of 6). Why MP3D is worse: unknown.
+- **Rows 8 and 11 (A9):** the audio output beats a layout prior fed by its own 24 sector means on Replica test (+0.119 / +0.106 m) and MP3D test (+0.049 / +0.061 m).
+  On MP3D the gap is the same size for weak repeats, so it does not measure echo reading; echo vs decoder is not separated. On MP3D the oracle prior
+  (GT sector means, 0.585 m) beats both models, so coarse layout is a large part of the MP3D error.
+
+## 5. Rules to keep
+Same as hear360's section 5, plus: per row at most 3 GPU-h under NEXT_ALL_20261215; register a direction gate whenever a design claims direction (the E1
+omission); n4 cards 4 / 5 (and n7 4 / 5, not used) are this line's, claimed with `hq-gpu claim n4 <card> hear360b:<tag>`; on n1 use the `gpulock_n1` ledger.
+
+## 6. Where things are
+- Work clone (NFS storage, reachable from `changwoo_audio_n4` and `changwoo_audio_n1`): `hb_20261213/oaa-audio-depth`. Untracked `env.hb.sh` there holds the
+  machine paths (never commit it; the repository is public).
+- n4 local disk: `hb_e1/echofit_cache` (cached reference predictions and E1 models, about 310 MB) for E1b.
+- n1 local disk: `changwoo/hb_readrows/` (launch scripts `go.sh`, `go2.sh`, `go11.sh` with the environment paths; logs `run.log`, `rest.log`, `row11.log`;
+  per-image `cols_*.npz`, `row11_*.npz`; MP3D train maps `mp3d_train_maps_64x128.npz`).
+- Codex for larger code: `/root/bin/cx` (full path inside tmux), model `gpt-6.2-sol`. Review its output before any run.
+
+## 7. Commits of this session (12-14 to 12-15)
+ab7723a, 03b0e5a (Fphys), 0a8b89e (ssyn8), a25e866 (R1218-4 limits), 3fe515f / f570b78 (E1 registration, amendment), 9415425 / f5b61a9 (E1 result, diagnostics),
+3902f3a / e356405 (rows 7-8), 79626df / d4a8182 (row 11), 8739459 (row 11 note).
