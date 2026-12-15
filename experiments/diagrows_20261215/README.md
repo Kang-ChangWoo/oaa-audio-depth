@@ -142,3 +142,16 @@ The two EchoScan failures come from one scene, apartment_2: skill <= 3 is -0.231
 so the model is worse than the mean map at every scale. The selected checkpoint is barely above zero in that scene (0.034). The pooled gaps and the
 other two scenes (gaps 0.59 to 0.88) satisfy the criterion. By the registration, A1 on Replica is limited: it does not depend on the selected seed
 for OAA, BatVision, ViT and ResNet; for EchoScan it does. The per-scene reading was made after seeing the failure.
+
+## Result of row 6, L2 (recorded 12-15 09:28 KST; training 16:13 to about 18:26, about 2.2 GPU-h)
+**L2 not met: the Replica ranking of OAA over EchoDiffusion is not supported.**
+
+| seed | OAA / EchoDiffusion test MAE (m) | OAA gain (m, image-bootstrap 95% CI) | per scene: apartment_2 / frl_apartment_5 / office_4 |
+|---|---|---|---|
+| 0 | 0.2377 / 0.2600 | +0.0222 (0.0187..0.0261) | +0.050 / -0.026 / +0.042 |
+| 1 | 0.2560 / 0.2593 | +0.0033 (-0.0007..0.0072) | +0.036 / -0.051 / +0.025 |
+
+OAA is better for both seeds, but the mean gain 0.0128 m is below the registered 0.0183 m. EchoDiffusion is better in frl_apartment_5 for both
+seeds. The two EchoDiffusion seeds are 0.0007 m apart. Both satisfy the S criterion (seed 1: 0.845 / 0.209).
+The first start of seed 1 crashed before training (torch 1.13 has no bf16 upsampling); the run used a torch 2.8 environment. The result says the
+difference is unresolved with two seeds, not that the models are equal.

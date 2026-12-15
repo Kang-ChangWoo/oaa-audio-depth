@@ -6,7 +6,7 @@ Live manuscript: `docs/HEAR360_DIAGNOSTIC_DRAFT.md`. Earlier submission: the AAA
 ## A. Diagnostic draft
 | # | claim | evidence (commit) | dataset | missing row |
 |---|---|---|---|---|
-| A1 | Audio skill over the mean map sits at azimuthal orders <= 3 and is small or absent above | rows 3 (2514ff9) and 5; first seen on val (c7746b4) | Replica test, MP3D test; six families, wrong-echo control. Replica retrainings: OAA 5 of 5, BatVision, ViT, ResNet 3 of 3 each, **EchoScan 1 of 3** (row 6, L1 not met) | EchoDiffusion seed 1 on Replica (running); retrained seeds on MP3D |
+| A1 | Audio skill over the mean map sits at azimuthal orders <= 3 and is small or absent above | rows 3 (2514ff9) and 5; first seen on val (c7746b4) | Replica test, MP3D test; six families, wrong-echo control. Replica retrainings: OAA 5 of 5, BatVision, ViT, ResNet 3 of 3 each, EchoDiffusion 2 of 2, **EchoScan 1 of 3** (row 6, L1 not met) | retrained seeds on MP3D |
 | A2 | Error is concentrated in placement at 11-90 degrees | 051edd0, 35fe612; **withdrawn as a bottleneck claim** by row 1 (5de7b04): the no-audio mean map has the same shape | Replica, MP3D | none; kept as description |
 | A3 | Coarse direction summaries are read well **on Replica only** (test: hemisphere R2 0.84-0.96, 45-degree sectors 0.61-0.93, 6 of 6 families). MP3D: 0 of 6, best 0.58 / 0.48 | 6202c27; row 7 (`experiments/readrows_20261215`) | Replica val and test, MP3D test; mean-map and wrong-echo controls | none for the limited claim |
 | A4 | Extra headings buy mostly low orders | row 3 | **MP3D only**; Replica contradicts it for OAA | - |
@@ -22,12 +22,12 @@ Live manuscript: `docs/HEAR360_DIAGNOSTIC_DRAFT.md`. Earlier submission: the AAA
 | # | claim | status | missing row |
 |---|---|---|---|
 | B1 | Best on MP3D with 4 and 8 channels | **not supported**: margins over EchoDiffusion 0.0079 / 0.0105 m are below the 0.0186 m seed floor; 10 of 10 stored repeats of the 8-channel recipe are 0.158 m or more worse than the published checkpoint (row 4) | a recipe that repeats: `oaa_r8_yf` scores 0.7035 m, one seed |
-| B2 | Best on Replica with 8 channels | published margin 0.023 m over EchoDiffusion (0.2368 vs 0.2600), but four deterministic warm-up-4 OAA runs average 0.246 m (0.2376 to 0.2560), a margin of 0.014 m over one EchoDiffusion seed, at the seed floor | seeds of EchoDiffusion and BatVision on Replica |
+| B2 | Best on Replica with 8 channels | **not supported against EchoDiffusion** (row 6, L2): matched seeds give +0.0222 and +0.0033 m, mean 0.0128 m, below the registered 0.0183 m; EchoDiffusion is better in one of three scenes for both seeds. The published margin was 0.023 m | none planned; two seeds leave it unresolved |
 | B3 | Geometry-aware association is what helps | not supported: the submission's own ablation without ray embedding and geometric bias keeps most of the gain (reviewer point); the geometry input carried swapped labels | ablation with physical labels |
 | B4 | Improves monotonically with channels | Replica 0.289 -> 0.260 -> 0.237 m and MP3D 0.908 -> 0.785 -> 0.747 m on selected checkpoints | same caveat as B1 for MP3D 8 channels |
 
 ## C. Next missing rows, in order
 1. Repeat `oaa_r8_yf` (MP3D 8 channels, seed 1), then the same recipe with the model's old labels. By file times the stored run took about 1.06 h per
    epoch, so about 42 GPU-h per 40-epoch run. **Above the 10 GPU-h limit: needs approval.**
-2. EchoDiffusion and BatVision seed 1 on Replica 8 channels (B2, A1). Training time not measured yet.
+2. Done: EchoDiffusion seed 1 and the stored BatVision seeds on Replica 8 channels (row 6).
 3. Seed 1 for raw phase and relative pose (A5), about 8 GPU-h each. Low value: the draft already calls one harmful and the other undecided.
