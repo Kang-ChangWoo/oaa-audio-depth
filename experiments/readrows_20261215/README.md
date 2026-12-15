@@ -59,3 +59,21 @@ number, not two. Not established: why MP3D is worse (training recipe, scene size
 | seed 1 | 0.2560 | 0.3620 | +0.1060 (0.1010..0.1112) | +0.059 / +0.188 / +0.071 | +0.0580 (0.0551..0.0610) |
 A little under half of the gap is the treatment of pixels without ground truth (largest in frl_apartment_5). With the mask all scenes stay positive (smallest
 +0.040). The oracle prior (GT sector means) scores 0.2796 m, worse than the audio output by 0.042 / 0.024 m; for seed 1 one scene is a tie (-0.002).
+
+# Row 11 (claim A9 on MP3D): does the audio output beat the audio-fed layout prior there too?
+Registered 12-15 19:44 KST (Mac date output), before any number of this row. Session hear360-b. The claim table listed "MP3D" as the missing row
+of A9; the earlier report line "no row left that needs no approval" was wrong, because the cost of this one had not been checked. Eval only, no
+training, cap 1 GPU-h. `layout_prior_mp3d.py`.
+- Prior unchanged from row 8 (24 sector means of the prediction, yaw-aligned kNN, k 8, 64x128 maps repeated 4x4); library = all MP3D train maps
+  (28,800, 72 scenes; maps without any valid pixel dropped and counted). MP3D test, 3,600 images, 9 scenes, 8 channels.
+- Checkpoints for the rule: `oaa_r8_fin` (published, a selected one, row 4) and `oaa_r8_yf` (another recipe, independently trained). These are not two
+  seeds of one recipe. Description only: `hop160_fin_r8_mp3d_s0`, `_s1`, the first two repeats of the published recipe (test MAE about 0.99 m).
+- Rule: A9 holds on MP3D if, for both rule checkpoints and in both forms (sector means over all predicted pixels as registered in row 8, and with
+  the GT validity mask), the paired interval's lower end of prior minus audio is above +0.0186 m (MP3D seed floor, row 4) and at least 7 of 9 scenes are
+  positive. The mask form is required here because row 8 showed that a little under half of the Replica gap was the treatment of pixels
+  without ground truth. Otherwise A9 is written for Replica only, with the MP3D numbers next to it.
+- Also reported: the oracle prior (GT sector means) and the train-mean map, same metric.
+- Gate: audio MAE within 0.002 m of the value in `diagrows_20261215/results` for every run (readings_row4 for the repeats). Else INVALID, exit 3.
+- Known before: the audio output has almost no skill above azimuthal order 3 on MP3D (0.028 / 0.042), and 24 sector means carry orders up to 3 or 4.
+  A fail is therefore plausible. It would fit A1, not contradict it.
+- Reading limit as in row 8: the prior is a function of the audio output; this does not say whether the structure comes from echo or decoder.
