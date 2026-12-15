@@ -94,3 +94,5 @@ training, cap 1 GPU-h. `layout_prior_mp3d.py`.
   than the audio output. So on MP3D correct sector means alone would remove more error than everything the output adds beyond them, in line with row 7 (coarse
   placement is not read well on MP3D). The oracle uses ground truth and is not a reachable method.
 - Train-mean map: 1.1848 m.
+- Added 12-15 21:22 KST, after the result: row 10 measured a larger MP3D seed gap at 8 channels (0.0301 m, BatVision) than the 0.0186 m floor registered here.
+  The registered verdict is unchanged, and all interval lower ends (0.0468 m and up) are above 0.0301 m as well.
