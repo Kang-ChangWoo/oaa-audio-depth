@@ -77,3 +77,20 @@ training, cap 1 GPU-h. `layout_prior_mp3d.py`.
 - Known before: the audio output has almost no skill above azimuthal order 3 on MP3D (0.028 / 0.042), and 24 sector means carry orders up to 3 or 4.
   A fail is therefore plausible. It would fit A1, not contradict it.
 - Reading limit as in row 8: the prior is a function of the audio output; this does not say whether the structure comes from echo or decoder.
+
+## Result of row 11 (12-15 20:29 KST, Mac date output; all gates passed; n1 card 6, 0.71 GPU-h, card released)
+**Rule met for both checkpoints and both forms -> A9 holds on MP3D test.** All 28,800 train maps had valid pixels and were used. `results/row11.json`.
+| MP3D test, 8 channels | audio | audio-fed prior | prior minus audio (CI) | with validity mask (CI) | scenes positive |
+|---|---|---|---|---|---|
+| `oaa_r8_fin` (rule) | 0.7467 | 0.7954 | +0.0488 (0.0468..0.0508) | +0.0514 (0.0492..0.0536) | 9 of 9, both forms |
+| `oaa_r8_yf` (rule) | 0.7035 | 0.7649 | +0.0614 (0.0592..0.0635) | +0.0640 (0.0617..0.0664) | 9 of 9, both forms |
+| repeat s0 (description) | 0.9975 | 1.0624 | +0.0648 (0.0623..0.0673) | +0.0632 (0.0607..0.0657) | 9 of 9, both forms |
+| repeat s1 (description) | 0.9914 | 1.0567 | +0.0653 (0.0626..0.0681) | +0.0628 (0.0600..0.0656) | 9 of 9, both forms |
+- The validity mask does not explain the gap on MP3D, unlike part of it on Replica.
+- **The gap is not a measure of how well a model reads the echo.** The two weak repeats (0.25 to 0.29 m worse MAE) show a gap as large as the good checkpoints. The row
+  supports only "sector means plus retrieval lose structure the output has". Part of the gap can also be the cost of the retrieval itself (eight maps
+  averaged at 64x128); this row does not separate the two.
+- The oracle prior (GT sector means) scores 0.5853 m, better than the audio output by 0.161 / 0.118 m in all nine scenes. On Replica test the oracle was worse
+  than the audio output. So on MP3D correct sector means alone would remove more error than everything the output adds beyond them, in line with row 7 (coarse
+  placement is not read well on MP3D). The oracle uses ground truth and is not a reachable method.
+- Train-mean map: 1.1848 m.

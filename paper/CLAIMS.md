@@ -14,7 +14,7 @@ Live manuscript: `docs/HEAR360_DIAGNOSTIC_DRAFT.md`. Earlier submission: the AAA
 | A6 | Self-supervised encoder pretraining gives no consistent full-pair gain | 052dc32 (table), branch devB verdicts 13-18 | Replica; MP3D one pair in a non-published recipe | recipe-matched MP3D pair |
 | A7 | An image-level interval excluding zero is not evidence; seed spread is 0.014-0.018 m on Replica | 052dc32, 45c2e90 | Replica | none |
 | A8 | MP3D seed floor | row 4: 0.0186 m, four 4-channel pairs | MP3D 4 channels | 8 channels, for a recipe that trains reliably |
-| A9 | Audio output holds structure that a layout prior fed by the same audio loses (test +0.119 / +0.106 m; +0.068 / +0.058 m with the validity mask) | 9ac02c7; row 8 (`experiments/readrows_20261215`) | Replica val and test, two seeds | MP3D; whether the structure comes from echo or decoder |
+| A9 | Audio output holds structure that a layout prior fed by the same audio loses (test +0.119 / +0.106 m; +0.068 / +0.058 m with the validity mask; MP3D test +0.049 / +0.061 m, +0.051 / +0.064 m with the mask). The gap does not track echo reading: weak MP3D repeats show the same size | 9ac02c7; rows 8 and 11 (`experiments/readrows_20261215`) | Replica val and test, two seeds; MP3D test, two recipes plus two repeats | whether the structure comes from echo or decoder |
 | A10 | Swapped 90 / 270 heading labels do not change the generic model measurably | row 2 (5de7b04), exact sign check (2514ff9) | Replica 1 pair, MP3D 6 pairs | second seed on Replica 8 channels |
 | A11 | Ambisonic order 5 beats binaural from the same render by 0.085 m (motivation only) | 0a8b89e | Replica, one seed | not needed for the draft |
 
