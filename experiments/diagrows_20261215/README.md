@@ -127,3 +127,18 @@ changing the seed only; best validation checkpoint, as for the published row. Ca
 - L2: OAA against EchoDiffusion, matched seeds 0 and 1 (OAA `geoF_ctrlw4_det_s0/_s1`, 0.2377 / 0.2560 m): supported if OAA is better for both seeds and the
   mean difference exceeds 0.0183 m (OAA's own seed gap). Seed 0 is known (0.0223 m). Otherwise the draft and any table must not rank the two.
 - Limit: OAA seeds are deterministic, EchoDiffusion's are not; two seeds each.
+
+## Result of row 6, L1 (recorded 12-15 08:19 KST; L2 waits for EchoDiffusion seed 1)
+**L1 not met.** BatVision, ViT and ResNet satisfy the criterion in 3 of 3 checkpoints each; EchoScan only in the selected one.
+
+| Replica test, 8 channels | MAE (m), selected / two retrainings | skill <= 3 / >= 4, same order |
+|---|---|---|
+| BatVision | 0.273 / 0.270 / 0.272 | all three hold |
+| ViT | 0.286 / 0.293 / 0.279 | all three hold |
+| ResNet | 0.376 / 0.393 / 0.362 | all three hold |
+| EchoScan | 0.340 / 0.352 / 0.356 | 0.677 / 0.057 holds; 0.614 / 0.036 and 0.574 / -0.029 fail |
+
+The two EchoScan failures come from one scene, apartment_2: skill <= 3 is -0.231 and -0.401 there, about equal to its skill >= 4 (-0.244, -0.396),
+so the model is worse than the mean map at every scale. The selected checkpoint is barely above zero in that scene (0.034). The pooled gaps and the
+other two scenes (gaps 0.59 to 0.88) satisfy the criterion. By the registration, A1 on Replica is limited: it does not depend on the selected seed
+for OAA, BatVision, ViT and ResNet; for EchoScan it does. The per-scene reading was made after seeing the failure.

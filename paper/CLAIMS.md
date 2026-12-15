@@ -6,7 +6,7 @@ Live manuscript: `docs/HEAR360_DIAGNOSTIC_DRAFT.md`. Earlier submission: the AAA
 ## A. Diagnostic draft
 | # | claim | evidence (commit) | dataset | missing row |
 |---|---|---|---|---|
-| A1 | Audio skill over the mean map sits at azimuthal orders <= 3 and is small or absent above | rows 3 (2514ff9) and 5; first seen on val (c7746b4) | Replica test, MP3D test; six families, wrong-echo control | retrained seeds of the five non-OAA families |
+| A1 | Audio skill over the mean map sits at azimuthal orders <= 3 and is small or absent above | rows 3 (2514ff9) and 5; first seen on val (c7746b4) | Replica test, MP3D test; six families, wrong-echo control. Replica retrainings: OAA 5 of 5, BatVision, ViT, ResNet 3 of 3 each, **EchoScan 1 of 3** (row 6, L1 not met) | EchoDiffusion seed 1 on Replica (running); retrained seeds on MP3D |
 | A2 | Error is concentrated in placement at 11-90 degrees | 051edd0, 35fe612; **withdrawn as a bottleneck claim** by row 1 (5de7b04): the no-audio mean map has the same shape | Replica, MP3D | none; kept as description |
 | A3 | Coarse direction summaries are read well **on Replica only** (test: hemisphere R2 0.84-0.96, 45-degree sectors 0.61-0.93, 6 of 6 families). MP3D: 0 of 6, best 0.58 / 0.48 | 6202c27; row 7 (`experiments/readrows_20261215`) | Replica val and test, MP3D test; mean-map and wrong-echo controls | none for the limited claim |
 | A4 | Extra headings buy mostly low orders | row 3 | **MP3D only**; Replica contradicts it for OAA | - |
