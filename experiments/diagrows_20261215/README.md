@@ -102,3 +102,8 @@ deterministic) have table MAE 0.905-0.998 m (read from their score files before 
   published margin below it (OAA over EchoDiffusion: 4 ch 0.0079 m, 8 ch 0.0105 m) is not supported by one seed.
 - K3, description: the two other stored 8-channel recipes, `oaa_r8_yf` (the 4-channel recipe with physical labels, val 0.811 m, no test
   score on record) and `oaa_r8m_s1_s0`. No training is started from this.
+
+## Row 5. Does the Replica skill table survive retraining? (registered 12-15 16:02 KST)
+Row 3 has one checkpoint per family. Stored full-pair OAA retrainings on Replica: `geoF_ctrlw4_det_s0`, `_s1`, `oaa_r8_fe_s0`, `_s1`, `_s2`.
+Reading: the S criterion of row 3 (pooled gap >= 0.10, skill <= 3 above 0, all three test scenes) holds for all five -> the Replica
+statement does not depend on the selected checkpoint. Otherwise it is limited to the checkpoints where it holds.
