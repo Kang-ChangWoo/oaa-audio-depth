@@ -38,3 +38,35 @@ numbers. New here: the pairs without an archive, paired intervals, scene signs, 
 beyond OAA val. Gate: mean MAE within 0.002 m of the archive where one exists, else INVALID and exit 3.
 Limits: one training seed per family and per pair, non-deterministic runs, different recipes between families;
 EchoDiffusion in its own environment at fp32; in-cell matching is an optimistic bound.
+
+## Result of rows 1 and 2 (12-15 15:26 KST; all gates passed; n1 cards 4 and 5, about 0.5 GPU-h in total)
+
+**Row 1.** G1 and G2 met: the pattern holds for 6 of 6 families on Replica test, Replica val and MP3D test. **But C
+fires: both controls satisfy it too, on every split.** The train-mean map, which hears nothing, has the same
+shape (Replica test: 0.8 % inside 11 deg, 33 % at 11-90 deg, GT image distribution gains -0.1 %), and so has the wrong
+echo. The decomposition therefore describes how depth errors of any smooth map are laid out in these rooms. It does
+not identify a bottleneck of audio models, and the draft must not use it that way.
+Also: on MP3D, giving the model the true image-wide depth distribution makes MAE WORSE for all six families (0.747
+-> 0.846 m for OAA). A rank-preserving substitution is not an upper bound on MAE (correct values at wrong places cost
+more L1 than hedged values), so "substitution barely helps" does not show that range content is fine.
+
+Post hoc, not registered: error removed relative to the mean map, OAA, by band (inside 11 / 11-45 / 45-90 / 90-image
+/ range content): Replica test -58 / 45 / 72 / 64 / 74 %; MP3D test -9 / 26 / 32 / -36 / 50 %. This motivates row 3.
+
+**Row 2.** H1 not met (Replica test: physical labels 0.0077 m worse, CI 0.0056..0.0100, scene signs mixed; below the floor). H2: no
+supported effect (gains al -0.025, ar +0.017, cb +0.005, fr +0.009, fs +0.001, ss -0.010; mean -0.0005 m; null pair fb
+0.004 m). The swapped labels do not measurably change the accuracy of the generic model, so the draft's baselines
+stand with a disclosure. The limit: one seed per pair.
+The yaw-sign check does not repeat cleanly on MP3D (n 1200): slots 1 / 3 give +0.09 with the dataset sign, but slots 0 / 2,
+where both signs agree, give -0.01, so there the statistic has no positive reference. `side_check.py` looks at this per scene.
+
+## Row 3. Where does audio add skill, by azimuthal order? (registered 12-15 15:28 KST, before any number of it)
+Row 1 shows the draft needs a quantity a deaf predictor cannot satisfy. Skill over the train-mean map is 0 for that map by
+construction. T-D (12-14) measured it for OAA on Replica val only. Here: six families at 8 channels on Replica test and MP3D
+test (`skill_spectrum.py`), plus the wrong echo, plus OAA and BatVision at 2 channels.
+- S1 (Replica test) / S2 (MP3D test): a model holds if skill(orders <= 3) > 0, exceeds skill(orders >= 4) by >= 0.10, and the gap is
+  >= 0.10 in all 3 Replica scenes / at least 7 of 9 MP3D scenes. Met if >= 5 of 6 families hold AND the wrong echo does not.
+- S3: from 2 to 8 channels, skill rises more at orders <= 3 than at >= 4, for OAA and BatVision, on both datasets.
+- Met -> this replaces the decomposition as the draft's central measurement. Not met on a dataset -> the claim is limited to
+  where it holds. It shows where skill is, not why: low orders may be easier for any predictor that uses the echo.
+- Known before: T-D on val; row 1 above on the same checkpoints in another metric. Not blind to the likely direction.

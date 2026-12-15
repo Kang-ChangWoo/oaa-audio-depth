@@ -1,0 +1,21 @@
+{
+ "n": 1200,
+ "corr_ILD_vs_left_nearness": {
+  "slot0": {
+   "model_POSES_sign": -0.01201924060310139,
+   "dataset_sign_yaw_flip": -0.01201924060310139
+  },
+  "slot1": {
+   "model_POSES_sign": -0.09237975816532172,
+   "dataset_sign_yaw_flip": 0.09237975816532172
+  },
+  "slot2": {
+   "model_POSES_sign": -0.008558404120965203,
+   "dataset_sign_yaw_flip": -0.008558404120965223
+  },
+  "slot3": {
+   "model_POSES_sign": -0.08980829062332057,
+   "dataset_sign_yaw_flip": 0.0898082906233205
+  }
+ }
+}
