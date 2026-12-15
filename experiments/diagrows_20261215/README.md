@@ -162,3 +162,17 @@ A1 rests on one checkpoint per family on MP3D. The ten stored OAA repeats of row
   repeats hold -> the MP3D statement for OAA does not depend on the selected checkpoint. Otherwise it is limited to the count found.
 - Known before: pooled skill <= 3 of the repeats (0.187 to 0.332, row 4), so a pass on the pooled part is likely; the per-scene count is not known.
 - Limit: OAA only. No other family has a second stored 8-channel seed on MP3D.
+
+## Result of row 9 (recorded 12-15 10:24 KST; no GPU)
+**Met: 10 of 10 repeats hold.** Skill <= 3 is 0.187 to 0.332 and skill >= 4 is -0.001 to 0.019. Seven repeats have the gap in 9 of 9 scenes; seeds 0, 1 and 3 have
+it in 7 of 9, exactly the minimum. Seed 0 had non-finite gradients (row 4) and is kept; without it the count is 9 of 9. So the MP3D statement for OAA
+does not depend on the selected checkpoint, although the size of the skill does (0.487 for the published one). `results/readings_row9.json`.
+
+## Row 10. Baseline seeds on MP3D, 8 channels (registered 12-15 10:24 KST, before the runs)
+Row 6 showed that the skill statement can depend on the seed (EchoScan, Replica). On MP3D no baseline has a second 8-channel seed. Seed 1 is trained for
+EchoScan (weakest skill, 0.213) and BatVision (strongest baseline outside EchoDiffusion, 0.373), with the arguments stored in `es_r8_fin` and
+`bat_r8_fin` and only the seed changed; best validation checkpoint. By file times about 1.7 and 2.1 GPU-h. Training is cut at 2 h 50 min per card; a cut run is INVALID.
+- L3: the S criterion of row 3 for MP3D (pooled skill <= 3 above 0, pooled gap >= 0.10, gap in at least 7 of 9 scenes) holds for both -> A1 on MP3D
+  survives retraining for OAA, BatVision and EchoScan. A family that fails is named in the draft as seed-dependent, as in row 6.
+- Description only: test MAE gap between seeds. Not started: ViT and ResNet (about 2.8 and 1.8 GPU-h) and EchoDiffusion (about 10 GPU-h, above the row limit).
+- Limit: one extra seed each; training code is the current repository version, not recorded for the stored runs.
