@@ -1,0 +1,33 @@
+# HEAR360 claim table (updated 12-15 16:08 KST)
+
+Live manuscript: `docs/HEAR360_DIAGNOSTIC_DRAFT.md`. Earlier submission: the AAAI 2027 method paper (rejected). Commits are the ones that hold the evidence.
+"Row n" = `experiments/diagrows_20261215/README.md`.
+
+## A. Diagnostic draft
+| # | claim | evidence (commit) | dataset | missing row |
+|---|---|---|---|---|
+| A1 | Audio skill over the mean map sits at azimuthal orders <= 3 and is small or absent above | rows 3 (2514ff9) and 5; first seen on val (c7746b4) | Replica test, MP3D test; six families, wrong-echo control | retrained seeds of the five non-OAA families |
+| A2 | Error is concentrated in placement at 11-90 degrees | 051edd0, 35fe612; **withdrawn as a bottleneck claim** by row 1 (5de7b04): the no-audio mean map has the same shape | Replica, MP3D | none; kept as description |
+| A3 | Coarse direction summaries are read well (hemisphere R2 0.96, 45-degree sectors 0.91) | 6202c27 | Replica val, one model | MP3D, where skill at orders 0-1 is only 0.64 / 0.49 |
+| A4 | Extra headings buy mostly low orders | row 3 | **MP3D only**; Replica contradicts it for OAA | - |
+| A5 | Phase planes, short-window STFT, relative-pose attention give no supported gain | d97f5e4, 45c2e90, 02e08c9 | Replica | seed 1 for raw phase and relative pose (about 8 GPU-h each); MP3D |
+| A6 | Self-supervised encoder pretraining gives no consistent full-pair gain | 052dc32 (table), branch devB verdicts 13-18 | Replica; MP3D one pair in a non-published recipe | recipe-matched MP3D pair |
+| A7 | An image-level interval excluding zero is not evidence; seed spread is 0.014-0.018 m on Replica | 052dc32, 45c2e90 | Replica | none |
+| A8 | MP3D seed floor | row 4: 0.0186 m, four 4-channel pairs | MP3D 4 channels | 8 channels, for a recipe that trains reliably |
+| A9 | Audio output holds structure that a layout prior fed by the same audio loses | 9ac02c7 | Replica val | test split |
+| A10 | Swapped 90 / 270 heading labels do not change the generic model measurably | row 2 (5de7b04), exact sign check (2514ff9) | Replica 1 pair, MP3D 6 pairs | second seed on Replica 8 channels |
+| A11 | Ambisonic order 5 beats binaural from the same render by 0.085 m (motivation only) | 0a8b89e | Replica, one seed | not needed for the draft |
+
+## B. Claims of the earlier method paper, if reused
+| # | claim | status | missing row |
+|---|---|---|---|
+| B1 | Best on MP3D with 4 and 8 channels | **not supported**: margins over EchoDiffusion 0.0079 / 0.0105 m are below the 0.0186 m seed floor; 10 of 10 stored repeats of the 8-channel recipe are 0.158 m or more worse than the published checkpoint (row 4) | a recipe that repeats: `oaa_r8_yf` scores 0.7035 m, one seed |
+| B2 | Best on Replica with 8 channels | published margin 0.023 m over EchoDiffusion (0.2368 vs 0.2600), but four deterministic OAA runs average 0.248 m and later seeds reach 0.256 m | seeds of EchoDiffusion and BatVision on Replica |
+| B3 | Geometry-aware association is what helps | not supported: the submission's own ablation without ray embedding and geometric bias keeps most of the gain (reviewer point); the geometry input carried swapped labels | ablation with physical labels |
+| B4 | Improves monotonically with channels | Replica 0.289 -> 0.260 -> 0.237 m and MP3D 0.908 -> 0.785 -> 0.747 m on selected checkpoints | same caveat as B1 for MP3D 8 channels |
+
+## C. Next missing rows, in order
+1. Repeat `oaa_r8_yf` (MP3D 8 channels, seed 1), then the same recipe with the model's old labels. By file times the stored run took about 1.06 h per
+   epoch, so about 42 GPU-h per 40-epoch run. **Above the 10 GPU-h limit: needs approval.**
+2. EchoDiffusion and BatVision seed 1 on Replica 8 channels (B2, A1). Training time not measured yet.
+3. Seed 1 for raw phase and relative pose (A5), about 8 GPU-h each. Low value: the draft already calls one harmful and the other undecided.

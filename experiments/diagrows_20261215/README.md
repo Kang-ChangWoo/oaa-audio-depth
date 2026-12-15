@@ -107,3 +107,14 @@ deterministic) have table MAE 0.905-0.998 m (read from their score files before 
 Row 3 has one checkpoint per family. Stored full-pair OAA retrainings on Replica: `geoF_ctrlw4_det_s0`, `_s1`, `oaa_r8_fe_s0`, `_s1`, `_s2`.
 Reading: the S criterion of row 3 (pooled gap >= 0.10, skill <= 3 above 0, all three test scenes) holds for all five -> the Replica
 statement does not depend on the selected checkpoint. Otherwise it is limited to the checkpoints where it holds.
+
+## Results of rows 4 and 5 (12-15 16:08 KST; gates passed; about 0.6 GPU-h)
+**Row 4.** K1 not met: 2 of 10 repeats reach skill(orders <= 3) >= 0.25 (seeds 6 and 7: 0.332, 0.325; MAE 0.905, 0.925 m); the other eight are at
+0.187-0.245 and 0.984-0.998 m. The published checkpoint is at 0.487 and 0.7467 m, 0.158 m better than the best repeat. K2: seed floor
+0.0186 m (seed 1 minus seed 0: cb -0.0020, fb -0.0113, fs -0.0186, ss -0.0082 m), above both published margins over EchoDiffusion (0.0079 and
+0.0105 m), so neither ranking is supported by one seed. K3: `oaa_r8m_s1_s0` 0.7301 m; **`oaa_r8_yf` 0.7035 m**, skill 0.511 / 0.042.
+Post hoc pairs for `oaa_r8_yf` (results/mp3d_r8_yf_pairs_posthoc.json): better than the published checkpoint by 0.0431 m (CI 0.0382..0.0481, 8 of 9
+scenes), than EchoDiffusion by 0.0536 m (0.0480..0.0592, 8 of 9 scenes). It also has the lowest validation error of the stored 8-channel OAA runs
+compared here (0.811 vs 0.888 m), and its validation curve falls smoothly with no plateau. One seed. It differs from the published
+recipe in heading sign, stem stride, token masking, batch and epochs together, so the cause is unknown. Given K1 it may be a lucky draw as well.
+**Row 5 met.** All five retrainings satisfy the criterion: MAE 0.238 / 0.256 / 0.267 / 0.283 / 0.329 m, skill <= 3 from 0.871 to 0.772, >= 4 from 0.261 to 0.118.
