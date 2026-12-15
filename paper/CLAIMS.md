@@ -22,7 +22,7 @@ Live manuscript: `docs/HEAR360_DIAGNOSTIC_DRAFT.md`. Earlier submission: the AAA
 | # | claim | status | missing row |
 |---|---|---|---|
 | B1 | Best on MP3D with 4 and 8 channels | **not supported**: margins over EchoDiffusion 0.0079 / 0.0105 m are below the 0.0186 m seed floor; 10 of 10 stored repeats of the 8-channel recipe are 0.158 m or more worse than the published checkpoint (row 4) | a recipe that repeats: `oaa_r8_yf` scores 0.7035 m, one seed |
-| B2 | Best on Replica with 8 channels | published margin 0.023 m over EchoDiffusion (0.2368 vs 0.2600), but four deterministic OAA runs average 0.248 m and later seeds reach 0.256 m | seeds of EchoDiffusion and BatVision on Replica |
+| B2 | Best on Replica with 8 channels | published margin 0.023 m over EchoDiffusion (0.2368 vs 0.2600), but four deterministic warm-up-4 OAA runs average 0.246 m (0.2376 to 0.2560), a margin of 0.014 m over one EchoDiffusion seed, at the seed floor | seeds of EchoDiffusion and BatVision on Replica |
 | B3 | Geometry-aware association is what helps | not supported: the submission's own ablation without ray embedding and geometric bias keeps most of the gain (reviewer point); the geometry input carried swapped labels | ablation with physical labels |
 | B4 | Improves monotonically with channels | Replica 0.289 -> 0.260 -> 0.237 m and MP3D 0.908 -> 0.785 -> 0.747 m on selected checkpoints | same caveat as B1 for MP3D 8 channels |
 

@@ -118,3 +118,12 @@ scenes), than EchoDiffusion by 0.0536 m (0.0480..0.0592, 8 of 9 scenes). It also
 compared here (0.811 vs 0.888 m), and its validation curve falls smoothly with no plateau. One seed. It differs from the published
 recipe in heading sign, stem stride, token masking, batch and epochs together, so the cause is unknown. Given K1 it may be a lucky draw as well.
 **Row 5 met.** All five retrainings satisfy the criterion: MAE 0.238 / 0.256 / 0.267 / 0.283 / 0.329 m, skill <= 3 from 0.871 to 0.772, >= 4 from 0.261 to 0.118.
+
+## Row 6. Baseline seeds on Replica, 8 channels (registered 12-15 16:09 KST)
+Claims A1 and B2 compare families with one checkpoint each. BatVision, ViT, ResNet and EchoScan have two more stored seeds each (eval only).
+EchoDiffusion has one, so seed 1 is trained with the arguments stored in `eco_r8_fin` (enhanced port, bf16, batch 12, 40 epochs, no early stop),
+changing the seed only; best validation checkpoint, as for the published row. Cap 3 GPU-h: stopped after epoch 1 if the projection exceeds it.
+- L1: the S criterion of row 3 holds for every stored retraining of the four baselines -> A1 does not depend on the selected seed.
+- L2: OAA against EchoDiffusion, matched seeds 0 and 1 (OAA `geoF_ctrlw4_det_s0/_s1`, 0.2377 / 0.2560 m): supported if OAA is better for both seeds and the
+  mean difference exceeds 0.0183 m (OAA's own seed gap). Seed 0 is known (0.0223 m). Otherwise the draft and any table must not rank the two.
+- Limit: OAA seeds are deterministic, EchoDiffusion's are not; two seeds each.
