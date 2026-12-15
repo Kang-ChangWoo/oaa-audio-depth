@@ -176,3 +176,17 @@ EchoScan (weakest skill, 0.213) and BatVision (strongest baseline outside EchoDi
   survives retraining for OAA, BatVision and EchoScan. A family that fails is named in the draft as seed-dependent, as in row 6.
 - Description only: test MAE gap between seeds. Not started: ViT and ResNet (about 2.8 and 1.8 GPU-h) and EchoDiffusion (about 10 GPU-h, above the row limit).
 - Limit: one extra seed each; training code is the current repository version, not recorded for the stored runs.
+
+## Result of row 10 (recorded 12-15 21:04 KST; 19:24 to 20:36 and 21:01, about 2.8 GPU-h with scoring; both runs finished 40 epochs)
+**L3 met: both seed-1 runs hold.**
+
+| MP3D test, 8 channels | MAE (m), stored seed 0 / seed 1 | skill <= 3 / >= 4, seed 0 | seed 1 | scenes with the gap, seed 0 / 1 |
+|---|---|---|---|---|
+| BatVision | 0.8318 / 0.8017 | 0.373 / -0.001 | 0.415 / 0.015 | 9 / 9 of 9 |
+| EchoScan | 1.0029 / 0.9946 | 0.213 / 0.008 | 0.191 / 0.008 | 9 / 8 of 9 |
+
+So A1 on MP3D survives retraining for OAA (row 9), BatVision and EchoScan. EchoScan, which fails on Replica in two of three checkpoints, passes here.
+Description: the two BatVision seeds differ by 0.0301 m, more than the 0.0186 m floor measured at 4 channels, so 0.0186 m should not be used as the
+floor at 8 channels. The stored runs' code version is not recorded, so part of the gap may not be seed noise.
+ViT and ResNet seed 1 are not trained: their stored checkpoints have the gap in 9 of 9 scenes with a smallest scene gap of 0.23 and 0.17, above that of
+EchoScan (0.14), which held. This is a judgement, not a measurement; the draft says these families have one MP3D checkpoint.
