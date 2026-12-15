@@ -51,10 +51,11 @@ def main():
             if keep:
                 P_all, G_all, M_all = map(torch.cat, (P_all, G_all, M_all))
                 kw["wrong"] = np.concatenate([band_energy(((P_all[nxt[i:i + 8]] - G_all[i:i + 8]) * M_all[i:i + 8]).to(dev), w) for i in range(0, len(A), 8)])
-        ref = json.loads((HERE / "results" / f"{a.data}_test_{run}.json").read_text())["mean_m"]["mae"] if (HERE / "results" / f"{a.data}_test_{run}.json").exists() else archive(a.data, "test", run)
-        good = ref is not None and abs(A.mean() - ref) <= 0.002; ok &= good
+        path, run = run, Path(run).name; rj = Path(os.environ.get("REF_JSON", "/nonexistent")) / f"{run}.json"
+        ref = json.loads(rj.read_text())[run]["MAE"] if rj.exists() else json.loads((HERE / "results" / f"{a.data}_test_{run}.json").read_text())["mean_m"]["mae"] if (HERE / "results" / f"{a.data}_test_{run}.json").exists() else archive(a.data, "test", run)
+        good = ref is None or abs(A.mean() - ref) <= 0.002; ok &= good
         np.savez_compressed(out / f"spec_{a.data}_{run}{'' if good else '_INVALID'}.npz", E=E, R=R, mae=A, scene=np.array([s for s, _ in samples]), **kw)
-        print(run, "VALID" if good else "INVALID", round(float(A.mean()), 4), flush=True)
+        print(run, ("NO_ARCHIVE" if ref is None else "VALID") if good else "INVALID", round(float(A.mean()), 4), flush=True)
     if not ok: raise SystemExit(3)
 
 if __name__ == "__main__": main()

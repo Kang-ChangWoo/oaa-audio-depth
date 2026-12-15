@@ -70,3 +70,35 @@ test (`skill_spectrum.py`), plus the wrong echo, plus OAA and BatVision at 2 cha
 - Met -> this replaces the decomposition as the draft's central measurement. Not met on a dataset -> the claim is limited to
   where it holds. It shows where skill is, not why: low orders may be easier for any predictor that uses the echo.
 - Known before: T-D on val; row 1 above on the same checkpoints in another metric. Not blind to the likely direction.
+
+## Result of row 3 (12-15 15:35 KST; gates passed; about 0.2 GPU-h)
+
+| test set, 8 channels | skill orders <= 3 / >= 4 | m = 0 / 1 / 2-3 / 4-7 / 8-15 / 16+ |
+|---|---|---|
+| Replica OAA | 0.870 / 0.267 | 0.86 / 0.93 / 0.74 / 0.39 / 0.20 / 0.08 |
+| Replica EchoDiffusion, BatVision, ViT, ResNet, EchoScan | 0.840 / 0.188, 0.842 / 0.198, 0.819 / 0.130, 0.711 / -0.007, 0.677 / 0.057 | results/readings_row3.json |
+| Replica wrong echo | -0.904 / -0.380 | all negative |
+| MP3D OAA (published checkpoint) | 0.487 / 0.028 | 0.64 / 0.49 / 0.15 / 0.01 / 0.02 / 0.06 |
+| MP3D EchoDiffusion, BatVision, ViT, ResNet, EchoScan | 0.479 / 0.029, 0.373 / -0.001, 0.329 / 0.008, 0.258 / -0.019, 0.213 / 0.008 | same file |
+| MP3D wrong echo | -0.219 / -0.041 | none above 0.00 |
+
+S1 and S2 met: 6 of 6 families on both datasets (3 of 3 and 9 of 9 scenes), the wrong echo fails. On MP3D no family has
+skill above 0.03 at orders >= 4. **S3 not met:** on MP3D 2 -> 8 channels adds skill at low orders (OAA +0.185 vs +0.011,
+BatVision +0.087 vs -0.017), but on Replica OAA gains as much at high orders (+0.072 vs +0.087). So the draft may say
+where audio skill is; it may not say that extra headings buy only low orders, nor that the rig explains the cut.
+
+**Heading sign, now exact** (`roll_check.py`): the depth panorama of step k+1 equals that of step k rolled by a quarter turn with the
+`--yaw-flip` sign (median difference < 0.00001 m, 600 of 600 pairs, both datasets) and not with the model's labels (0.70 / 0.91 m).
+This replaces the weak correlation check. The per-scene check on all samples found no left-right versus front-back difference,
+so the odd MP3D value in rows 1-2 was sampling, not mirrored scenes.
+
+## Row 4. Does the MP3D 8-channel reference stand? (registered 12-15 15:42 KST)
+The draft quotes the published MP3D 8-channel checkpoint (0.7467 m). Ten stored repeats of its recipe (seeds 0-9, hop 160,
+deterministic) have table MAE 0.905-0.998 m (read from their score files before this text). Eval only on stored weights.
+- K1: a repeat reads the echo if skill(orders <= 3) >= 0.25 (half the published checkpoint's). Fewer than 5 of 10 -> the draft states
+  that the published row is a selected outcome of an unstable recipe, and no MP3D 8-channel ranking is claimed. Seed 0 had
+  non-finite gradients from epoch 17 (recorded 10-22); kept and marked.
+- K2: MP3D 4-channel seed floor = largest |seed 1 - seed 0| over the stored pairs cb, fb, fs, ss (same arguments but the seed). A
+  published margin below it (OAA over EchoDiffusion: 4 ch 0.0079 m, 8 ch 0.0105 m) is not supported by one seed.
+- K3, description: the two other stored 8-channel recipes, `oaa_r8_yf` (the 4-channel recipe with physical labels, val 0.811 m, no test
+  score on record) and `oaa_r8m_s1_s0`. No training is started from this.

@@ -1,0 +1,18 @@
+{
+ "replica": {
+  "pairs": 600,
+  "median_abs_diff_m": {
+   "front turns toward +azimuth (model labels)": 0.7023633718490601,
+   "front turns toward -azimuth (--yaw-flip)": 6.780895546398824e-06
+  },
+  "fraction_yaw_flip_closer": 1.0
+ },
+ "mp3d": {
+  "pairs": 600,
+  "median_abs_diff_m": {
+   "front turns toward +azimuth (model labels)": 0.9103152751922607,
+   "front turns toward -azimuth (--yaw-flip)": 4.572404577629641e-06
+  },
+  "fraction_yaw_flip_closer": 1.0
+ }
+}
