@@ -26,8 +26,9 @@ Live manuscript: `docs/HEAR360_DIAGNOSTIC_DRAFT.md`. Earlier submission: the AAA
 | B3 | Geometry-aware association is what helps | not supported: the submission's own ablation without ray embedding and geometric bias keeps most of the gain (reviewer point); the geometry input carried swapped labels | ablation with physical labels |
 | B4 | Improves monotonically with channels | Replica 0.289 -> 0.260 -> 0.237 m and MP3D 0.908 -> 0.785 -> 0.747 m on selected checkpoints | same caveat as B1 for MP3D 8 channels |
 
-## C. Next missing rows, in order
-1. Repeat `oaa_r8_yf` (MP3D 8 channels, seed 1), then the same recipe with the model's old labels. By file times the stored run took about 1.06 h per
-   epoch, so about 42 GPU-h per 40-epoch run. **Above the 10 GPU-h limit: needs approval.**
-2. Done: EchoDiffusion seed 1 and the stored BatVision seeds on Replica 8 channels (row 6).
-3. Seed 1 for raw phase and relative pose (A5), about 8 GPU-h each. Low value: the draft already calls one harmful and the other undecided.
+## C. Next missing rows, in order (updated 12-16 at handover; see `HANDOVER_MACMINI_20261216.md`)
+1. Repeat `oaa_r8_yf` (MP3D 8 channels, seed 1), then the same recipe with the model's old labels. By file times 34-42 GPU-h per 40-epoch run.
+   **Above the 10 GPU-h limit: needs approval.** Needed only if the paper claims performance; the diagnostic draft does not depend on it.
+2. Done: EchoDiffusion seed 1 and the stored baseline seeds on Replica (row 6); OAA repeats (row 9), BatVision and EchoScan seed 1 on MP3D (row 10).
+3. Within the 3 GPU-h row limit but low value: ViT and ResNet seed 1 on MP3D 8 channels (about 2.8 / 1.8 GPU-h). Not run (judgement in row 10).
+4. Above the row limit: seed 1 for raw phase and relative pose (A5) and a second Replica pair for A10, about 8 GPU-h each; EchoDiffusion seed 1 on MP3D, about 10 GPU-h.
