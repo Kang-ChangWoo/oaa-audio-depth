@@ -47,9 +47,11 @@ Skill is one minus the ratio of the model’s squared-error energy to that of th
 | Replica: ViT / ResNet / EchoScan | 0.819 / 0.711 / 0.677 | 0.130 / −0.007 / 0.057 |
 | Replica: OAA given the echo of another position | −0.904 | −0.380 |
 | MP3D, full training reference: OAA | 0.486 | 0.028 |
-| MP3D, archived reference: EchoDiffusion / BatVision | 0.479 / 0.373 | 0.029 / −0.001 |
-| MP3D, archived reference: ViT / ResNet / EchoScan | 0.329 / 0.258 / 0.213 | 0.008 / −0.019 / 0.008 |
-| MP3D, archived reference: OAA given the echo of another position | −0.219 | −0.041 |
+| MP3D, full reference: EchoDiffusion / BatVision | 0.478 / 0.372 | 0.029 / −0.001 |
+| MP3D, full reference: ViT / ResNet / EchoScan | 0.328 / 0.257 / 0.212 | 0.007 / −0.020 / 0.007 |
+| MP3D, full reference: OAA given the echo of another position | −0.221 | −0.041 |
+
+Full-reference MP3D rows (all 28,800 train panoramas; `experiments/fullref_20261216/results/fullref_mp3d.md`): every verdict unchanged (six models 9/9 scenes, control 1/9). Archived-reference values (every eighth train panorama, heading 0): EchoDiffusion 0.479 / 0.029, BatVision 0.373 / −0.001, ViT 0.329 / 0.008, ResNet 0.258 / −0.019, EchoScan 0.213 / 0.008, wrong-position control −0.219 / −0.041.
 
 On Replica test, selected OAA reduces the mean map’s squared error by 26.7% at orders ≥4 and by 39.3% at orders 4–7. In `frl_apartment_5` the reduction at orders ≥4 is 49.1%. In absolute squared-error energy, orders 0–3 account for 94.5% of the net reduction. Both Replica EchoScan retrainings fail in `apartment_2`, where they score below the train-mean map in both grouped bands (orders 0–3 and ≥4). [Archived row 3 scores](../experiments/diagrows_20261215/results/readings_row3.json) · [Astra review, point 1](review/review_astra_20261216.md#L7) · [Manuscript row 6](../experiments/diagrows_20261215/README.md#L122-L142)
 
