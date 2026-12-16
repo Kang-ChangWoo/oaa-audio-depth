@@ -58,3 +58,17 @@ Replica test has three scene clusters, too few clusters for an interval. MP3D te
 - Pooled SSL vs scratch, warm-up 8 seed 0 (3 scenes, m) — apartment_2 +0.01455, frl_apartment_5 +0.00324, office_4 +0.01392.
 - Pooled SSL vs scratch, warm-up 8 seed 1 (companion pair) (3 scenes, m) — apartment_2 +0.02973, frl_apartment_5 +0.15233, office_4 +0.04668.
 - MP3D SSL vs scratch, seed 0 (9 scenes, m) — 8WUmhLawc2A +0.00004, EDJbREhghzL +0.00053, HxpKQynjfin +0.00612, Z6MFQCViBuw -0.01454, gTV8FGcVJC9 -0.01207, pLe4wQe7qrG +0.00312, q9vSo1VnCiC -0.00348, sT4fr6TAbpF -0.00492, uNb9QFRL6hY -0.01474.
+
+## Addendum (2026-12-16): MP3D retrieval contrasts (row 11), previously "not computable"
+Per-image errors from the row-11 off-repo files (`row11_<run>.npz`, keys `audio`, `prior`, `prior_gtmask`; 3600 MP3D test images in index order, 900 positions of 4 yaws). Difference = prior − audio (positive: the audio output is better). 5000 resamples, seed 0. Results `results/block_ci_mp3d_row11.json`.
+| run | contrast | mean (m) | image 95 % CI | position-block 95 % CI | verdict |
+|---|---|---:|---|---|---|
+| oaa_r8_fin | prior − audio | +0.0488 | [+0.0468, +0.0508] | [+0.0452, +0.0525] | kept |
+| oaa_r8_fin | prior (GT mask) − audio | +0.0514 | [+0.0492, +0.0536] | [+0.0474, +0.0555] | kept |
+| oaa_r8_yf | prior − audio | +0.0614 | [+0.0592, +0.0636] | [+0.0571, +0.0657] | kept |
+| oaa_r8_yf | prior (GT mask) − audio | +0.0640 | [+0.0616, +0.0664] | [+0.0594, +0.0687] | kept |
+| hop160_fin_r8_mp3d_s0 (weak repeat) | prior − audio | +0.0648 | [+0.0624, +0.0673] | [+0.0608, +0.0689] | kept |
+| hop160_fin_r8_mp3d_s0 | prior (GT mask) − audio | +0.0632 | [+0.0606, +0.0658] | [+0.0587, +0.0678] | kept |
+| hop160_fin_r8_mp3d_s1 (weak repeat) | prior − audio | +0.0653 | [+0.0626, +0.0680] | [+0.0604, +0.0702] | kept |
+| hop160_fin_r8_mp3d_s1 | prior (GT mask) − audio | +0.0628 | [+0.0601, +0.0658] | [+0.0577, +0.0681] | kept |
+All block intervals exclude 0 and lie above the 0.0301 m MP3D 8-channel seed gap. Final count of the registered analysis: 26 contrasts computed, 24 verdicts kept, 2 weakened (short-window STFT, see above). The caveat of the handover still applies: on MP3D the gap is the same size for weak repeats, so it does not separate echo reading from the decoder.
