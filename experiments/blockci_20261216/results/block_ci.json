@@ -1,0 +1,1027 @@
+{
+  "n_resamples": 5000,
+  "seed": 0,
+  "confidence_level": 0.95,
+  "rng": "numpy.random.default_rng",
+  "interval": "percentile",
+  "block": "idx // 4",
+  "index_verification": {
+    "replica_test": {
+      "n_images": 1200,
+      "n_positions": 300,
+      "images_per_scene": {
+        "apartment_2": 400,
+        "frl_apartment_5": 400,
+        "office_4": 400
+      }
+    },
+    "replica_val": {
+      "n_images": 1200,
+      "n_positions": 300,
+      "images_per_scene": {
+        "apartment_1": 400,
+        "frl_apartment_4": 400,
+        "office_3": 400
+      }
+    },
+    "mp3d_test": {
+      "n_images": 3600,
+      "n_positions": 900,
+      "images_per_scene": {
+        "8WUmhLawc2A": 400,
+        "EDJbREhghzL": 400,
+        "HxpKQynjfin": 400,
+        "Z6MFQCViBuw": 400,
+        "gTV8FGcVJC9": 400,
+        "pLe4wQe7qrG": 400,
+        "q9vSo1VnCiC": 400,
+        "sT4fr6TAbpF": 400,
+        "uNb9QFRL6hY": 400
+      }
+    }
+  },
+  "scene_interval": {
+    "replica_test": {
+      "n_scenes": 3,
+      "ci95_m": null,
+      "reason": "too few clusters for an interval"
+    }
+  },
+  "rows": [
+    {
+      "contrast": "B scratch warm-up 4, seed 1 minus seed 0",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "devB_S_p100_s1",
+        "subtrahend": "devB_S_p100_s0"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:29",
+        "paper/CLAIMS.md:15"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.0138,
+      "quoted_image_ci95_m": [
+        0.0119,
+        0.0157
+      ],
+      "yardsticks_m": [],
+      "mean_m": 0.013821741212159394,
+      "image_ci95_m": [
+        0.01192715689043204,
+        0.01574075722709919
+      ],
+      "block_ci95_m": [
+        0.010380533657036721,
+        0.01738041545404121
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "above",
+          "block": "above"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": 0.004533604346215725,
+        "frl_apartment_5": 0.02794034492224455,
+        "office_4": 0.008991274368017912
+      }
+    },
+    {
+      "contrast": "Constant phase planes vs scratch, warm-up 8",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/geoprior_20261208/results/geoF_ctrl_det_s0__perimage_test_best.json",
+        "subtrahend": "experiments/geoprior_20261208/results/geoF_ipdmean_det_s0__perimage_test_best.json"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:32,94,131",
+        "paper/CLAIMS.md:15"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.0089,
+      "quoted_image_ci95_m": [
+        0.0069,
+        0.011
+      ],
+      "yardsticks_m": [],
+      "mean_m": 0.008939059923092523,
+      "image_ci95_m": [
+        0.006890135264179358,
+        0.010963608205939333
+      ],
+      "block_ci95_m": [
+        0.004877646958765885,
+        0.012933365650319792
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "above",
+          "block": "above"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": 0.01640294333919883,
+        "frl_apartment_5": -0.0027448530681431294,
+        "office_4": 0.013159089498221874
+      }
+    },
+    {
+      "contrast": "Replica retrieval minus audio, seed 0",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/readrows_20261215/results/row8.json#test/geoF_ctrlw4_det_s0/per_image/prior",
+        "subtrahend": "experiments/readrows_20261215/results/row8.json#test/geoF_ctrlw4_det_s0/per_image/audio"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:85",
+        "paper/CLAIMS.md:17"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.119,
+      "quoted_image_ci95_m": [
+        0.113,
+        0.124
+      ],
+      "yardsticks_m": [
+        0.014
+      ],
+      "mean_m": 0.11864000011856357,
+      "image_ci95_m": [
+        0.11291297765277947,
+        0.12436746971107399
+      ],
+      "block_ci95_m": [
+        0.10719725769432262,
+        0.13054937431495636
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "above",
+          "block": "above"
+        },
+        {
+          "threshold_m": 0.014,
+          "image": "above",
+          "block": "above"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": 0.0580314252525568,
+        "frl_apartment_5": 0.22033125141635537,
+        "office_4": 0.07755732368677855
+      }
+    },
+    {
+      "contrast": "Replica retrieval minus audio, seed 1",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/readrows_20261215/results/row8.json#test/geoF_ctrlw4_det_s1/per_image/prior",
+        "subtrahend": "experiments/readrows_20261215/results/row8.json#test/geoF_ctrlw4_det_s1/per_image/audio"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:85",
+        "paper/CLAIMS.md:17"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.106,
+      "quoted_image_ci95_m": [
+        0.101,
+        0.111
+      ],
+      "yardsticks_m": [
+        0.014
+      ],
+      "mean_m": 0.10597137941668432,
+      "image_ci95_m": [
+        0.10100421577024585,
+        0.11105912340184053
+      ],
+      "block_ci95_m": [
+        0.09613435281813144,
+        0.11631364609502876
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "above",
+          "block": "above"
+        },
+        {
+          "threshold_m": 0.014,
+          "image": "above",
+          "block": "above"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": 0.058983829095959665,
+        "frl_apartment_5": 0.18824511520564557,
+        "office_4": 0.0706851939484477
+      }
+    },
+    {
+      "contrast": "MP3D retrieval minus audio, oaa_r8_fin",
+      "dataset": "MP3D",
+      "split": "test",
+      "files": {
+        "minuend": null,
+        "subtrahend": "ref_mp3d_oaa_r8_fin"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:85",
+        "paper/CLAIMS.md:17",
+        "experiments/readrows_20261215/results/row11.json"
+      ],
+      "n_images": 3600,
+      "n_positions": 900,
+      "quoted_mean_m": 0.049,
+      "quoted_image_ci95_m": [
+        0.047,
+        0.051
+      ],
+      "yardsticks_m": [
+        0.0186
+      ],
+      "mean_m": null,
+      "image_ci95_m": null,
+      "block_ci95_m": null,
+      "verdict": "not computable",
+      "reason": "The prior's per-image scores are absent. Row 11 JSON stores summary statistics."
+    },
+    {
+      "contrast": "MP3D retrieval minus audio, oaa_r8_yf",
+      "dataset": "MP3D",
+      "split": "test",
+      "files": {
+        "minuend": null,
+        "subtrahend": null
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:85",
+        "paper/CLAIMS.md:17",
+        "experiments/readrows_20261215/results/row11.json"
+      ],
+      "n_images": 3600,
+      "n_positions": 900,
+      "quoted_mean_m": 0.061,
+      "quoted_image_ci95_m": [
+        0.059,
+        0.064
+      ],
+      "yardsticks_m": [
+        0.0186
+      ],
+      "mean_m": null,
+      "image_ci95_m": null,
+      "block_ci95_m": null,
+      "verdict": "not computable",
+      "reason": "Both per-image arrays are absent. Row 11 JSON stores summary statistics."
+    },
+    {
+      "contrast": "Frozen pretrained decoder vs scratch, 10% pairs",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/geoprior_20261208/results/geoA_a1_p01_det_s0__perimage_test_best.json",
+        "subtrahend": "experiments/geoprior_20261208/results/geoA_a2_p01_det_s0__perimage_test_best.json"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:118"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.0125,
+      "quoted_image_ci95_m": [
+        0.0082,
+        0.0169
+      ],
+      "yardsticks_m": [
+        0.01
+      ],
+      "mean_m": 0.012530853232989709,
+      "image_ci95_m": [
+        0.008177469664253294,
+        0.0167625574011666
+      ],
+      "block_ci95_m": [
+        0.0053600364405040945,
+        0.01979330390753845
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "above",
+          "block": "above"
+        },
+        {
+          "threshold_m": 0.01,
+          "image": "includes",
+          "block": "includes"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": 0.015642055496573447,
+        "frl_apartment_5": 0.014231041353195906,
+        "office_4": 0.007719462849199772
+      }
+    },
+    {
+      "contrast": "Fine-tuned pretrained decoder vs scratch, 10% pairs",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/geoprior_20261208/results/geoA_a1_p01_det_s0__perimage_test_best.json",
+        "subtrahend": "experiments/geoprior_20261208/results/geoA_a3_p01_det_s0__perimage_test_best.json"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:119"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.0113,
+      "quoted_image_ci95_m": [
+        0.0075,
+        0.0153
+      ],
+      "yardsticks_m": [
+        0.01
+      ],
+      "mean_m": 0.0113397610001266,
+      "image_ci95_m": [
+        0.007419452677015216,
+        0.015255165325322494
+      ],
+      "block_ci95_m": [
+        0.005115094940954199,
+        0.017789040620749187
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "above",
+          "block": "above"
+        },
+        {
+          "threshold_m": 0.01,
+          "image": "includes",
+          "block": "includes"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": 0.011318422965705394,
+        "frl_apartment_5": 0.0326798159815371,
+        "office_4": -0.009978955946862697
+      }
+    },
+    {
+      "contrast": "Frozen vs fine-tuned pretrained decoder, 10% pairs",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/geoprior_20261208/results/geoA_a3_p01_det_s0__perimage_test_best.json",
+        "subtrahend": "experiments/geoprior_20261208/results/geoA_a2_p01_det_s0__perimage_test_best.json"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:119"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.0012,
+      "quoted_image_ci95_m": [
+        -0.0032,
+        0.0053
+      ],
+      "yardsticks_m": [],
+      "mean_m": 0.0011910922328631083,
+      "image_ci95_m": [
+        -0.0032740461646268764,
+        0.005332341469048209
+      ],
+      "block_ci95_m": [
+        -0.006018467921763658,
+        0.007415657259989527
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "includes",
+          "block": "includes"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": 0.0043236325308680535,
+        "frl_apartment_5": -0.0184487746283412,
+        "office_4": 0.01769841879606247
+      }
+    },
+    {
+      "contrast": "Raw phase vs scratch, warm-up 8",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/geoprior_20261208/results/geoF_ctrl_det_s0__perimage_test_best.json",
+        "subtrahend": "experiments/geoprior_20261208/results/geoF_ipd_det_s0__perimage_test_best.json"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:93,130",
+        "paper/CLAIMS.md:13"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": -0.0455,
+      "quoted_image_ci95_m": [
+        -0.0498,
+        -0.0412
+      ],
+      "yardsticks_m": [
+        -0.0089,
+        -0.0652
+      ],
+      "mean_m": -0.045516256789366404,
+      "image_ci95_m": [
+        -0.04994010310542459,
+        -0.04125148884486408
+      ],
+      "block_ci95_m": [
+        -0.054240298623219135,
+        -0.037170222111511976
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "below",
+          "block": "below"
+        },
+        {
+          "threshold_m": -0.0089,
+          "image": "below",
+          "block": "below"
+        },
+        {
+          "threshold_m": -0.0652,
+          "image": "above",
+          "block": "above"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": -0.006426614578813315,
+        "frl_apartment_5": -0.11681411955505609,
+        "office_4": -0.013308036234229803
+      }
+    },
+    {
+      "contrast": "Relative-pose attention vs scratch, warm-up 8",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/geoprior_20261208/results/geoF_ctrl_det_s0__perimage_test_best.json",
+        "subtrahend": "experiments/geoprior_20261208/results/geoF_relpose_det_s0__perimage_test_best.json"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:97,132",
+        "paper/CLAIMS.md:13"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.0039,
+      "quoted_image_ci95_m": [
+        0.002,
+        0.0058
+      ],
+      "yardsticks_m": [
+        0.0089,
+        0.01
+      ],
+      "mean_m": 0.00391266946370403,
+      "image_ci95_m": [
+        0.0020603136150166394,
+        0.00578604843125989
+      ],
+      "block_ci95_m": [
+        0.0002984157578709225,
+        0.007638993989831453
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "above",
+          "block": "above"
+        },
+        {
+          "threshold_m": 0.0089,
+          "image": "below",
+          "block": "below"
+        },
+        {
+          "threshold_m": 0.01,
+          "image": "below",
+          "block": "below"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": 0.008874009177088738,
+        "frl_apartment_5": 0.004665591716766357,
+        "office_4": -0.0018015925027430057
+      }
+    },
+    {
+      "contrast": "Weighted bilinear IPD vs scratch, warm-up 8",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/geoprior_20261208/results/geoF_ctrl_det_s0__perimage_test_best.json",
+        "subtrahend": "experiments/geoprior_20261208/results/geoF_ipdw_det_s0__perimage_test_best.json"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:95,133"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": -0.028,
+      "quoted_image_ci95_m": [
+        -0.0315,
+        -0.0245
+      ],
+      "yardsticks_m": [],
+      "mean_m": -0.02797785476470987,
+      "image_ci95_m": [
+        -0.03147241098262991,
+        -0.0244199220847028
+      ],
+      "block_ci95_m": [
+        -0.03489927205707257,
+        -0.020948921468108894
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "below",
+          "block": "below"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": -0.00699263459071517,
+        "frl_apartment_5": -0.07765787517651916,
+        "office_4": 0.0007169454731047153
+      }
+    },
+    {
+      "contrast": "Weighted nearest IPD vs scratch, warm-up 4",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/geoprior_20261208/results/geoF_ctrlw4_det_s0__perimage_test_best.json",
+        "subtrahend": "experiments/geoprior_20261208/results/geoF_ipdwnw4_det_s0__perimage_test_best.json"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:96,134"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.0009,
+      "quoted_image_ci95_m": [
+        -0.0013,
+        0.0032
+      ],
+      "yardsticks_m": [
+        0.014
+      ],
+      "mean_m": 0.0009268414477507273,
+      "image_ci95_m": [
+        -0.0014604438684570292,
+        0.0032048275416406476
+      ],
+      "block_ci95_m": [
+        -0.003572348281430701,
+        0.0053712320675452525
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "includes",
+          "block": "includes"
+        },
+        {
+          "threshold_m": 0.014,
+          "image": "below",
+          "block": "below"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": 0.0022636312060058117,
+        "frl_apartment_5": -0.00632026294246316,
+        "office_4": 0.00683715607970953
+      }
+    },
+    {
+      "contrast": "Short-window STFT vs scratch, warm-up 8",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/geoprior_20261208/results/geoF_ctrl_det_s0__perimage_test_best.json",
+        "subtrahend": "experiments/geoprior_20261208/results/geoF_dual_det_s0__perimage_test_best.json"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:135"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.0132,
+      "quoted_image_ci95_m": [
+        0.0107,
+        0.0157
+      ],
+      "yardsticks_m": [
+        0.0089,
+        0.014,
+        0.0652
+      ],
+      "mean_m": 0.013159430250525475,
+      "image_ci95_m": [
+        0.010810475289045522,
+        0.01567476785819356
+      ],
+      "block_ci95_m": [
+        0.008820554668549448,
+        0.018379334648915877
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "above",
+          "block": "above"
+        },
+        {
+          "threshold_m": 0.0089,
+          "image": "above",
+          "block": "includes"
+        },
+        {
+          "threshold_m": 0.014,
+          "image": "includes",
+          "block": "includes"
+        },
+        {
+          "threshold_m": 0.0652,
+          "image": "below",
+          "block": "below"
+        }
+      ],
+      "verdict": "changed",
+      "scene_mean_m": {
+        "apartment_2": 0.019316773302853106,
+        "frl_apartment_5": 0.005439441520720721,
+        "office_4": 0.014722075928002596
+      }
+    },
+    {
+      "contrast": "Short-window STFT vs scratch, warm-up 4 seed 0",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/geoprior_20261208/results/geoF_ctrlw4_det_s0__perimage_test_best.json",
+        "subtrahend": "experiments/geoprior_20261208/results/geoF_dualw4_det_s0__perimage_test_best.json"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:98,136",
+        "paper/CLAIMS.md:13"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.0073,
+      "quoted_image_ci95_m": [
+        0.0053,
+        0.0092
+      ],
+      "yardsticks_m": [
+        0.014,
+        0.0183
+      ],
+      "mean_m": 0.0072542929463088515,
+      "image_ci95_m": [
+        0.00532252529511849,
+        0.009231765309038261
+      ],
+      "block_ci95_m": [
+        0.0035474692921464647,
+        0.011166703466636438
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "above",
+          "block": "above"
+        },
+        {
+          "threshold_m": 0.014,
+          "image": "below",
+          "block": "below"
+        },
+        {
+          "threshold_m": 0.0183,
+          "image": "below",
+          "block": "below"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": 0.0024930881708860398,
+        "frl_apartment_5": 0.009935832247138024,
+        "office_4": 0.00933395842090249
+      }
+    },
+    {
+      "contrast": "Short-window STFT vs scratch, warm-up 4 seed 1",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/geoprior_20261208/results/geoF_ctrlw4_det_s1__perimage_test_best.json",
+        "subtrahend": "experiments/geoprior_20261208/results/geoF_dualw4_det_s1__perimage_test_best.json"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:98,136",
+        "paper/CLAIMS.md:13"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": -0.0039,
+      "quoted_image_ci95_m": [
+        -0.0069,
+        -0.001
+      ],
+      "yardsticks_m": [
+        -0.014,
+        -0.0183
+      ],
+      "mean_m": -0.0039392298149565855,
+      "image_ci95_m": [
+        -0.006941887108143419,
+        -0.0007525040288455836
+      ],
+      "block_ci95_m": [
+        -0.00979099988937378,
+        0.002116514736786484
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "below",
+          "block": "includes"
+        },
+        {
+          "threshold_m": -0.014,
+          "image": "above",
+          "block": "above"
+        },
+        {
+          "threshold_m": -0.0183,
+          "image": "above",
+          "block": "above"
+        }
+      ],
+      "verdict": "changed",
+      "scene_mean_m": {
+        "apartment_2": 0.004689380284398794,
+        "frl_apartment_5": -0.024279742129147054,
+        "office_4": 0.007772672399878502
+      }
+    },
+    {
+      "contrast": "Geometric pretext vs plain masking, standard rate",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "devB_B0v2a_p100_s0",
+        "subtrahend": "devB_B1v2a_p100_s0"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:145"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.037,
+      "quoted_image_ci95_m": [
+        0.033,
+        0.04
+      ],
+      "yardsticks_m": [
+        0.0138
+      ],
+      "mean_m": 0.036676694887379804,
+      "image_ci95_m": [
+        0.0334280621909226,
+        0.040075799164517464
+      ],
+      "block_ci95_m": [
+        0.030114442381386955,
+        0.04364545967523008
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "above",
+          "block": "above"
+        },
+        {
+          "threshold_m": 0.0138,
+          "image": "above",
+          "block": "above"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": 0.011442895960062743,
+        "frl_apartment_5": 0.06946513760834933,
+        "office_4": 0.029122051093727352
+      }
+    },
+    {
+      "contrast": "Pooled SSL vs scratch, warm-up 8 seed 0",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "experiments/geoprior_20261208/results/geoF_ctrl_det_s0__perimage_test_best.json",
+        "subtrahend": "devB_B1v2a_wu8_p100_s0"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:148",
+        "paper/CLAIMS.md:14"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.0106,
+      "quoted_image_ci95_m": [
+        0.0085,
+        0.0127
+      ],
+      "yardsticks_m": [
+        0.0089,
+        0.0652
+      ],
+      "mean_m": 0.010572714507579803,
+      "image_ci95_m": [
+        0.008530585249420256,
+        0.012763647543732076
+      ],
+      "block_ci95_m": [
+        0.006592616371965657,
+        0.014845070278892912
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "above",
+          "block": "above"
+        },
+        {
+          "threshold_m": 0.0089,
+          "image": "includes",
+          "block": "includes"
+        },
+        {
+          "threshold_m": 0.0652,
+          "image": "below",
+          "block": "below"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": 0.014552718736231327,
+        "frl_apartment_5": 0.003244658075273037,
+        "office_4": 0.013920766711235046
+      }
+    },
+    {
+      "contrast": "Pooled SSL vs scratch, warm-up 8 seed 1 (companion pair)",
+      "dataset": "Replica",
+      "split": "test",
+      "files": {
+        "minuend": "devB_S_wu8_p100_s1",
+        "subtrahend": "devB_B1v2a_wu8_p100_s1"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:148",
+        "paper/CLAIMS.md:14",
+        "devB RUNS.md, verdict 17"
+      ],
+      "n_images": 1200,
+      "n_positions": 300,
+      "quoted_mean_m": 0.0762,
+      "quoted_image_ci95_m": [
+        0.0715,
+        0.0812
+      ],
+      "yardsticks_m": [
+        0.0089,
+        0.0652
+      ],
+      "mean_m": 0.07624686121940613,
+      "image_ci95_m": [
+        0.07143824948727463,
+        0.08116807439085096
+      ],
+      "block_ci95_m": [
+        0.0669259928689959,
+        0.08598186948709188
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "above",
+          "block": "above"
+        },
+        {
+          "threshold_m": 0.0089,
+          "image": "above",
+          "block": "above"
+        },
+        {
+          "threshold_m": 0.0652,
+          "image": "above",
+          "block": "above"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "apartment_2": 0.029730750974267722,
+        "frl_apartment_5": 0.1523250392638147,
+        "office_4": 0.04668479342013598
+      }
+    },
+    {
+      "contrast": "MP3D SSL vs scratch, seed 0",
+      "dataset": "MP3D",
+      "split": "test",
+      "files": {
+        "minuend": "devB_S_mp3d_s0",
+        "subtrahend": "devB_B1v2a_mp3d_s0"
+      },
+      "sources": [
+        "docs/HEAR360_DIAGNOSTIC_DRAFT.md:149",
+        "paper/CLAIMS.md:14"
+      ],
+      "n_images": 3600,
+      "n_positions": 900,
+      "quoted_mean_m": -0.0044,
+      "quoted_image_ci95_m": [
+        -0.0066,
+        -0.0022
+      ],
+      "yardsticks_m": [],
+      "mean_m": -0.004437575158145693,
+      "image_ci95_m": [
+        -0.006648021054350668,
+        -0.0022873564503259145
+      ],
+      "block_ci95_m": [
+        -0.008810363098151154,
+        -0.0003195992501245622
+      ],
+      "relations": [
+        {
+          "threshold_m": 0.0,
+          "image": "below",
+          "block": "below"
+        }
+      ],
+      "verdict": "kept",
+      "scene_mean_m": {
+        "8WUmhLawc2A": 3.7485510110855104e-05,
+        "EDJbREhghzL": 0.0005342226475477218,
+        "HxpKQynjfin": 0.006120608076453209,
+        "Z6MFQCViBuw": -0.01454468533396721,
+        "gTV8FGcVJC9": -0.012066214829683303,
+        "pLe4wQe7qrG": 0.0031241045892238615,
+        "q9vSo1VnCiC": -0.003477284088730812,
+        "sT4fr6TAbpF": -0.004924373775720596,
+        "uNb9QFRL6hY": -0.01474203921854496
+      }
+    }
+  ],
+  "changed": [
+    "Short-window STFT vs scratch, warm-up 8",
+    "Short-window STFT vs scratch, warm-up 4 seed 1"
+  ]
+}
