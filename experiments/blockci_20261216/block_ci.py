@@ -17,7 +17,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-DATA_DIR = Path("/root/local1/changwoo")
+DATA_DIR = Path(os.environ.get("DEVB_DATA_DIR", "."))  # off-repo devB run folders; set DEVB_DATA_DIR on the machine, never commit the path
 DEVB_RUNS = DATA_DIR / "devB_acoustic_prior/runs"
 GEO_RESULTS = Path("experiments/geoprior_20261208/results")
 READ_RESULTS = Path("experiments/readrows_20261215/results")
