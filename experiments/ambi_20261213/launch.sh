@@ -34,8 +34,8 @@ case "$arm" in
         input=(--stack-planes "$planes" --data-mode "$arm") ;;
     *) echo "unknown arm: $arm" >&2; exit 2 ;;
 esac
-if [[ $seed != 0 && ( $seed != 1 || ( $arm != sbin8 && $arm != amb5 ) ) ]]; then
-    echo "the registered recipe allows seed 0, and seed 1 only for the sbin8/amb5 follow-up" >&2
+if [[ $seed != 0 && ( $seed != 1 || ( $arm != sbin8 && $arm != amb5 && $arm != ssyn8 ) ) ]]; then
+    echo "the registered recipe allows seed 0, and seed 1 only for the sbin8/amb5 follow-up and the amb5/ssyn8 pair (Amendment 5)" >&2
     exit 2
 fi
 

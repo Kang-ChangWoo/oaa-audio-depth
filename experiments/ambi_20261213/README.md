@@ -327,3 +327,13 @@ the ear response is a fit, not the renderer's HRTF (not found on the node); sbin
 renders while ssyn8 shares one render across its four headings, so the per-scene differences between
 them cannot be assigned to render noise vs synthesis error; one seed. Status unchanged: more channels
 beating binaural is expected, this is motivation / an upper reference, not a contribution.
+
+## Amendment 5 (2026-12-19, HQ review 12-19, priority 1; registered before any seed-1 run)
+
+Seed-1 pair for the clean R2 contrast: `ambi_amb5_det_s1` and `ambi_ssyn8_det_s1` (`launch.sh <card> amb5 1`,
+`launch.sh <card> ssyn8 1`), same recipe as seed 0, about 4 GPU-h for the pair (amb5 seed 0 stalled to 5.4 GPU-h;
+cap 6 GPU-h for both). The launcher's seed guard now admits ssyn8 seed 1 for this pair only.
+Reading, fixed now: the seed-0 value is +0.0853 m for amb5. The contrast is kept as a two-seed result only if seed 1
+gives amb5 better than ssyn8 by at least 0.018 m on test (the measured deterministic seed spread at full pairs) AND
+all three test scenes have the same sign as at seed 0. Otherwise the line stops: the contrast is reported as
+"seed 0 only" and no further Ambisonic arm is run. Reported with it: the seed spread of each arm (s0 vs s1).
